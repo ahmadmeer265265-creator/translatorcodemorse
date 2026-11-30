@@ -6,9 +6,10 @@ import { homeFaqs } from '../data/faq';
 import { lastUpdatedIso } from '../config/pages';
 import { absoluteUrl, SITE_NAME } from '../config/site';
 
-const title = 'Morse Code Translator: Free Online Converter & Audio';
+const title = 'Morse Code Translator: Text to Morse & Morse to Text';
 const description =
-  'Free private Morse code translator to convert or decode text online. Play sound, use tap and flash, download WAV—no sign-up, works in your browser.';
+  'Free Morse code translator. Convert text to Morse and Morse code to text, play the sound, tap or flash it, and download WAV. No sign-up, runs in your browser.';
+const homeOgAlt = 'Morse Code Translator by Mir Labs';
 const pageUrl = absoluteUrl('/');
 const dateModified = lastUpdatedIso('/');
 
@@ -50,10 +51,16 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  image="/og/home-mir-labs.jpg"
+  imageAlt={homeOgAlt}
+>
   <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Morse Code Translator</h1>
   <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
-    Translate text to Morse code and Morse code to text, then play it as sound or download a WAV file.
+    This free Morse code converter handles text to Morse code and Morse code to text, and plays the result as sound.
   </p>
   <p class="mx-auto mt-0.5 max-w-2xl text-center text-sm text-muted sm:text-base">
     Type in either panel. The other one updates as you go.

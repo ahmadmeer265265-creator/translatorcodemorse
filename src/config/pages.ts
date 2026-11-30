@@ -4,7 +4,7 @@
  * Do not derive lastmod from file mtime (Cloudflare clones reset mtimes every build).
  */
 export const pageMeta = [
-  { path: '/', lastUpdated: '2026-11-23' },
+  { path: '/', lastUpdated: '2026-11-30' },
   { path: '/morse-code-audio-translator/', lastUpdated: '2026-10-26' },
   { path: '/morse-code-image-translator/', lastUpdated: '2026-11-08' },
   { path: '/american-morse-code-translator/', lastUpdated: '2026-11-11' },

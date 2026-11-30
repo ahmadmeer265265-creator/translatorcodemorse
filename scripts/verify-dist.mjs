@@ -18,7 +18,11 @@ const REQUIRED_ASSETS = [
   'favicon-32x32-dark.png',
   'apple-touch-icon.png',
   'og-default.jpg',
+  'og/home-mir-labs.jpg',
 ];
+const HOME_TITLE = 'Morse Code Translator: Text to Morse & Morse to Text';
+const HOME_DESCRIPTION =
+  'Free Morse code translator. Convert text to Morse and Morse code to text, play the sound, tap or flash it, and download WAV. No sign-up, runs in your browser.';
 
 const errors = [];
 
@@ -270,7 +274,14 @@ for (const loc of pageLocs) {
   if (!seo.title) fail(`${relative} is missing a title`);
   else if ([...seo.title].length > 60) fail(`${relative} title is ${[...seo.title].length} characters (max 60): ${seo.title}`);
   if (!seo.description) fail(`${relative} is missing a meta description`);
-  else {
+  else if (loc === 'https://translatorcodemorse.com/') {
+    if (seo.title !== HOME_TITLE) {
+      fail(`${relative} homepage title must be exactly "${HOME_TITLE}"`);
+    }
+    if (seo.description !== HOME_DESCRIPTION) {
+      fail(`${relative} homepage description must match the Phase 5 owner string`);
+    }
+  } else {
     const len = [...seo.description].length;
     if (len < 140 || len > 155) {
       fail(`${relative} meta description is ${len} characters (need 140–155)`);
@@ -288,6 +299,45 @@ for (const loc of pageLocs) {
   if (seo.h1s[0]) {
     if (headings.has(seo.h1s[0])) fail(`Duplicate H1 "${seo.h1s[0]}" on ${headings.get(seo.h1s[0])} and ${relative}`);
     else headings.set(seo.h1s[0], relative);
+  }
+}
+
+const redirectsFile = path.join(dist, '_redirects');
+if (!fs.existsSync(redirectsFile)) {
+  fail('dist/_redirects is missing');
+} else {
+  const redirects = fs.readFileSync(redirectsFile, 'utf8');
+  for (const source of ['/morse-code-alphabet-and-numbers/', '/morse-code-alphabet-and-numbers']) {
+    const rule = new RegExp(
+      `^${source.replaceAll('/', '\\/')}\\s+/morse-code-alphabet/\\s+301\\s*$`,
+      'm',
+    );
+    if (!rule.test(redirects)) {
+      fail(`dist/_redirects missing 301 from ${source} to /morse-code-alphabet/`);
+    }
+  }
+}
+
+const headersFile = path.join(dist, '_headers');
+if (!fs.existsSync(headersFile)) {
+  fail('dist/_headers is missing');
+} else {
+  const headers = fs.readFileSync(headersFile, 'utf8');
+  if (!/Permissions-Policy:[^\n]*microphone=\(self\)/.test(headers)) {
+    fail('dist/_headers must set Permissions-Policy microphone=(self)');
+  }
+  if (/microphone=\*/.test(headers)) {
+    fail('dist/_headers must not set microphone=*');
+  }
+}
+
+if (homeHtml) {
+  if (!homeHtml.includes('/og/home-mir-labs.jpg')) {
+    fail('Homepage HTML must set og/twitter image to /og/home-mir-labs.jpg');
+  }
+  if (!/property="og:image:alt"[^>]*content="Morse Code Translator by Mir Labs"/.test(homeHtml)
+    && !/content="Morse Code Translator by Mir Labs"[^>]*property="og:image:alt"/.test(homeHtml)) {
+    fail('Homepage HTML must set og:image:alt to "Morse Code Translator by Mir Labs"');
   }
 }
 
