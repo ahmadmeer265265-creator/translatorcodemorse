@@ -2,6 +2,8 @@
 
 Static Astro site for [translatorcodemorse.com](https://translatorcodemorse.com).
 
+Built by Mir Labs.
+
 ## Scripts
 
 Use pnpm 12.9.1 through Corepack (`corepack enable`, then `corepack pnpm <script>`).
@@ -17,15 +19,15 @@ Use pnpm 12.9.1 through Corepack (`corepack enable`, then `corepack pnpm <script
 ## Regenerating article screenshots
 
 The homepage article embeds four annotated screenshots of the tool UI
-(`src/assets/article/*.webp`). They are **not** regenerated during `npm run build`.
+(`src/assets/article/*.webp`). They are **not** regenerated during `pnpm build`.
 
 To update them after any UI change:
 
-1. `npm run images`
+1. `pnpm images`
 2. Review the four files in `src/assets/article/`.
 3. Commit the updated `.webp` files.
 
-`npm run images` (see `scripts/generate-article-images.mjs`) builds `dist`, starts
+`pnpm images` (see `scripts/generate-article-images.mjs`) builds `dist`, starts
 a local preview, drives a real Chromium (1280×900, 2× device scale factor) through
 Playwright, types `SOS` so panels are populated, captures each area, composites
 numbered amber callout outlines, and overwrites the WebP files. It is idempotent
@@ -41,7 +43,7 @@ images referenced from `HomeArticle.astro`.
 
 ## Cloudflare Pages
 
-Use the npm `build` script so the dist verifier runs. Do not set the build command to `astro build` alone.
+Use the pnpm `build` script so the dist verifier runs. Do not set the build command to `astro build` alone.
 
 | Setting | Value |
 |---|---|

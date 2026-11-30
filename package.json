@@ -2,6 +2,8 @@
   "name": "morse-code-translator",
   "version": "0.1.0",
   "private": true,
+  "author": "Mir Labs",
+  "license": "UNLICENSED",
   "type": "module",
   "packageManager": "pnpm@12.9.1",
   "engines": {
