@@ -95,6 +95,12 @@
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
+
+  button:not(:disabled),
+  input[type='button']:not(:disabled),
+  input[type='submit']:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 .skip-link {
