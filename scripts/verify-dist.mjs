@@ -281,6 +281,10 @@ for (const loc of pageLocs) {
     if (seo.description !== HOME_DESCRIPTION) {
       fail(`${relative} homepage description must match the Phase 5 owner string`);
     }
+    const decodedHomeDescriptionLength = [...HOME_DESCRIPTION.replaceAll('&amp;', '&')].length;
+    if (decodedHomeDescriptionLength > 160) {
+      fail(`${relative} homepage description is ${decodedHomeDescriptionLength} characters after decoding & (max 160)`);
+    }
   } else {
     const len = [...seo.description].length;
     if (len < 140 || len > 155) {

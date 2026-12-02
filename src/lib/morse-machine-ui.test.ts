@@ -50,9 +50,11 @@ describe('Morse Code Machine page copy', () => {
     expect(MACHINE_MODE_HINT.key).toMatch(/Tap/i);
     expect(MACHINE_MODE_HINT.key).toMatch(/hold/i);
     expect(MACHINE_MODE_HINT.key).toMatch(/Spacebar/i);
+    expect(MACHINE_MODE_HINT.key).toMatch(/Next letter/i);
     expect(MACHINE_MODE_HINT.type).toMatch(/Type/i);
     expect(MACHINE_MODE_HINT.paddle).toMatch(/Dit/i);
     expect(MACHINE_KEYBINDS.map((row) => row.keys).join(' ')).toMatch(/Space/);
+    expect(MACHINE_KEYBINDS.map((row) => row.keys).join(' ')).toMatch(/Enter/);
     expect(MACHINE_KEYBINDS.map((row) => row.keys).join(' ')).toMatch(/J/);
     expect(MACHINE_KEYBINDS.map((row) => row.keys).join(' ')).toMatch(/K/);
   });
