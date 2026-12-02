@@ -119,6 +119,9 @@ export default defineConfig({
     }),
   ],
   vite: {
+    define: {
+      'import.meta.env.CF_PAGES_BRANCH': JSON.stringify(process.env.CF_PAGES_BRANCH ?? ''),
+    },
     plugins: [tailwindcss(), atInstanceCascade, stripPreloadHelper],
     build: {
       modulePreload: false,

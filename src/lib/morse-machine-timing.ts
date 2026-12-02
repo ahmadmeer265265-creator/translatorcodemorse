@@ -21,24 +21,26 @@ export const clampMachineWpm = clampIambicWpm;
 
 /**
  * Straight-key decode profile. Learner is a timing object, not a WPM:
- * 200 / 1200 / 2800 is a 1:6:14 ratio that machineTiming() cannot express.
+ * 400 / 2500 / no-auto-word cannot be expressed through machineTiming().
  */
 export type StraightKeyTimingProfile = 'learner' | 'itu';
 
 export type StraightKeyDecodeTiming = {
   dashThresholdMs: number;
   letterGapMs: number;
+  /** Infinity = no auto word gap (word spaces come from Next letter). */
   wordGapMs: number;
 };
 
 /**
  * Provisional, uncalibrated. Learner straight-key decode only — playback and
- * the paddle/iambic keyer stay on ITU WPM units.
+ * the paddle/iambic keyer stay on ITU WPM units. Word gap is off: an auto
+ * gap at 2.3×2500 ms is unusable; Next letter inserts the word space.
  */
 export const LEARNER_STRAIGHT_KEY_TIMING: StraightKeyDecodeTiming = {
-  dashThresholdMs: 200,
-  letterGapMs: 1200,
-  wordGapMs: 2800,
+  dashThresholdMs: 400,
+  letterGapMs: 2500,
+  wordGapMs: Number.POSITIVE_INFINITY,
 };
 
 export function timingProfileFromStandardCheckbox(checked: boolean): StraightKeyTimingProfile {
@@ -91,6 +93,7 @@ export type StraightKeySession = {
   nextLetter: () => MorseKeyEvent[];
   setWpm: (wpm: number) => void;
   setTimingProfile: (profile: StraightKeyTimingProfile) => void;
+  setIdleCommit: (enabled: boolean) => void;
   events: () => MorseKeyEvent[];
   clear: () => void;
   snapshot: () => MachineDisplay;
@@ -164,6 +167,7 @@ export function createStraightKeySession(options: {
 }): StraightKeySession {
   let wpm = clampMachineWpm(options.wpm ?? DEFAULT_MACHINE_WPM);
   let profile: StraightKeyTimingProfile = options.timingProfile ?? 'learner';
+  let idleCommit = true;
   const all: MorseKeyEvent[] = [];
   let downAt: number | null = null;
   let lastUpAt: number | null = null;
@@ -232,7 +236,7 @@ export function createStraightKeySession(options: {
       return emitted;
     },
     tick() {
-      if (downAt !== null || lastUpAt === null) return [];
+      if (!idleCommit || downAt !== null || lastUpAt === null) return [];
       return emitIdle(options.clock.now() - lastUpAt);
     },
     nextLetter() {
@@ -265,6 +269,9 @@ export function createStraightKeySession(options: {
     setTimingProfile(next) {
       profile = next === 'itu' ? 'itu' : 'learner';
     },
+    setIdleCommit(enabled) {
+      idleCommit = enabled;
+    },
     events: () => all.slice(),
     clear() {
       all.length = 0;
@@ -277,7 +284,11 @@ export function createStraightKeySession(options: {
     wpm: () => wpm,
     timingProfile: () => profile,
     decodeTiming: () => timingNow(),
-    needsIdleTick: () => downAt === null && lastUpAt !== null && !wordEmitted,
+    needsIdleTick: () => {
+      if (!idleCommit || downAt !== null || lastUpAt === null) return false;
+      if (!letterEmitted) return true;
+      return Number.isFinite(timingNow().wordGapMs) && !wordEmitted;
+    },
     isDown: () => downAt !== null,
   };
 }

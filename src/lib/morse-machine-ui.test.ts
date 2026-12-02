@@ -47,10 +47,11 @@ describe('Morse Code Machine page copy', () => {
   it('is in the nav and sitemap, with five input methods documented', () => {
     expect(pageMeta.some((page) => page.path === MACHINE_PAGE_PATH)).toBe(true);
     expect(primaryNav.some((item) => item.href === MACHINE_PAGE_PATH)).toBe(true);
-    expect(MACHINE_MODE_HINT.key).toMatch(/Tap/i);
-    expect(MACHINE_MODE_HINT.key).toMatch(/hold/i);
-    expect(MACHINE_MODE_HINT.key).toMatch(/Spacebar/i);
+    expect(MACHINE_MODE_HINT.key).toMatch(/Tap for a dot/i);
+    expect(MACHINE_MODE_HINT.key).toMatch(/hold for a dash/i);
     expect(MACHINE_MODE_HINT.key).toMatch(/Next letter/i);
+    expect(MACHINE_MODE_HINT.key).toMatch(/Enter/i);
+    expect(MACHINE_MODE_HINT.key).not.toMatch(/\d/);
     expect(MACHINE_MODE_HINT.type).toMatch(/Type/i);
     expect(MACHINE_MODE_HINT.paddle).toMatch(/Dit/i);
     expect(MACHINE_KEYBINDS.map((row) => row.keys).join(' ')).toMatch(/Space/);

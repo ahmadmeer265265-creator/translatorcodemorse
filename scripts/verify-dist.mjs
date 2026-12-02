@@ -9,6 +9,8 @@ const astroDir = path.join(dist, '_astro');
 const homepage = path.join(dist, 'index.html');
 const FORBIDDEN = ['example.com', 'TODO', 'lorem'];
 const DIST_FORBIDDEN = ['OWNER TO CONFIRM', '(Cursor:'];
+const TIMING_READOUT_TOKENS = ['data-timing-readout', 'data-timing-copy'];
+const isPreviewBranch = Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main');
 const TEXT_LIKE = /\.(html|xml|txt|js|mjs|css|json|svg|webmanifest|map|csv|md)$/i;
 const REQUIRED_ASSETS = [
   'favicon.ico',
@@ -204,6 +206,11 @@ for (const file of walk(dist)) {
   const relative = path.relative(root, file);
   for (const token of DIST_FORBIDDEN) {
     if (text.includes(token)) fail(`${relative} contains forbidden text "${token}"`);
+  }
+  if (!isPreviewBranch) {
+    for (const token of TIMING_READOUT_TOKENS) {
+      if (text.includes(token)) fail(`${relative} contains preview-only timing readout "${token}"`);
+    }
   }
 }
 

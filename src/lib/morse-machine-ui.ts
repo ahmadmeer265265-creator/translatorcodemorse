@@ -29,7 +29,7 @@ export const MACHINE_MODE_LABEL: Record<MachineMode, string> = {
 };
 
 export const MACHINE_MODE_HINT: Record<MachineMode, string> = {
-  key: 'Tap or hold, then pause or press Next letter. Spacebar is the key.',
+  key: 'Tap for a dot, hold for a dash. Press Next letter (or Enter) when a letter is done.',
   type: 'Type letters. They convert to Morse as you go.',
   paddle: 'Hold Dit or Dah. Both sides alternate. J or ← = dit, K or → = dah.',
 };

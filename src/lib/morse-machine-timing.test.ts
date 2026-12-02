@@ -157,37 +157,77 @@ describe('straight-key session', () => {
 });
 
 describe('Learner straight-key timing profile', () => {
-  it('is a timing object, not a WPM, with dash < letter < word and word ≥ 2.3× letter', () => {
+  it('is a timing object, not a WPM, with dash < letter and no auto word gap', () => {
     const { dashThresholdMs, letterGapMs, wordGapMs } = LEARNER_STRAIGHT_KEY_TIMING;
-    expect(dashThresholdMs).toBe(200);
-    expect(letterGapMs).toBe(1200);
-    expect(wordGapMs).toBe(2800);
+    expect(dashThresholdMs).toBe(400);
+    expect(letterGapMs).toBe(2500);
+    expect(Number.isFinite(wordGapMs)).toBe(false);
     expect(dashThresholdMs).toBeLessThan(letterGapMs);
-    expect(letterGapMs).toBeLessThan(wordGapMs);
-    expect(wordGapMs / letterGapMs).toBeGreaterThanOrEqual(2.3);
     expect(straightKeyDecodeTiming(5, 'learner')).toEqual(LEARNER_STRAIGHT_KEY_TIMING);
     expect(straightKeyDecodeTiming(40, 'learner')).toEqual(LEARNER_STRAIGHT_KEY_TIMING);
     expect(straightKeyDecodeTiming(20, 'learner').letterGapMs).not.toBe(machineTiming(20).letterGapMs);
     expect(DEFAULT_MACHINE_WPM).toBe(20);
   });
 
-  it('is live: 150ms is a dot and 250ms is a dash (ITU 20 WPM reads both as dashes)', () => {
-    expect(classifyMachineMark(150, 20)).toBe('-');
+  it('is live: 250ms is a dot and 450ms is a dash (ITU 20 WPM reads 250ms as a dash)', () => {
     expect(classifyMachineMark(250, 20)).toBe('-');
+    expect(classifyMachineMark(450, 20)).toBe('-');
 
     let time = 0;
     const session = createStraightKeySession({ clock: { now: () => time }, wpm: 20 });
     expect(session.timingProfile()).toBe('learner');
     session.down();
-    time = 150;
+    time = 250;
     session.up();
     expect(session.snapshot().pending).toBe('.');
 
     time = 400;
     session.down();
-    time = 650;
+    time = 850;
     session.up();
     expect(session.snapshot().pending.endsWith('-')).toBe(true);
+  });
+
+  it('keeps a 1500ms idle in the same letter and starts a new letter at 2500ms', () => {
+    let time = 0;
+    const session = createStraightKeySession({ clock: { now: () => time }, wpm: 20 });
+    session.down();
+    time = 80;
+    session.up();
+    time = 80 + 1500;
+    session.down();
+    time = 80 + 1500 + 80;
+    session.up();
+    expect(session.snapshot()).toMatchObject({ pending: '..', text: '' });
+
+    time = 80 + 1500 + 80 + 2500;
+    session.tick();
+    expect(session.snapshot()).toMatchObject({ pending: '', text: 'I' });
+  });
+
+  it('does not insert an auto word space on Learner (Next letter does that)', () => {
+    let time = 0;
+    const session = createStraightKeySession({ clock: { now: () => time }, wpm: 20 });
+    session.down();
+    time = 80;
+    session.up();
+    time = 80 + 20_000;
+    session.tick();
+    expect(session.snapshot().text).toBe('E');
+    expect(session.events().some((event) => event.kind === 'gap' && event.gap === 'word')).toBe(false);
+  });
+
+  it('skips idle commit when Character practice is on', () => {
+    let time = 0;
+    const session = createStraightKeySession({ clock: { now: () => time }, wpm: 20 });
+    session.setIdleCommit(false);
+    session.down();
+    time = 80;
+    session.up();
+    time = 80 + 20_000;
+    session.tick();
+    expect(session.needsIdleTick()).toBe(false);
+    expect(session.snapshot()).toMatchObject({ pending: '.', text: '' });
   });
 
   it('synthetic: 4 fast dits that split as EEEE under ITU group as H under Learner', () => {
@@ -261,7 +301,25 @@ describe('Learner straight-key timing profile', () => {
     expect(session.events().some((event) => event.kind === 'gap' && event.gap === 'word')).toBe(true);
   });
 
-  it('stops needing idle ticks after the word space is flushed', () => {
+  it('ITU still waits for a word gap after the letter gap', () => {
+    let time = 0;
+    const session = createStraightKeySession({
+      clock: { now: () => time },
+      wpm: 20,
+      timingProfile: 'itu',
+    });
+    session.down();
+    time = 80;
+    session.up();
+    time = 80 + machineTiming(20).letterGapMs;
+    session.tick();
+    expect(session.needsIdleTick()).toBe(true);
+    time = 80 + machineTiming(20).wordGapMs;
+    session.tick();
+    expect(session.needsIdleTick()).toBe(false);
+  });
+
+  it('stops needing idle ticks after the letter gap on Learner (no word wait)', () => {
     let time = 0;
     const session = createStraightKeySession({ clock: { now: () => time }, wpm: 20 });
     expect(session.needsIdleTick()).toBe(false);
@@ -269,7 +327,7 @@ describe('Learner straight-key timing profile', () => {
     time = 80;
     session.up();
     expect(session.needsIdleTick()).toBe(true);
-    time = 80 + LEARNER_STRAIGHT_KEY_TIMING.wordGapMs;
+    time = 80 + LEARNER_STRAIGHT_KEY_TIMING.letterGapMs;
     session.tick();
     expect(session.needsIdleTick()).toBe(false);
   });

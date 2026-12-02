@@ -267,10 +267,61 @@ html[data-theme='dark'] [data-morse-machine] input[type='checkbox'] {
   width: 100%;
 }
 
+.mm-pending-prompt {
+  margin: 0;
+  min-height: 1.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 .mm-card[data-mode='type'] .mm-next-letter,
-.mm-card[data-mode='paddle'] .mm-next-letter {
+.mm-card[data-mode='paddle'] .mm-next-letter,
+.mm-card[data-mode='type'] .mm-pending-prompt,
+.mm-card[data-mode='paddle'] .mm-pending-prompt {
   visibility: hidden;
   pointer-events: none;
+}
+
+.mm-pad-live {
+  display: none;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  gap: 0.2rem;
+}
+
+.mm-pad[data-pressed='true'] .mm-pad-idle {
+  display: none;
+}
+
+.mm-pad[data-pressed='true'] .mm-pad-live {
+  display: grid;
+}
+
+.mm-pad-meter {
+  position: relative;
+  width: 4.5rem;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.mm-pad-meter-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: currentColor;
+}
+
+.mm-pad-meter-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: currentColor;
 }
 
 .mm-target {
