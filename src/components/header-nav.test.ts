@@ -100,6 +100,12 @@ describe('header nav structure', () => {
     expect(translator).not.toContain('site-header-nav');
   });
 
+  it('gives enabled buttons a pointer cursor without changing disabled ones', () => {
+    const css = readFileSync(path.join(ROOT, 'src/styles/global.css'), 'utf8');
+    expect(css).toMatch(/button:not\(:disabled\)[\s\S]*cursor:\s*pointer/);
+    expect(css).not.toMatch(/button:disabled[^{]*\{[^}]*cursor:\s*pointer/);
+  });
+
   it('raises dark --line to at least 3:1 against the dark canvas', () => {
     const css = readFileSync(path.join(ROOT, 'src/styles/global.css'), 'utf8');
     const dark = css.match(/:root\[data-theme="dark"\]\s*\{([^}]+)\}/)?.[1] ?? '';
