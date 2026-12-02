@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+
+const html = fs.readFileSync('dist/index.html', 'utf8');
+const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+const desc = html.match(/name="description" content="([^"]+)"/)?.[1];
+const og = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+const alt = html.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
+const tw = html.match(/name="twitter:image" content="([^"]+)"/)?.[1];
+const h1 = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
+const sub = html.match(/This free Morse code converter[^<]+/)?.[0];
+console.log('TITLE', title, 'len', [...title].length);
+console.log('DESC', desc, 'len', [...desc].length);
+console.log('H1', h1);
+console.log('SUB', sub);
+console.log('OG', og);
+console.log('ALT', alt);
+console.log('TW', tw);
+const p = 'dist/_astro';
+const f = fs.readdirSync(p).find((name) => name.startsWith('Translator.astro_astro_type_script_index_0_lang.'));
+const buf = fs.readFileSync(`${p}/${f}`);
+console.log('translator', f, 'raw', buf.length, 'gzip9', zlib.gzipSync(buf, { level: 9 }).length);
+console.log('og jpg kb', (fs.statSync('public/og/home-mir-labs.jpg').size / 1024).toFixed(1));
