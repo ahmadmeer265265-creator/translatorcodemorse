@@ -29,13 +29,19 @@ export const MACHINE_MODE_LABEL: Record<MachineMode, string> = {
 };
 
 export const MACHINE_MODE_HINT: Record<MachineMode, string> = {
-  key: 'Tap, click, or hold the key. Spacebar does the same.',
+  key: 'Tap for a dot, hold for a dash. Press Next letter (or Enter) when a letter is done.',
   type: 'Type letters. They convert to Morse as you go.',
   paddle: 'Hold Dit or Dah. Both sides alternate. J or ← = dit, K or → = dah.',
 };
 
+export const MACHINE_LEARNER_HINT =
+  'Learner timing is on. Switch to Standard timing in Settings for full-speed keying.';
+export const MACHINE_STANDARD_HINT = 'Standard (ITU) timing is on.';
+export const MACHINE_NEXT_LETTER_LABEL = 'Next letter';
+
 export const MACHINE_KEYBINDS = [
   { keys: 'Space', action: 'Straight key (tap or hold)' },
+  { keys: 'Enter', action: 'Next letter (Key mode)' },
   { keys: 'J or Left arrow', action: 'Paddle dit' },
   { keys: 'K or Right arrow', action: 'Paddle dah' },
 ] as const;

@@ -35,8 +35,22 @@ describe('Morse Code Machine markup', () => {
     expect(html).toContain('>Morse the Letter</span>');
     expect(html).toContain('data-morse-out');
     expect(html).toContain('data-text-out');
+    expect(html).not.toMatch(/data-morse-out[^>]*aria-live/);
+    expect(html).not.toMatch(/data-text-out[^>]*aria-live/);
     expect(html).toContain('Tap or hold · Space');
     expect(html).toContain('Spacebar does the same');
+    expect(html).toContain('Next letter');
+    expect(html).toContain('data-next-letter');
+    expect(html).toContain('Learner timing is on. Switch to Standard timing in Settings for full-speed keying.');
+    expect(html).toContain('Standard (ITU) timing');
+    expect(html).toContain('data-itu-timing');
+    expect(html).not.toContain('data-itu-timing" checked');
+    expect(html).toContain('data-live-delta');
+    expect(html).toContain('Tap for a dot, hold for a dash. Press Next letter (or Enter) when a letter is done.');
+    expect(html).toContain('data-pad-kind');
+    expect(html).toContain('data-pad-bar');
+    expect(html).toContain('data-pending-prompt');
+    expect(html).not.toContain('data-timing-readout');
     expect(html).toContain('id="mm-type"');
     expect(html).toContain('data-paddle="dot"');
     expect(html).toContain('data-paddle="dash"');
@@ -131,6 +145,15 @@ describe('Morse Code Machine page', () => {
     const src = readFileSync(resolve(process.cwd(), 'src/components/morse-machine/MorseMachine.astro'), 'utf8');
     expect(src).toContain("target.closest('a')");
     expect(src).toContain("target.closest('[data-morse-machine]')");
+    expect(src).toContain('spaceShouldKey');
+    expect(src).toContain('IntersectionObserver');
+    expect(src).toContain("addEventListener('blur', releaseStraightKey)");
+    expect(src).toContain('visibilitychange');
+    expect(src).toContain('writeTextIfChanged');
+    expect(src).toContain('nextLetter');
+    expect(src).toContain('setIdleCommit');
+    expect(src).toContain('INCLUDE_TIMING_READOUT');
+    expect(src).not.toContain('localStorage');
   });
 
   it('scopes machine ink so dark-theme labels stay readable', () => {
@@ -151,6 +174,14 @@ describe('Morse Code Machine page', () => {
     expect(css).toContain('accent-color: #f0a94e');
     expect(css).toContain('background-color: #f3efe8');
     expect(css).toContain('accent-color: #9a3f06');
+    expect(css).toContain('.mm-next-letter');
+    expect(css).toContain('min-height: 2.75rem');
+    expect(css).toContain('.mm-learner-hint');
+    expect(css).toContain('min-height: 2.6rem');
+    expect(css).toContain('.mm-pending-prompt');
+    expect(css).toContain('.mm-pad-meter');
+    expect(css).toContain('.mm-pad-meter-mark');
+    expect(css).toContain('left: 50%');
   });
 
   it('syncs machine theme from html data-theme on click, not only on boot', () => {

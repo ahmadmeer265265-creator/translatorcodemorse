@@ -132,3 +132,19 @@ describe('morseStringToEvents', () => {
     expect(morseStringToEvents('   ')).toEqual([]);
   });
 });
+
+describe('eventsToMorse trailing flush (Check lock)', () => {
+  it('flushes the trailing letter so Check scores an unflushed last letter', () => {
+    const events = [
+      { kind: 'mark' as const, mark: '.' as const },
+      { kind: 'gap' as const, gap: 'element' as const },
+      { kind: 'mark' as const, mark: '.' as const },
+      { kind: 'gap' as const, gap: 'element' as const },
+      { kind: 'mark' as const, mark: '.' as const },
+      { kind: 'gap' as const, gap: 'element' as const },
+      { kind: 'mark' as const, mark: '.' as const },
+    ];
+    expect(eventsToMorse(events)).toBe('....');
+    expect(eventsToText(events).output).toBe('H');
+  });
+});

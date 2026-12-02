@@ -4,8 +4,11 @@ import {
   MACHINE_CHART_DIGITS,
   MACHINE_CHART_LETTERS,
   MACHINE_KEYBINDS,
+  MACHINE_LEARNER_HINT,
   MACHINE_MODE_HINT,
+  MACHINE_NEXT_LETTER_LABEL,
 } from '../../lib/morse-machine-ui';
+import { INCLUDE_TIMING_READOUT } from '../../lib/morse-machine-timing-readout';
 import { DEFAULT_MACHINE_WPM, MACHINE_WPM_MAX, MACHINE_WPM_MIN } from '../../lib/morse-machine-timing';
 import {
   DEFAULT_SIDETONE_PITCH,
@@ -72,9 +75,11 @@ import '../../styles/morse-machine.css';
 
     <div class="mm-live">
       <span class="mm-label" id="mm-morse-label">Morse</span>
-      <p class="mm-out" data-morse-out aria-labelledby="mm-morse-label" aria-live="polite"></p>
+      <p class="mm-out" data-morse-out aria-labelledby="mm-morse-label"></p>
+      <p class="mm-pending-prompt" data-pending-prompt></p>
       <span class="mm-label" id="mm-text-label">Decoded text</span>
-      <p class="mm-out mm-out--text" data-text-out aria-labelledby="mm-text-label" aria-live="polite"></p>
+      <p class="mm-out mm-out--text" data-text-out aria-labelledby="mm-text-label"></p>
+      <p class="sr-only" data-live-delta aria-live="polite"></p>
       <p class="mm-hint" data-hint>{MACHINE_MODE_HINT.key}</p>
     </div>
 
@@ -84,10 +89,32 @@ import '../../styles/morse-machine.css';
         type="button"
         data-pad
         data-pressed="false"
-        aria-label="Morse key. Tap or hold. Short is a dot, longer is a dash. Spacebar does the same."
+        aria-label="Morse key. Tap or hold. Short is a dot, longer is a dash. Spacebar does the same. Enter is Next letter."
       >
-        Tap or hold · Space
+        <span class="mm-pad-idle" data-pad-idle>Tap or hold · Space</span>
+        <span class="mm-pad-live" data-pad-live aria-hidden="true">
+          <span data-pad-kind>Dot</span>
+          <span class="mm-pad-meter">
+            <span class="mm-pad-meter-fill" data-pad-bar></span>
+            <span class="mm-pad-meter-mark"></span>
+          </span>
+        </span>
       </button>
+      <button class="mm-btn mm-next-letter" type="button" data-next-letter>
+        {MACHINE_NEXT_LETTER_LABEL}
+      </button>
+      <p class="mm-learner-hint" data-learner-hint>{MACHINE_LEARNER_HINT}</p>
+      {
+        INCLUDE_TIMING_READOUT ? (
+          <aside class="mm-timing" data-timing-readout hidden>
+            <p class="mm-label">Timing (preview)</p>
+            <pre data-timing-log></pre>
+            <button class="mm-btn" type="button" data-timing-copy>
+              Copy timings
+            </button>
+          </aside>
+        ) : null
+      }
     </div>
 
     <div class="mm-type">
@@ -134,6 +161,10 @@ import '../../styles/morse-machine.css';
             data-speed
           />
           <output id="mm-speed-value" for="mm-speed" data-speed-value>{DEFAULT_MACHINE_WPM} WPM</output>
+        </label>
+        <label class="mm-check" for="mm-itu-timing">
+          <input id="mm-itu-timing" type="checkbox" data-itu-timing />
+          <span>Standard (ITU) timing</span>
         </label>
         <label class="mm-check" for="mm-sidetone">
           <input id="mm-sidetone" type="checkbox" data-sidetone-on checked />
@@ -220,7 +251,12 @@ import '../../styles/morse-machine.css';
     type IambicSide,
   } from '../../lib/iambic-keyer?mm';
   import type { MorseKeyEvent } from '../../lib/morse-key-events?mm';
-  import { createStraightKeySession, clampMachineWpm } from '../../lib/morse-machine-timing?mm';
+  import { writeTextIfChanged, committedTextDelta } from '../../lib/morse-machine-live?mm';
+  import {
+    createStraightKeySession,
+    clampMachineWpm,
+    timingProfileFromStandardCheckbox,
+  } from '../../lib/morse-machine-timing?mm';
   import {
     clampSidetonePitch,
     clampSidetoneVolume,
@@ -234,7 +270,10 @@ import '../../styles/morse-machine.css';
     isMachineTheme,
     isPracticeDifficulty,
     liveSidetoneAllowed,
+    MACHINE_LEARNER_HINT,
     MACHINE_MODE_HINT,
+    MACHINE_NEXT_LETTER_LABEL,
+    MACHINE_STANDARD_HINT,
     machineThemeToggleLabel,
     nextPracticePrompt,
     practiceFeedback,
@@ -244,13 +283,20 @@ import '../../styles/morse-machine.css';
     type MachineTheme,
     type PracticeDifficulty,
   } from '../../lib/morse-machine-ui?mm';
+  import { INCLUDE_TIMING_READOUT } from '../../lib/morse-machine-timing-readout?mm';
 
   const root = document.querySelector<HTMLElement>('[data-morse-machine]');
   const card = root?.querySelector<HTMLElement>('[data-card]');
   const morseOut = root?.querySelector<HTMLElement>('[data-morse-out]');
   const textOut = root?.querySelector<HTMLElement>('[data-text-out]');
+  const liveDelta = root?.querySelector<HTMLElement>('[data-live-delta]');
   const hint = root?.querySelector<HTMLElement>('[data-hint]');
+  const learnerHint = root?.querySelector<HTMLElement>('[data-learner-hint]');
   const pad = root?.querySelector<HTMLButtonElement>('[data-pad]');
+  const padKind = pad?.querySelector<HTMLElement>('[data-pad-kind]');
+  const padBar = pad?.querySelector<HTMLElement>('[data-pad-bar]');
+  const pendingPrompt = root?.querySelector<HTMLElement>('[data-pending-prompt]');
+  const nextLetterBtn = root?.querySelector<HTMLButtonElement>('[data-next-letter]');
   const typeField = root?.querySelector<HTMLTextAreaElement>('[data-type]');
   const speedInput = root?.querySelector<HTMLInputElement>('[data-speed]');
   const speedValue = root?.querySelector<HTMLElement>('[data-speed-value]');
@@ -259,6 +305,7 @@ import '../../styles/morse-machine.css';
   const pitchInput = root?.querySelector<HTMLInputElement>('[data-pitch]');
   const pitchValue = root?.querySelector<HTMLElement>('[data-pitch-value]');
   const sidetoneOnInput = root?.querySelector<HTMLInputElement>('[data-sidetone-on]');
+  const ituTimingInput = root?.querySelector<HTMLInputElement>('[data-itu-timing]');
   const clearButton = root?.querySelector<HTMLButtonElement>('[data-clear]');
   const playButton = root?.querySelector<HTMLButtonElement>('[data-play]');
   const replayButton = root?.querySelector<HTMLButtonElement>('[data-replay]');
@@ -278,8 +325,14 @@ import '../../styles/morse-machine.css';
     card &&
     morseOut &&
     textOut &&
+    liveDelta &&
     hint &&
+    learnerHint &&
     pad &&
+    padKind &&
+    padBar &&
+    pendingPrompt &&
+    nextLetterBtn &&
     typeField &&
     speedInput &&
     speedValue &&
@@ -288,6 +341,7 @@ import '../../styles/morse-machine.css';
     pitchInput &&
     pitchValue &&
     sidetoneOnInput &&
+    ituTimingInput &&
     clearButton &&
     playButton &&
     replayButton &&
@@ -312,6 +366,8 @@ import '../../styles/morse-machine.css';
     let keyer: IambicKeyer = createIambicKeyer({ clock, wpm });
     let paddleEvents: MorseKeyEvent[] = [];
     let tickTimer = 0;
+    let holdRaf = 0;
+    let holdStarted = 0;
     const paddleHeld: Record<IambicSide, boolean> = { dot: false, dash: false };
     const sidetone = createSidetone({
       getSettings: () => ({
@@ -320,13 +376,74 @@ import '../../styles/morse-machine.css';
         frequency: pitch,
       }),
     });
+    const timingLog = INCLUDE_TIMING_READOUT
+      ? (() => {
+          const rows: {
+            source: string;
+            pressMs: number;
+            gapMs: number;
+            mark: string;
+            gapKind: string;
+          }[] = [];
+          let downAt = 0;
+          let lastUp = 0;
+          let source: 'mouse' | 'space' = 'mouse';
+          const panel = root.querySelector<HTMLElement>('[data-timing-readout]');
+          const logEl = root.querySelector<HTMLElement>('[data-timing-log]');
+          const copyBtn = root.querySelector<HTMLButtonElement>('[data-timing-copy]');
+          if (panel && new URLSearchParams(location.search).get('timing') === '1') panel.hidden = false;
+          const paint = () => {
+            if (!logEl) return;
+            logEl.textContent = rows
+              .map(
+                (row) =>
+                  `${row.source} ${row.pressMs}ms ${row.mark} gap ${row.gapMs}ms ${row.gapKind}`,
+              )
+              .join('\n');
+          };
+          copyBtn?.addEventListener('click', () => {
+            void navigator.clipboard.writeText(JSON.stringify(rows));
+          });
+          return {
+            setSource(next: 'mouse' | 'space') {
+              source = next;
+            },
+            down() {
+              downAt = clock.now();
+            },
+            up() {
+              const now = clock.now();
+              const pressMs = Math.round(now - downAt);
+              const first = !lastUp;
+              const gapMs = first ? 0 : Math.round(downAt - lastUp);
+              lastUp = now;
+              const timing = keySession.decodeTiming();
+              const mark = pressMs < timing.dashThresholdMs ? '.' : '-';
+              const gapKind = first
+                ? 'first'
+                : gapMs >= timing.letterGapMs
+                  ? 'new letter'
+                  : 'same letter';
+              rows.push({ source, pressMs, gapMs, mark, gapKind });
+              if (rows.length > 8) rows.shift();
+              paint();
+            },
+          };
+        })()
+      : null;
 
     const currentEvents = () => (mode === 'paddle' ? paddleEvents : keySession.events());
+    let lastCommittedText = '';
+    let machineInView = true;
 
     const render = () => {
       const display = displayForMode(mode, currentEvents(), typeField.value);
-      morseOut.textContent = display.morse;
-      textOut.textContent = display.text;
+      writeTextIfChanged(morseOut, display.morse);
+      writeTextIfChanged(textOut, display.text);
+      writeTextIfChanged(pendingPrompt, display.pending ? MACHINE_NEXT_LETTER_LABEL : '');
+      const delta = committedTextDelta(lastCommittedText, display.text);
+      if (delta) writeTextIfChanged(liveDelta, delta);
+      lastCommittedText = display.text;
     };
 
     const setFeedback = (kind: '' | 'correct' | 'incorrect', text = '') => {
@@ -349,7 +466,11 @@ import '../../styles/morse-machine.css';
       setPressed(ditBtn, false);
       setPressed(dahBtn, false);
       typeField.value = '';
+      lastCommittedText = '';
+      writeTextIfChanged(liveDelta, '');
       sidetone.stopLive();
+      stopPadPaint();
+      stopTick();
       render();
     };
 
@@ -368,6 +489,34 @@ import '../../styles/morse-machine.css';
       button.dataset.pressed = pressed ? 'true' : 'false';
     };
 
+    const characterPractice = () =>
+      activity === 'letter' || (activity === 'listen' && difficulty === 'character');
+
+    const syncIdleCommit = () => {
+      keySession.setIdleCommit(!characterPractice());
+      if (!sessionNeedsTick()) stopTick();
+    };
+
+    const startPadPaint = () => {
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      holdStarted = clock.now();
+      const paint = () => {
+        if (!keySession.isDown()) return;
+        const held = clock.now() - holdStarted;
+        const dashMs = keySession.decodeTiming().dashThresholdMs;
+        padKind.textContent = held >= dashMs ? 'Dash' : 'Dot';
+        padBar.style.width = `${Math.min(100, (held / (dashMs * 2)) * 100)}%`;
+        holdRaf = requestAnimationFrame(paint);
+      };
+      paint();
+    };
+
+    const stopPadPaint = () => {
+      if (!holdRaf) return;
+      cancelAnimationFrame(holdRaf);
+      holdRaf = 0;
+    };
+
     const takePaddle = (events: MorseKeyEvent[]) => {
       if (!events.length) return;
       paddleEvents.push(...events);
@@ -378,13 +527,10 @@ import '../../styles/morse-machine.css';
       }
     };
 
-    const ensureTick = () => {
-      if (tickTimer || mode === 'type') return;
-      tickTimer = window.setInterval(() => {
-        if (mode === 'key') keySession.tick();
-        else if (mode === 'paddle') takePaddle(keyer.tick());
-        render();
-      }, 40);
+    const sessionNeedsTick = () => {
+      if (mode === 'key') return keySession.needsIdleTick();
+      if (mode === 'paddle') return paddleHeld.dot || paddleHeld.dash || keyer.needsIdleTick();
+      return false;
     };
 
     const stopTick = () => {
@@ -393,7 +539,58 @@ import '../../styles/morse-machine.css';
       tickTimer = 0;
     };
 
+    const onTick = () => {
+      if (mode === 'key') keySession.tick();
+      else if (mode === 'paddle') takePaddle(keyer.tick());
+      render();
+      if (!sessionNeedsTick()) stopTick();
+    };
+
+    const ensureTick = () => {
+      if (tickTimer || mode === 'type' || !sessionNeedsTick()) return;
+      tickTimer = window.setInterval(onTick, 40);
+    };
+
+    const pressStraightKey = (source: 'mouse' | 'space') => {
+      if (keySession.isDown()) return;
+      if (INCLUDE_TIMING_READOUT) timingLog?.setSource(source);
+      setPressed(pad, true);
+      keySession.down();
+      if (INCLUDE_TIMING_READOUT) timingLog?.down();
+      sidetone.startLive();
+      startPadPaint();
+      ensureTick();
+    };
+
+    const releaseStraightKey = () => {
+      if (!keySession.isDown()) return;
+      stopPadPaint();
+      setPressed(pad, false);
+      keySession.up();
+      if (INCLUDE_TIMING_READOUT) timingLog?.up();
+      sidetone.stopLive();
+      render();
+      ensureTick();
+    };
+
+    const releasePaddles = () => {
+      if (paddleHeld.dot) setPaddle('dot', false);
+      if (paddleHeld.dash) setPaddle('dash', false);
+    };
+
+    const commitLetter = () => {
+      keySession.nextLetter();
+      render();
+      ensureTick();
+    };
+
+    const setLearnerHint = (standardOn: boolean) => {
+      learnerHint.textContent = standardOn ? MACHINE_STANDARD_HINT : MACHINE_LEARNER_HINT;
+    };
+
     const setMode = (next: MachineMode, options: { focusInput?: boolean } = {}) => {
+      releaseStraightKey();
+      releasePaddles();
       if (next === 'type') sidetone.stopLive();
       mode = next;
       card.dataset.mode = next;
@@ -411,6 +608,7 @@ import '../../styles/morse-machine.css';
       activity = next;
       card.dataset.activity = next;
       sidetone.stopPlayback();
+      syncIdleCommit();
       if (next === 'send') {
         renderPractice();
         return;
@@ -422,6 +620,7 @@ import '../../styles/morse-machine.css';
     const setDifficulty = (next: PracticeDifficulty) => {
       difficulty = next;
       resetSend();
+      syncIdleCommit();
       setPrompt(nextPracticePrompt(difficulty));
     };
 
@@ -507,18 +706,8 @@ import '../../styles/morse-machine.css';
 
     bindPointerKey(
       pad,
-      () => {
-        setPressed(pad, true);
-        keySession.down();
-        sidetone.startLive();
-        ensureTick();
-      },
-      () => {
-        setPressed(pad, false);
-        keySession.up();
-        sidetone.stopLive();
-        render();
-      },
+      () => pressStraightKey('mouse'),
+      () => releaseStraightKey(),
     );
     bindPointerKey(
       ditBtn,
@@ -533,7 +722,7 @@ import '../../styles/morse-machine.css';
 
     const shouldIgnoreKey = (target: EventTarget | null) => {
       if (!(target instanceof HTMLElement)) return false;
-      if (target === pad || target === ditBtn || target === dahBtn) return false;
+      if (target === pad || target === ditBtn || target === dahBtn || target === nextLetterBtn) return false;
       if (target instanceof HTMLTextAreaElement || target instanceof HTMLButtonElement) return true;
       if (target instanceof HTMLInputElement) return true;
       if (target.closest('summary') || target.closest('a')) return true;
@@ -541,19 +730,33 @@ import '../../styles/morse-machine.css';
       return target.tagName !== 'BODY' && target.tagName !== 'HTML';
     };
 
+    const spaceShouldKey = (target: EventTarget | null) => {
+      if (shouldIgnoreKey(target)) return false;
+      const active = document.activeElement;
+      if (active === pad || pad.contains(active) || active === nextLetterBtn) return true;
+      if (root.contains(active) && active !== typeField) return true;
+      const bodyLike = !active || active === document.body || active === document.documentElement;
+      return machineInView && bodyLike;
+    };
+
     window.addEventListener('keydown', (event) => {
       if (event.repeat) {
-        if (mode === 'key' && (event.code === 'Space' || event.key === ' ')) event.preventDefault();
+        if (mode === 'key' && (event.code === 'Space' || event.key === ' ')) {
+          if (spaceShouldKey(event.target)) event.preventDefault();
+        }
         if (mode === 'paddle' && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) event.preventDefault();
         return;
       }
-      if (mode === 'key' && (event.code === 'Space' || event.key === ' ')) {
-        if (shouldIgnoreKey(event.target)) return;
+      if (mode === 'key' && (event.code === 'Enter' || event.key === 'Enter')) {
+        if (shouldIgnoreKey(event.target) && event.target !== pad && event.target !== nextLetterBtn) return;
         event.preventDefault();
-        setPressed(pad, true);
-        keySession.down();
-        sidetone.startLive();
-        ensureTick();
+        commitLetter();
+        return;
+      }
+      if (mode === 'key' && (event.code === 'Space' || event.key === ' ')) {
+        if (!spaceShouldKey(event.target)) return;
+        event.preventDefault();
+        pressStraightKey('space');
         return;
       }
       if (mode !== 'paddle' || shouldIgnoreKey(event.target)) return;
@@ -568,12 +771,9 @@ import '../../styles/morse-machine.css';
 
     window.addEventListener('keyup', (event) => {
       if (mode === 'key' && (event.code === 'Space' || event.key === ' ')) {
-        if (shouldIgnoreKey(event.target)) return;
+        if (!spaceShouldKey(event.target) && !keySession.isDown()) return;
         event.preventDefault();
-        setPressed(pad, false);
-        keySession.up();
-        sidetone.stopLive();
-        render();
+        releaseStraightKey();
         return;
       }
       if (mode !== 'paddle' || shouldIgnoreKey(event.target)) return;
@@ -634,6 +834,11 @@ import '../../styles/morse-machine.css';
       sidetoneOn = sidetoneOnInput.checked;
       if (!sidetoneOn) sidetone.stopLive();
     });
+    ituTimingInput.addEventListener('change', () => {
+      keySession.setTimingProfile(timingProfileFromStandardCheckbox(ituTimingInput.checked));
+      setLearnerHint(ituTimingInput.checked);
+    });
+    nextLetterBtn.addEventListener('click', commitLetter);
 
     playButton.addEventListener('click', playPrompt);
     replayButton.addEventListener('click', playPrompt);
@@ -649,6 +854,19 @@ import '../../styles/morse-machine.css';
     });
 
     syncThemeFromPage();
+    setLearnerHint(ituTimingInput.checked);
+
+    new IntersectionObserver(
+      (entries) => {
+        machineInView = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0.2 },
+    ).observe(root);
+
+    window.addEventListener('blur', releaseStraightKey);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') releaseStraightKey();
+    });
 
     const releaseBootFocus = () => {
       const active = document.activeElement;
@@ -657,7 +875,6 @@ import '../../styles/morse-machine.css';
 
     setMode('key');
     setActivity('send');
-    ensureTick();
     render();
     releaseBootFocus();
     window.addEventListener('pageshow', releaseBootFocus, { once: true });

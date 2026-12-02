@@ -37,6 +37,7 @@ export type IambicKeyer = {
   tick: () => MorseKeyEvent[];
   events: () => MorseKeyEvent[];
   clear: () => void;
+  needsIdleTick: () => boolean;
   unitMs: number;
 };
 
@@ -196,6 +197,12 @@ export function createIambicKeyer(options: IambicKeyerOptions): IambicKeyer {
     setPaddles,
     tick: drain,
     events: () => all.slice(),
+    needsIdleTick: () =>
+      dotHeld ||
+      dashHeld ||
+      sendingUntil !== null ||
+      spaceUntil !== null ||
+      (idleFrom !== null && !wordGapEmitted),
     clear() {
       dotHeld = false;
       dashHeld = false;

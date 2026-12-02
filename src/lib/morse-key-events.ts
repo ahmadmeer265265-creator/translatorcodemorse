@@ -30,7 +30,11 @@ export function classifyTapGap(gapMs: number): MorseGap {
   return 'element';
 }
 
-/** Turn a straight-key / tap / click-hold sequence into the shared event stream. */
+/**
+ * Test-only helper: homepage tap-timing constants → shared event stream.
+ * No production caller — the live Machine path is createStraightKeySession.
+ * Kept so existing pad/practice tests can share the event model until R3b.
+ */
 export function tapPressesToEvents(presses: readonly TapPressEvent[]): MorseKeyEvent[] {
   const events: MorseKeyEvent[] = [];
   for (const press of presses) {

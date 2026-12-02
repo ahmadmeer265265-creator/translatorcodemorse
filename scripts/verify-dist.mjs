@@ -9,6 +9,8 @@ const astroDir = path.join(dist, '_astro');
 const homepage = path.join(dist, 'index.html');
 const FORBIDDEN = ['example.com', 'TODO', 'lorem'];
 const DIST_FORBIDDEN = ['OWNER TO CONFIRM', '(Cursor:'];
+const TIMING_READOUT_TOKENS = ['data-timing-readout', 'data-timing-copy'];
+const isPreviewBranch = Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main');
 const TEXT_LIKE = /\.(html|xml|txt|js|mjs|css|json|svg|webmanifest|map|csv|md)$/i;
 const REQUIRED_ASSETS = [
   'favicon.ico',
@@ -205,6 +207,11 @@ for (const file of walk(dist)) {
   for (const token of DIST_FORBIDDEN) {
     if (text.includes(token)) fail(`${relative} contains forbidden text "${token}"`);
   }
+  if (!isPreviewBranch) {
+    for (const token of TIMING_READOUT_TOKENS) {
+      if (text.includes(token)) fail(`${relative} contains preview-only timing readout "${token}"`);
+    }
+  }
 }
 
 const htmlFiles = walk(dist).filter((file) => file.endsWith('.html'));
@@ -280,6 +287,10 @@ for (const loc of pageLocs) {
     }
     if (seo.description !== HOME_DESCRIPTION) {
       fail(`${relative} homepage description must match the Phase 5 owner string`);
+    }
+    const decodedHomeDescriptionLength = [...HOME_DESCRIPTION.replaceAll('&amp;', '&')].length;
+    if (decodedHomeDescriptionLength > 160) {
+      fail(`${relative} homepage description is ${decodedHomeDescriptionLength} characters after decoding & (max 160)`);
     }
   } else {
     const len = [...seo.description].length;

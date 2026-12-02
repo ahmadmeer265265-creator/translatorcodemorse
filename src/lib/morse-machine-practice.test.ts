@@ -147,6 +147,22 @@ describe('scoreMorseTheLetter', () => {
     expect(score.sentMorse).toBe('.-');
   });
 
+  it('Check scores an unflushed trailing letter (eventsToMorse flushes after the loop)', () => {
+    const unflushedH = [
+      { kind: 'mark' as const, mark: '.' as const },
+      { kind: 'gap' as const, gap: 'element' as const },
+      { kind: 'mark' as const, mark: '.' as const },
+      { kind: 'gap' as const, gap: 'element' as const },
+      { kind: 'mark' as const, mark: '.' as const },
+      { kind: 'gap' as const, gap: 'element' as const },
+      { kind: 'mark' as const, mark: '.' as const },
+    ];
+    const score = scoreMorseTheLetter('H', unflushedH);
+    expect(score.match).toBe(true);
+    expect(score.sent).toBe('H');
+    expect(score.sentMorse).toBe('....');
+  });
+
   it('flags unknown Morse as # against the target letter', () => {
     const score = scoreMorseTheLetter('E', morseStringToEvents('......'));
     expect(score.match).toBe(false);
