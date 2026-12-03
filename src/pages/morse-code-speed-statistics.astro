@@ -7,7 +7,7 @@ import { supportingJsonLd } from '../lib/schema';
 
 const title = 'How Fast Does the World Actually Send Morse Code?';
 const description =
-  'We analysed 16.7 million Morse transmissions from the Reverse Beacon Network. The typical station sends at 24 WPM in every season. Data, charts and method.';
+  'We measured real Morse code recorded by the Reverse Beacon Network across five weeks between December 2025 and November 2026; median station 24 WPM.';
 const pageUrl = absoluteUrl('/morse-code-speed-statistics/');
 const jsonLd = supportingJsonLd({
   name: 'How Fast Does the World Actually Send Morse Code?',
@@ -42,7 +42,7 @@ const speedRows = [
     <header class="speed-head">
       <h1 class="speed-h1">How Fast Does the World Actually Send Morse Code?</h1>
       <p class="speed-dek">
-        We measured real Morse transmissions recorded by the Reverse Beacon Network, across five weeks in four seasons.
+        We measured real Morse code recorded by the Reverse Beacon Network, across five weeks between December 2025 and November 2026.
         The answer is slower, and steadier, than most people guess.
       </p>
     </header>
@@ -62,7 +62,7 @@ const speedRows = [
     <div class="speed-stats">
       <div class="speed-card speed-reveal" style="--d:1">
         <p class="speed-card__value">16,703,487</p>
-        <p class="speed-card__label">Morse transmissions (spots) analysed</p>
+        <p class="speed-card__label">Morse spots analysed</p>
       </div>
       <div class="speed-card speed-reveal" style="--d:2">
         <p class="speed-card__value">110,003</p>
@@ -70,7 +70,7 @@ const speedRows = [
       </div>
       <div class="speed-card speed-reveal" style="--d:3">
         <p class="speed-card__value">5 weeks</p>
-        <p class="speed-card__label">Spread across winter, spring, summer and autumn</p>
+        <p class="speed-card__label">Five weeks between December 2025 and November 2026</p>
       </div>
       <div class="speed-card speed-reveal" style="--d:4">
         <p class="speed-card__value">23–24 WPM</p>
@@ -84,14 +84,14 @@ const speedRows = [
         <p>
           The typical station on the bands sends Morse code at about <strong>24 words per minute</strong>. That figure is
           not an average pulled up by a few very fast operators: it is the median, the station exactly in the middle of
-          the pack. And it barely moves. We sampled one ordinary week in each season of the year, deliberately avoiding
+          the pack. And it barely moves. We sampled five ordinary weeks spread through the year, deliberately avoiding
           the biggest contests, and the median station sent at 23 or 24 WPM every time. The seasons change the bands, the
           propagation and the number of people on air. They do not change how fast the typical operator sends.
         </p>
         <p>
-          Counting every transmission instead of every station gives a slightly higher figure, a median of 25 WPM, because
+          Counting every spot instead of every station gives a slightly higher figure, a median of 25 WPM, because
           fast, active stations get heard more often. We report the per-station figure as the headline, because it
-          describes the typical operator rather than the typical transmission.
+          describes the typical operator rather than the typical spot.
         </p>
       </div>
     </section>
@@ -104,19 +104,24 @@ const speedRows = [
           in 10 sends at 16 WPM or slower, and only 1 in 10 at 32 WPM or faster.
         </li>
         <li>
-          <strong>Very fast sending is rare:</strong> fewer than 1 in 100 transmissions (0.8%) are sent at 40 WPM or
+          <strong>The most-spotted callsigns send faster:</strong> the median callsign among the 1,000 most-spotted sends
+          at 27 WPM, against 24 WPM for callsigns overall. That is why the per-spot median (25 WPM) sits above the
+          per-callsign median (24 WPM).
+        </li>
+        <li>
+          <strong>Very fast sending is rare:</strong> fewer than 1 in 100 spots (0.8%) are sent at 40 WPM or
           faster.
         </li>
         <li>
-          <strong>Most Morse lives at 20–29 WPM:</strong> 57.3% of all transmissions fall in that range.
+          <strong>Most Morse lives at 20–29 WPM:</strong> 57.3% of all spots fall in that range.
         </li>
         <li>
-          <strong>Two bands carry three fifths of all CW:</strong> 20 metres (5,388,114 spots, median 25 WPM) and 40
-          metres (4,674,363 spots, median 25 WPM).
+          <strong>Two bands carry about 60% of all spots in this sample:</strong> 20 metres (5,388,114 spots, median 25
+          WPM) and 40 metres (4,674,363 spots, median 25 WPM).
         </li>
         <li>
-          <strong>The fastest big bands</strong> are 15 and 80 metres (median 27 WPM); the slowest is 10 metres (median
-          20 WPM).
+          <strong>In this sample the fastest big bands</strong> are 15 and 80 metres (median 27 WPM); the slowest is 10
+          metres (median 20 WPM).
         </li>
         <li>
           <strong>Europe sends a touch faster than North America</strong> in this data: a median of 25 WPM against 23
@@ -124,15 +129,23 @@ const speedRows = [
           receivers are.
         </li>
         <li>
+          <strong>Africa was fastest, on a small slice:</strong> callsigns spotted in Africa had the fastest median at 27
+          WPM, but that rests on just 1.6% of spots and is likely flavored by DXpedition activity.
+        </li>
+        <li>
           <strong>The result survives its worst week:</strong> dropping the noisiest sampled week entirely, a December
           week containing a 160-metre contest, the median station still sends at exactly 24.0 WPM.
+        </li>
+        <li>
+          <strong>The result survives a CQ-only check too:</strong> spots in this sample are 95.2% CQ calls, 2.8% beacons
+          and 1.9% NCDXF beacons, and re-running on CQ spots only still gives exactly 24 WPM per callsign.
         </li>
       </ul>
     </section>
 
     <section class="speed-section speed-reveal">
       <h2 class={h2}>Where the transmissions fall</h2>
-      <p>Share of all 16.7 million transmissions, by sending speed:</p>
+      <p>Share of all 16.7 million spots, by sending speed:</p>
       <div class="speed-chart">
         {
           speedRows.map((row, i) => (
@@ -159,7 +172,7 @@ const speedRows = [
           <thead>
             <tr>
               <th scope="col">Band</th>
-              <th class="num" scope="col">Transmissions</th>
+              <th class="num" scope="col">Spots</th>
               <th class="num" scope="col">Share</th>
               <th class="num" scope="col">Median WPM</th>
               <th class="num" scope="col">Mean WPM</th>
@@ -242,7 +255,7 @@ const speedRows = [
       <p class="speed-note">
         * The 160m row is the one figure in this study to quote with care: 79% of its spots come from a single contest
         weekend in the December sample week (the ARRL 160-Meter Contest). In the other four weeks, the band's median is
-        23 to 26 WPM on far fewer transmissions.
+        23 to 26 WPM on far fewer spots.
       </p>
     </section>
 
@@ -253,7 +266,7 @@ const speedRows = [
           <thead>
             <tr>
               <th scope="col">Continent of the station heard</th>
-              <th class="num" scope="col">Transmissions</th>
+              <th class="num" scope="col">Spots</th>
               <th class="num" scope="col">Share</th>
               <th class="num" scope="col">Median WPM</th>
               <th class="num" scope="col">Mean WPM</th>
@@ -324,16 +337,16 @@ const speedRows = [
           reach of the middle of the distribution.
         </li>
         <li>
-          <strong>Nobody expects 40 WPM.</strong> Fewer than 1 in 100 transmissions go that fast. Contest-speed sending
+          <strong>Nobody expects 40 WPM.</strong> Fewer than 1 in 100 spots go that fast. Contest-speed sending
           is a speciality, not the entry ticket.
         </li>
         <li>
           <strong>Slow company exists.</strong> One station in ten sends at 16 WPM or slower, so even early on, there
-          are transmissions on air at learner-friendly speeds.
+          are spots on air at learner-friendly speeds.
         </li>
         <li>
-          <strong>Speed is a habit, not a season.</strong> The median held at 23 to 24 WPM in winter, spring, summer and
-          autumn alike. Whenever you get on air, the pace you practised for is the pace you will find.
+          <strong>Speed is a habit, not a season.</strong> The median held at 23 to 24 WPM in all five sampled weeks
+          alike. Whenever you get on air, the pace you practised for is the pace you will find.
         </li>
       </ul>
       <p>
@@ -362,15 +375,16 @@ const speedRows = [
           figure, and removing the single noisiest week leaves the headline unchanged at 24.0 WPM.
         </p>
         <p>
-          <strong>Cleaning.</strong> Of 16,844,912 archived rows, we kept CW transmissions with a reported speed between 5
-          and 80 WPM, leaving 16,703,487 spots (0.03% were dropped as out-of-range decoder artefacts). Each station was
+          <strong>Cleaning.</strong> Of 16,844,912 archived rows, we kept CW spots with a reported speed between 5
+          and 80 WPM, leaving 16,703,487 spots. 4,932 rows (0.03% of the archive) fell outside the 5-80 WPM speed range
+          and were dropped as decoder artefacts. Each station was
           identified by callsign; portable suffixes count as separate callsigns, so the true number of individual
           operators is slightly below 110,003.
         </p>
         <p>
           <strong>Honest limits.</strong> Speeds are machine estimates made by the skimmer software, in whole WPM, and can
-          be off by roughly 1 to 2 WPM on any single transmission, especially hand-sent code; medians across millions of
-          transmissions are far more stable than any individual reading. The network hears stations that call CQ within
+          be off by roughly 1 to 2 WPM on any single spot, especially hand-sent code; medians across millions of
+          spots are far more stable than any individual reading. The network hears stations that call CQ within
           range of a receiver, so quiet one-to-one chats and regions with few receivers are under-counted, and continent
           shares reflect receiver coverage as much as activity. Five weeks in one year is a strong sample of ordinary
           weeks, not a census.
@@ -395,7 +409,7 @@ const speedRows = [
       </p>
       <p class="speed-note">
         Data: the <a class={link} href="https://www.reversebeacon.net/">Reverse Beacon Network</a> and its volunteer
-        skimmer operators, whose receivers recorded every transmission in this study. The network asks that results be
+        skimmer operators, whose receivers recorded every spot in this study. The network asks that results be
         shared back with the community; this page is that sharing, with thanks.
       </p>
       <p class="speed-note">
