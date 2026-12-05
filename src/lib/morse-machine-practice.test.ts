@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decode, encode, MORSE_ALPHABET } from './morse';
 import { morseStringToEvents, tapPressesToEvents } from './morse-key-events';
-import { LETTER_GAP_MS } from './tap-timing';
+import { DOT_MAX_MS, LETTER_GAP_MS } from './tap-timing';
 import {
   generateListenAndGuess,
   LISTEN_AND_GUESS_CHARACTERS,
@@ -123,9 +123,9 @@ describe('scoreMorseTheLetter', () => {
 
   it('scores a correct letter keyed on the homepage tap timing rules', () => {
     const events = tapPressesToEvents([
-      { durationMs: 250, gapAfterMs: 40 },
+      { durationMs: DOT_MAX_MS, gapAfterMs: 40 },
       { durationMs: 50, gapAfterMs: 40 },
-      { durationMs: 250, gapAfterMs: LETTER_GAP_MS },
+      { durationMs: DOT_MAX_MS, gapAfterMs: LETTER_GAP_MS },
     ]);
     const score = scoreMorseTheLetter('K', events);
     expect(score.match).toBe(true);

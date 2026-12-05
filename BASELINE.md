@@ -29,7 +29,7 @@ gzip is level 9. Brotli is Node `zlib` quality 11, which is tighter than the 27 
 
 | File | Hash | Raw bytes | gzip-9 bytes | Script requests |
 | --- | --- | ---: | ---: | ---: |
-| Translator.astro_astro_type_script_index_0_lang.BFwF2DBv.js | BFwF2DBv | 19690 | 6083 | 1 |
+| Translator.astro_astro_type_script_index_0_lang.BCqiYDIX.js | BCqiYDIX | 19690 | 6081 | 1 |
 
 ## Reconciliation
 

@@ -11,19 +11,19 @@ import {
 import { DOT_MAX_MS, LETTER_GAP_MS, WORD_GAP_MS, runTapSequence } from './tap-timing';
 
 describe('classifyTapMark', () => {
-  it('treats a press shorter than 200ms as a dot', () => {
+  it('treats a press shorter than the dash threshold as a dot', () => {
     expect(classifyTapMark(0)).toBe('.');
     expect(classifyTapMark(1)).toBe('.');
     expect(classifyTapMark(DOT_MAX_MS - 1)).toBe('.');
   });
 
-  it('treats 200ms and slower holds as a dash', () => {
+  it('treats the dash threshold and slower holds as a dash', () => {
     expect(classifyTapMark(DOT_MAX_MS)).toBe('-');
     expect(classifyTapMark(5_000)).toBe('-');
     expect(classifyTapMark(1_000_000)).toBe('-');
   });
 
-  it('treats a negative duration as a dot (same < 200 rule as the homepage pad)', () => {
+  it('treats a negative duration as a dot (same < threshold rule as the homepage pad)', () => {
     expect(classifyTapMark(-1)).toBe('.');
   });
 });
@@ -35,12 +35,11 @@ describe('classifyTapGap', () => {
     expect(classifyTapGap(LETTER_GAP_MS - 1)).toBe('element');
   });
 
-  it('closes a letter at 800ms and a word at 2000ms', () => {
+  it('closes a letter at the calibrated gap and does not auto-insert a word space', () => {
     expect(classifyTapGap(LETTER_GAP_MS)).toBe('letter');
-    expect(classifyTapGap(1_500)).toBe('letter');
-    expect(classifyTapGap(WORD_GAP_MS - 1)).toBe('letter');
-    expect(classifyTapGap(WORD_GAP_MS)).toBe('word');
-    expect(classifyTapGap(10_000)).toBe('word');
+    expect(classifyTapGap(1_500)).toBe('element');
+    expect(classifyTapGap(10_000)).toBe('letter');
+    expect(Number.isFinite(WORD_GAP_MS)).toBe(false);
   });
 });
 
@@ -50,9 +49,9 @@ describe('tapPressesToEvents', () => {
       { durationMs: 50, gapAfterMs: 40 },
       { durationMs: 50, gapAfterMs: 40 },
       { durationMs: 50, gapAfterMs: LETTER_GAP_MS },
-      { durationMs: 250, gapAfterMs: 40 },
-      { durationMs: 250, gapAfterMs: 40 },
-      { durationMs: 250, gapAfterMs: LETTER_GAP_MS },
+      { durationMs: DOT_MAX_MS, gapAfterMs: 40 },
+      { durationMs: DOT_MAX_MS, gapAfterMs: 40 },
+      { durationMs: DOT_MAX_MS, gapAfterMs: LETTER_GAP_MS },
       { durationMs: 50, gapAfterMs: 40 },
       { durationMs: 50, gapAfterMs: 40 },
       { durationMs: 50, gapAfterMs: LETTER_GAP_MS },
@@ -91,16 +90,17 @@ describe('tapPressesToEvents', () => {
     expect(eventsToText(tapPressesToEvents(presses)).output).toBe('O');
   });
 
-  it('treats an 800ms gap as a letter break and a 2000ms gap as a word break', () => {
+  it('treats the letter gap as a letter break and an explicit word break as a word space', () => {
     const letter = tapPressesToEvents([
       { durationMs: 50, gapAfterMs: LETTER_GAP_MS },
-      { durationMs: 250, gapAfterMs: LETTER_GAP_MS },
+      { durationMs: DOT_MAX_MS, gapAfterMs: LETTER_GAP_MS },
     ]);
     expect(eventsToText(letter).output).toBe('ET');
 
     const word = tapPressesToEvents([
-      { durationMs: 50, gapAfterMs: WORD_GAP_MS },
-      { durationMs: 250, gapAfterMs: LETTER_GAP_MS },
+      { durationMs: 50, gapAfterMs: 0 },
+      { wordBreak: true },
+      { durationMs: DOT_MAX_MS, gapAfterMs: LETTER_GAP_MS },
     ]);
     expect(eventsToText(word).output).toBe('E T');
     expect(eventsToMorse(word)).toBe('. / -');
@@ -110,7 +110,7 @@ describe('tapPressesToEvents', () => {
     const events = tapPressesToEvents([
       { durationMs: 50, gapAfterMs: 0 },
       { wordBreak: true },
-      { durationMs: 250, gapAfterMs: 0 },
+      { durationMs: DOT_MAX_MS, gapAfterMs: 0 },
     ]);
     expect(eventsToText(events).output).toBe('E T');
   });

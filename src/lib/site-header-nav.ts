@@ -1,7 +1,7 @@
 /**
  * Header-only navigation behavior (mobile panel + Morse Tools disclosure).
  * Imported solely from Header.astro so it cannot land in the homepage
- * translator chunk (Translator.astro_…_BFwF2DBv.js).
+ * translator chunk (Translator.astro_…_BCqiYDIX.js).
  */
 export function initSiteHeaderNav() {
   const header = document.querySelector('[data-site-header]');

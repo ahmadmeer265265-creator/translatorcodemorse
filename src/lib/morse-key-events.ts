@@ -13,19 +13,19 @@ export type TapPressEvent =
   | { wordBreak: true };
 
 /**
- * Same rule the homepage tap pad uses: a press shorter than DOT_MAX_MS (200)
- * is a dot; 200ms or longer is a dash. Works for tap, mouse hold, or keyboard.
+ * Same rule the homepage tap pad uses: a press shorter than DOT_MAX_MS is a
+ * dot; DOT_MAX_MS or longer is a dash. Works for tap, mouse hold, or keyboard.
  */
 export function classifyTapMark(durationMs: number): MorseMark {
   return durationMs < DOT_MAX_MS ? '.' : '-';
 }
 
 /**
- * Same idle thresholds as the homepage tap pad: 800ms closes a letter, 2000ms
- * is a word space. Shorter pauses stay inside the current letter.
+ * Same idle thresholds as the homepage tap pad: LETTER_GAP_MS closes a letter.
+ * Auto word gap is off (WORD_GAP_MS is Infinity); Next letter inserts the space.
  */
 export function classifyTapGap(gapMs: number): MorseGap {
-  if (gapMs >= WORD_GAP_MS) return 'word';
+  if (Number.isFinite(WORD_GAP_MS) && gapMs >= WORD_GAP_MS) return 'word';
   if (gapMs >= LETTER_GAP_MS) return 'letter';
   return 'element';
 }

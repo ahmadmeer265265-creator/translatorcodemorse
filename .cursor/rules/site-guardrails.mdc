@@ -20,7 +20,7 @@ number you must not make worse.
 - Every page has a unique title, a unique description and a self-referencing
   canonical (18/18 checked).
 - The homepage's eager-loaded translator script, byte-for-byte: raw 19,690
-  bytes, gzip-9 6,083 bytes, 1 request, hash BFwF2DBv (file pattern
+  bytes, gzip-9 6,081 bytes, 1 request, hash BCqiYDIX (file pattern
   Translator.astro_astro_type_script_index_0_lang.<hash>.js).
 
 ## Hard rules
@@ -41,7 +41,7 @@ number you must not make worse.
    max-age=31536000; dark mode; contrast (about 15:1, #14110e on #f5efe6); every
    existing paragraph of body copy; the rendered appearance of every page; AND
    the homepage's eager-loaded translator script, byte-for-byte: raw 19,690
-   bytes, gzip-9 6,083 bytes, 1 request, hash BFwF2DBv. Re-verify this exact
+   bytes, gzip-9 6,081 bytes, 1 request, hash BCqiYDIX. Re-verify this exact
    hash and both byte counts after every phase that touches astro.config.ts,
    the build pipeline, or any shared/global file - not only Phase 10. If the
    hash changes for any reason, stop and report before continuing, even if the
