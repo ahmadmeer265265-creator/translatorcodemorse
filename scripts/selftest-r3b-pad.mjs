@@ -144,6 +144,17 @@ try {
     const text = await textValue(page);
     if (text !== 'E') throw new Error(`got ${JSON.stringify(text)}`);
   });
+
+  await trial('Next letter with nothing pending inserts a word space', async () => {
+    await page.locator('[data-clear]').click();
+    await mouseTap(page, 80);
+    await page.locator('[data-tap-next]').click();
+    const letter = await textValue(page);
+    if (letter !== 'E') throw new Error(`after flush got ${JSON.stringify(letter)}`);
+    await page.locator('[data-tap-next]').click();
+    const spaced = await textValue(page);
+    if (spaced !== 'E ') throw new Error(`after second Next letter got ${JSON.stringify(spaced)}`);
+  });
 } finally {
   await browser.close();
   if (server) await server.close();

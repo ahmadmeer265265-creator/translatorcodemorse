@@ -194,7 +194,20 @@ describe('tap timing', () => {
       { nextLetter: true },
     ]);
     expect(snap.text).toBe('E ');
+    expect(snap.morse).toBe('.');
     expect(snap.announcement).toEqual({ kind: 'word', text: ' ' });
+  });
+
+  it('stops the idle timer after Next letter flushes a word space', () => {
+    let time = 0;
+    const engine = createTapEngine({ now: () => time });
+    engine.press(DIT);
+    engine.endLetter();
+    expect(engine.snapshot().text).toBe('E');
+    expect(engine.needsTick()).toBe(false);
+    engine.nextLetter();
+    expect(engine.snapshot().text).toBe('E ');
+    expect(engine.needsTick()).toBe(false);
   });
 
   it('needsTick is false while held and after the letter is flushed with no word wait', () => {
