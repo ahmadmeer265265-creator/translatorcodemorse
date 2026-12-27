@@ -212,8 +212,8 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
     <h3 class={h3}>Send-and-Check Mode: Morse the Letter, Then Whole Words</h3>
     <p>
       This is the closest thing to real sending practice you will get without a radio. The tool gives you a letter, and
-      later a short word, and you key it in yourself with whichever input mode you like. It then tells you how close
-      your timing and pattern came to the real thing. It is a handy way to prepare for a Scouts radio activity, a JOTA
+      later a short word, and you key it in yourself with whichever input mode you like. It then decodes what you sent
+      and shows you any letter that did not match. It is a handy way to prepare for a Scouts radio activity, a JOTA
       session, or just to find out whether your sending is actually readable.
     </p>
 
@@ -221,7 +221,8 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
     <p>A few small controls sit off to the side so you can set things up the way you like:</p>
     <ul class="grid list-disc gap-2 pl-5">
       <li>
-        <strong>Speed</strong>: controls how fast both the practice audio and your own keying are timed
+        <strong>Speed</strong>: sets how fast the practice audio plays and how fast the paddles send. The straight key
+        starts on relaxed Learner timing, and it follows this speed once you tick Standard (ITU) timing
       </li>
       <li>
         <strong>Sidetone</strong>: the audible tone you hear while keying, so you can practice by sound even with the
@@ -449,16 +450,16 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
         operators who want faster, more consistent sending
       </li>
       <li>
+        <strong>2007</strong>: the FCC removes Morse code proficiency as a requirement for any class of U.S. amateur
+        radio license
+      </li>
+      <li>
         <strong>Around 2010</strong>: Morse practice moves into the browser, with Flash-based tools such as the Boys'
         Life Morse Code Machine letting anyone practice with no hardware at all
       </li>
       <li>
         <strong>Mid-2010s</strong>: the Boys' Life Morse Code Machine disappears from its page, and visitors begin
         asking where it went
-      </li>
-      <li>
-        <strong>2007</strong>: the FCC removes Morse code proficiency as a requirement for any class of U.S. amateur
-        radio license
       </li>
       <li>
         <strong>2020</strong>: Flash is officially discontinued, ending support for the technology many early
