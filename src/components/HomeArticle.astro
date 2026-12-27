@@ -726,11 +726,11 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       mouse click, tapping a touch screen or the spacebar on a keyboard.
     </p>
     <ul class="grid list-disc gap-1 pl-5">
-      <li>Under 200ms tap will register a dot.</li>
-      <li>Above 200ms tap will create a dash.</li>
-      <li>The letter is auto-decoded after 800ms and appears on the screen.</li>
-      <li>Tapping above 2000ms automatically inserts a word space.</li>
-      <li>You can also manually click the spacebar button to insert the word break.</li>
+      <li>A tap shorter than 400 ms registers as a dot.</li>
+      <li>A press of 400 ms or longer registers as a dash.</li>
+      <li>The letter is decoded after a pause of 2.5 seconds, or right away when you press Next letter.</li>
+      <li>Word spaces are not added on their own. Press Word break to insert one.</li>
+      <li>If those times do not suit your hand, Calibrate sets the dot and dash limit from five of your own taps.</li>
     </ul>
     <p>
       Your results are shown visually on screen in the form of dots and dashes in real time. (For example,{' '}
@@ -752,7 +752,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       </figcaption>
     </figure>
     <p>Tap mode is made for learning by doing. You feel the Morse timing instead of just reading about it.</p>
-    <p>After a few practice rounds, the 200 ms limit starts to feel natural.</p>
+    <p>After a few practice rounds, the 400 ms limit starts to feel natural.</p>
     <p>
       If you already know Morse code then you can key in your message with taps, so there is no need to switch to a text
       keyboard.
