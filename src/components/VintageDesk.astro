@@ -1,0 +1,175 @@
+---
+import Icon from './DeskIcon.astro';
+import { MORSE_ALPHABET } from '../lib/morse';
+import { AUDIO_PRESETS } from '../lib/audio-presets';
+
+const fields = [
+  { name: 'text', title: 'Text', hint: 'Type your message…' },
+  { name: 'morse', title: 'Morse code', hint: 'Enter dots and dashes…' },
+] as const;
+const sliders = [
+  ['wpm', 'Character speed', 5, 40, 20, ' WPM'],
+  ['farnsworth', 'Farnsworth spacing', 5, 40, 20, ''],
+  ['tone', 'Pitch', 400, 900, 600, ' Hz'],
+  ['volume', 'Volume', 0, 100, 70, '%'],
+] as const;
+const groups = { letter: 'Letters', digit: 'Numbers', mark: 'Symbols' };
+---
+<section class="vt" data-translator data-copy-error="Select the text and copy it with your keyboard or device menu." aria-label="Morse translator">
+  <button data-random hidden>Random example</button>
+  <div class="vt-top">
+    <div class="vt-modes" role="radiogroup" aria-label="Translation mode" data-mode-group>
+      <label><input class="sr-only" type="radio" name="translator-mode" value="text-to-morse" checked data-mode />
+        <Icon name="translate"/>Translate</label>
+      <input hidden type="radio" name="translator-mode" value="morse-to-text" data-mode aria-label="Morse to text" />
+      <label><input class="sr-only" type="radio" name="translator-mode" value="tap-input" data-mode />
+        <Icon name="tap"/>Tap<span> input</span></label>
+      <label><input class="sr-only" type="radio" name="translator-mode" value="mic-listen" data-mode />
+        <Icon name="mic"/>Mic</label>
+    </div>
+    <button data-dialog="vt-settings" aria-label="Settings"><Icon name="settings"/><span>Settings</span></button>
+  </div>
+
+  <div data-tap-mount hidden></div>
+  <div data-mic-mount hidden></div>
+  <div data-panels>
+    {fields.map(({name, title, hint}) => (
+      <div data-panel={name}>
+        <div class="vt-row">
+          <label for={'translator-' + name}>{title}</label>
+          {name === 'text' && <button data-clear data-announce="Cleared" aria-label="Clear input" title="Clear"><Icon name="x"/></button>}
+          {name === 'morse' && <button data-expand aria-label={'Expand ' + title} title="Expand"><Icon name="expand"/></button>}
+        </div>
+        <div class="vt-field">
+          {name === 'text' ? <div aria-hidden="true" data-text-mirror/> :
+            <><div aria-hidden="true" data-morse-mirror/><div id="vt-marks" aria-hidden="true"/></>}
+          <textarea id={'translator-' + name} rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder={hint}></textarea>
+          {name === 'text' && <div data-text-mask hidden><button data-show-text><Icon name="eye"/>Show text</button></div>}
+        </div>
+        <div class="vt-row vt-bottom">
+          {name === 'text' ? <span data-text-count/> : <span data-morse-count/>}
+          <button aria-label={'Copy ' + title} data-copy={'translator-' + name} data-label="Copy" data-flash="Copied">
+            <Icon name="copy"/><span data-i class="hidden"><Icon name="check"/></span><span data-t>Copy</span>
+          </button>
+          {name === 'text' && <button data-paste><Icon name="paste"/>Paste</button>}
+        </div>
+      </div>
+    ))}
+    <button data-swap aria-label="Swap text and Morse code" title="Swap direction"><Icon name="swap"/></button>
+  </div>
+  <p role="status" id="translator-notice"></p>
+  <span class="sr-only" id="translator-announce" aria-live="polite"></span>
+  <span class="sr-only" id="translator-audio-status" aria-live="polite"></span>
+
+  <div class="vt-player" data-playbar data-flash-lit="false">
+    <div class="vt-transport">
+      <button id="translator-play" data-play aria-label="Play" disabled><Icon name="play"/><span class="play-btn-label">Play</span></button>
+      <button id="translator-pause" data-pause aria-label="Pause" disabled><Icon name="pause"/><Icon name="play"/><span data-pause-caption>Pause</span></button>
+    </div>
+    <div class="vt-track">
+      <div data-play-progress role="progressbar" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div data-play-progress-fill></div>
+      </div>
+      <span data-play-time>0:00</span>
+    </div>
+    <div class="vt-tools">
+      <details>
+        <summary title="Change speed"><span id="vt-speed">20 WPM</span><Icon name="down"/></summary>
+        <div class="vt-pop">
+          {[5,10,15,20,25,30,35,40].map(n => <button data-speed={n}>{n} WPM</button>)}
+        </div>
+      </details>
+      <button aria-label="Loop playback" title="Loop" id="translator-repeat" data-repeat aria-pressed="false"><Icon name="loop"/></button>
+      <button aria-label="Flash player border" title="Flash player border" data-flash-toggle aria-pressed="false"><Icon name="bolt"/></button>
+      <button aria-label="Download WAV" title="Download WAV" id="translator-wav" data-wav disabled><Icon name="download"/></button>
+      <details>
+        <summary aria-label="Share or create puzzle" title="Share"><Icon name="share"/></summary>
+        <div class="vt-pop">
+          {(['Copy share link','Share message','Copy puzzle link'] as const).map((label,i) =>
+            <button data-share-copy={i===0 ? '' : undefined} data-share-native={i===1 ? '' : undefined} data-puzzle={i===2 ? '' : undefined}
+              data-label={label} data-flash="Link copied"><Icon name={i===0 ? 'link' : i===1 ? 'share' : 'eye'}/><span data-i class="hidden"><Icon name="check"/></span><span data-t>{label}</span></button>)}
+          <p>Puzzles hide the answer until you choose Show text.</p>
+        </div>
+      </details>
+      <details><summary aria-label="More actions" title="More actions"><Icon name="more"/></summary>
+        <div class="vt-pop">
+          <button data-both><Icon name="copy"/>Copy both</button>
+          <button data-export-txt><Icon name="file"/>Save Morse as TXT</button>
+          <button data-dialog="vt-practice"><Icon name="headphones"/>Listening practice</button>
+          <button data-dialog="vt-help"><Icon name="book"/>How to use Morse</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <dialog id="vt-settings" aria-labelledby="vt-st">
+    <div class="vt-row"><h2 id="vt-st">Settings</h2><button data-close aria-label="Close"><Icon name="x"/></button></div>
+    <div class="vt-seg"><button data-pref="sound" aria-pressed="true">Audio</button><button data-pref="prefs" aria-pressed="false">Preferences</button></div>
+    <div id="vt-sound">
+      <label>Speed preset<select id="translator-preset" data-preset>
+        <option value="custom">Custom</option>{AUDIO_PRESETS.map(p => <option value={p.id} selected={p.id==='standard'}>{p.label}</option>)}
+      </select></label>
+      {sliders.map(([id,title,min,max,value,unit]) => <>
+        {id==='tone' && <>
+          <label>Sound<select data-sound-type><option value="cw">CW tone</option><option value="telegraph">Telegraph click</option></select></label>
+          <label>Waveform<select data-waveform><option value="sine">Sine</option><option value="square">Square</option></select></label>
+          <p class="hidden" data-waveform-note>Pitch and waveform apply to CW tones only.</p>
+        </>}
+        <label for={'translator-'+id}>{title}<span><output id={'translator-'+id+'-value'}>{value}</output>{unit}</span></label>
+        <input type="range" id={'translator-'+id} min={min} max={max} value={value} disabled />
+      </>)}
+    </div>
+    <div id="vt-prefs" hidden>
+      <label>Slash between words<input type="checkbox" checked data-slash/></label>
+      <label>Hide text<input type="checkbox" data-hide-text/></label>
+      <label>Autoplay after typing<input type="checkbox" data-autoplay/></label>
+      <label>Flash player border<input type="checkbox" id="vt-flash"/></label>
+      <p>Avoid flashes if sensitive to flashing lights. The bolt toggles the player border.</p>
+      <p class="hidden" data-flash-reduced>Flash is off because reduced motion is enabled.</p>
+      <label>Vibration<input type="checkbox" data-vibration/></label>
+      <p class="hidden" data-vibration-note>Vibration is unavailable in this browser.</p>
+      <p>No sound on iPhone? Turn off silent mode.</p>
+    </div>
+    <div class="vt-row"><button data-reset>Reset defaults</button><button class="vt-primary" data-close>Done</button></div>
+  </dialog>
+  <dialog id="vt-practice" aria-labelledby="vt-pt">
+    <div class="vt-row"><h2 id="vt-pt">Listening practice</h2><button data-close aria-label="Close"><Icon name="x"/></button></div>
+    <p>Listen to a short message at your chosen speed and type what you hear.</p>
+    <div class="vt-row"><button data-hear class="vt-primary"><Icon name="play"/>Play</button><button data-next><Icon name="shuffle"/>New sample</button></div>
+    <form><input id="vt-answer" placeholder="Your answer…" aria-label="Your answer" autocomplete="off"/>
+      <div class="vt-row"><button class="vt-primary" type="submit">Check</button><button type="button" data-reveal>Reveal</button></div>
+    </form><p id="vt-hint" role="status"></p>
+  </dialog>
+  <dialog id="vt-help" aria-labelledby="vt-ht">
+    <div class="vt-row"><h2 id="vt-ht">How to use Morse</h2><button data-close aria-label="Close"><Icon name="x"/></button></div>
+    <p>Type in either panel. Separate letters with one space and words with a slash or three spaces. Use the arrows to swap sides.</p>
+    <p>In Tap, press briefly for a dot or hold for a dash. Choose Calibrate and tap five dots to set the timing. Use Next letter or pause for 2.5 seconds.</p>
+    <p>Choose Mic and Start listening to decode tones locally. Stop listening before playing back your message.</p>
+    <a href="/how-morse-code-works/">How Morse code works ↗</a>
+  </dialog>
+  <dialog id="vt-expanded" aria-labelledby="vt-et">
+    <div class="vt-row"><h2 id="vt-et">Result</h2><button data-close aria-label="Close"><Icon name="x"/></button></div>
+    <div id="vt-large"></div><button class="vt-primary" data-copy-large>Copy</button>
+  </dialog>
+  <noscript>The letter chart is available below. Enable JavaScript to translate and play audio.</noscript>
+</section>
+<div class="vt-examples">
+  <span>Try an example</span>
+  {['SOS','I love you','Good morning'].map(msg=><button data-example={msg}>{msg}</button>)}
+  <button id="vt-random" aria-label="Random example"><Icon name="shuffle"/><span>Random</span></button>
+  <span><Icon name="shield"/>Runs on your device</span>
+</div>
+<section class="vt-reference" aria-label="Morse code chart">
+  <div class="vt-row">
+    <div><h2>Quick reference</h2><p>Select a character to hear its Morse code.</p></div>
+    <div class="vt-seg">{Object.entries(groups).map(([key,label])=>
+      <button data-tab={key} aria-pressed={key==='letter'}>{label}</button>)}</div>
+  </div>
+  {Object.keys(groups).map(group=>
+    <div class="vt-chart" data-group={group} hidden={group !== 'letter'}>
+      {MORSE_ALPHABET.filter(a=>a.group===group).map(a=>
+        <button data-signal={a.code} aria-label={'Play '+a.char+' '+a.code}>{a.char}<span>{a.code}</span></button>)}
+    </div>)}
+  <a href="/morse-code-alphabet/">Full alphabet chart ↗</a>
+</section>
+<div role="status" id="vt-toast" hidden></div>

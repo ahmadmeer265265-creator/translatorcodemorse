@@ -1,5 +1,4 @@
 ---
-import '../styles/translator.css';
 import { MORSE_ALPHABET } from '../lib/morse';
 
 const fieldClass =
@@ -30,6 +29,7 @@ const iconCheckSlot = `<span class="inline-block size-4 shrink-0" aria-hidden="t
 const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="true"><use href="#i-check"/></svg>`;
 ---
 
+{Astro.slots.has('default') ? <slot /> : (
 <section
   class="translator rounded-2xl border border-line bg-surface p-2.5 sm:p-4"
   data-translator
@@ -561,6 +561,7 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
     >
   </noscript>
 </section>
+)}
 
 <style>
   [data-translator] [data-text-mirror] mark,

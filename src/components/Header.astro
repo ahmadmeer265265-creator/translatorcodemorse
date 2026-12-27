@@ -1,9 +1,5 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import ringDark from '../assets/brand/header-ring-dark.png';
-import ringLight from '../assets/brand/header-ring-light.png';
-import SocialLinks from './SocialLinks.astro';
 import { headerTopNav, headerToolsNav } from '../config/nav';
 import { SITE_NAME } from '../config/site';
 
@@ -15,43 +11,9 @@ const restTop = topLinks.slice(1);
 ---
 
 <header class="site-header" data-site-header>
-  {/*
-    Mobile (<md): Logo → Socials (left) ····· Theme → Hamburger (rightmost).
-    Desktop (md+): Logo → Nav (ml-auto) → Socials → Theme (hamburger hidden).
-    SocialLinks sit after the desktop-only nav in the DOM so they land next to
-    the logo on mobile (nav is display:none) and after the nav on desktop.
-  */}
   <div class="mx-auto flex min-h-11 w-full max-w-5xl items-center gap-x-1 px-4 sm:gap-x-2">
     <a class="inline-flex min-h-11 min-w-0 shrink items-center gap-2 font-semibold text-ink" href="/">
-      <span class="site-logo-mark shrink-0" data-theme-logo>
-        <template data-theme-src="light">
-          <Image
-            src={ringLight}
-            alt=""
-            width={32}
-            height={32}
-            densities={[2]}
-            loading="eager"
-            decoding="async"
-            class="size-8"
-            data-theme-src="light"
-          />
-        </template>
-        <template data-theme-src="dark">
-          <Image
-            src={ringDark}
-            alt=""
-            width={32}
-            height={32}
-            densities={[2]}
-            loading="eager"
-            decoding="async"
-            class="size-8"
-            data-theme-src="dark"
-          />
-        </template>
-        <span data-theme-slot></span>
-      </span>
+      <span class="vt-brand" aria-hidden="true"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path stroke="#fffaf2" stroke-width="4.3" stroke-linecap="round" d="M9.5 12.3h.1m7.1 0h13.6M9.5 20h6.9m7.1 0h.1m6.7 0h.1M9.5 27.7h.1m7.1 0h.1m7.1 0h6.5"/></svg></span>
       <span class="min-w-0 leading-5 sm:leading-normal" data-site-name>{SITE_NAME}</span>
     </a>
     <nav class="ml-auto hidden min-w-0 flex-1 flex-nowrap justify-end md:flex" aria-label="Primary">
@@ -60,7 +22,7 @@ const restTop = topLinks.slice(1);
         href={homeLink.href}
         aria-current={pathname === homeLink.href ? 'page' : undefined}
       >
-        {homeLink.label}
+        Translator
       </a>
       <details class="nav-tools" data-nav-tools>
         <summary class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm sm:px-3" aria-expanded="false" aria-haspopup="menu">Morse Tools</summary>
@@ -90,7 +52,6 @@ const restTop = topLinks.slice(1);
         ))
       }
     </nav>
-    <SocialLinks />
     <div class="ml-auto flex shrink-0 items-center md:ml-0">
       <button
         class="theme-toggle size-11 shrink-0 items-center justify-center rounded-md text-ink"
