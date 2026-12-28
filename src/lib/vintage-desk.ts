@@ -7,6 +7,8 @@ export function mountDesk() {
   const morse = field('morse');
   const range = (id: string) => find<HTMLInputElement>('#translator-' + id);
   const speed = range('wpm');
+  const speedLabel = find('#vt-speed');
+  const privateButtons = document.querySelectorAll<HTMLButtonElement>('.vt [data-copy="translator-text"], .vt [data-both], .vt [data-share-copy], .vt [data-share-native]');
   const marks = find('#vt-marks');
   const mask = find('[data-text-mask]');
   const isHidden = () => !mask.hidden;
@@ -32,20 +34,19 @@ export function mountDesk() {
   let previous = '';
   function refresh() {
     const hidden = isHidden();
-    for (const el of document.querySelectorAll<HTMLButtonElement>('.vt [data-copy="translator-text"], .vt [data-both], .vt [data-share-copy], .vt [data-share-native]')) {
+    for (const el of privateButtons) {
       el.disabled = hidden || !text.value;
     }
     const textOutput = expand.closest('[data-panel="text"]');
     expand.disabled = textOutput ? hidden || !text.value : !morse.value;
-    const speedLabel = find('#vt-speed');
     if (speedLabel.textContent !== speed.value + ' WPM') speedLabel.textContent = speed.value + ' WPM';
     flashSetting.checked = flash.getAttribute('aria-pressed') === 'true';
     flashSetting.disabled = flash.disabled;
     if (previous === morse.value) return;
     previous = morse.value;
-    marks.replaceChildren();
+    const drawing = document.createDocumentFragment();
     // Large and non-standard strings stay in the native scrolling text field.
-    if (!previous || previous.length > 110 || /[^.\/ #\-]|[.-]{8}/.test(previous)) return;
+    if (!previous || previous.length > 110 || /[^.\/ #\-]|[.-]{8}/.test(previous)) { marks.replaceChildren(); return; }
     for (const word of previous.split(/(\/| {3,})/)) {
       const node = document.createElement('span');
       if (word === '/') {
@@ -68,8 +69,9 @@ export function mountDesk() {
           node.append(group);
         }
       }
-      marks.append(node);
+      drawing.append(node);
     }
+    marks.replaceChildren(drawing);
   }
   const panels = find('[data-panels]');
   const expand = find<HTMLButtonElement>('[data-expand]');
@@ -95,8 +97,13 @@ export function mountDesk() {
   function fitMarks() {
     if (marks.clientHeight && (marks.scrollHeight > marks.clientHeight + 1 || marks.scrollWidth > marks.clientWidth + 1)) marks.replaceChildren();
   }
-  new ResizeObserver(fitMarks).observe(marks);
-  new MutationObserver(() => requestAnimationFrame(fitMarks)).observe(marks, { childList: true });
+  // A resize callback runs after layout, including after the first render.
+  // Recheck edits on a later frame, without a forced synchronous initial layout.
+  const edits = new MutationObserver(() => requestAnimationFrame(fitMarks));
+  new ResizeObserver(() => {
+    fitMarks();
+    edits.observe(marks, { childList: true });
+  }).observe(marks);
 
   function choose(attr: 'tab' | 'pref', value: string) {
     document.querySelectorAll<HTMLElement>('[data-'+attr+']').forEach(item => {
@@ -166,7 +173,6 @@ export function mountDesk() {
       else audio.setup(practice);
     }
   });
-  choose('tab', 'letter');
   if (!location.hash && !text.value && !morse.value) setValue(text, 'Hello world');
-  refresh();
+  else refresh();
 }

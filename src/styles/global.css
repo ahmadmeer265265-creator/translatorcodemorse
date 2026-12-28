@@ -392,7 +392,7 @@ nav a[aria-current="page"] {
 }
 
 /* Vintage palette and masthead. Keep the original light/dark preference and menus. */
-:root[data-theme="light"]:has(.vt-home) {
+:root[data-theme="light"][data-translator-home] {
   --canvas: #faf7f0;
   --surface: #fffefa;
   --ink: #30241e;
@@ -409,7 +409,7 @@ nav a[aria-current="page"] {
 .site-header nav > a[aria-current] { font-weight: 700; }
 .site-header { position: relative; z-index: 10; }
 #main h1 { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -.035em; }
-#main:not(:has(.vt-home)) h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin: 12px auto 16px; text-wrap: balance; }
+html:not([data-translator-home]) #main h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin: 12px auto 16px; text-wrap: balance; }
 @media(max-width: 950px) {
   .site-header > div:first-child { min-height: 62px; gap: 5px; }
   [data-site-name] { font-size: 17px; }

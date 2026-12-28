@@ -1,5 +1,12 @@
 /* Homepage only. Layout dimensions stay fixed when a mode or the player changes state. */
-#main:has(.vt-home) { max-width: 1132px; padding-top: 0; }
+#main { max-width: 1132px; padding-top: 0; }
+/* Size the homepage in normal flow so the article does not participate
+   in flex sizing while the translator is being laid out. */
+body.flex { display: block; }
+.vt-field { contain: size layout; }
+.vt-chart { contain: layout; }
+/* Preserve the sum of the original section placeholders and grid gaps. */
+.vt-reading .guide-sections { contain-intrinsic-block-size: auto 13377px; }
 .vt-reading { max-width: 960px; margin: 40px auto 0; }
 .vt-home {
   --tint: color-mix(in srgb,var(--accent) 10%,var(--surface));
@@ -34,7 +41,7 @@
 .vt-modes label:has(:checked),.vt-modes:has([value="morse-to-text"]:checked) label:first-child {
   color: var(--accent); box-shadow: 0 3px var(--accent); font-weight: 700;
 }
-.vt [data-panels] { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.vt [data-panels] { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); position: relative; }
 .vt [data-panel] { min-width: 0; padding: 15px 31px 16px; }
 .vt [data-panel]:first-child { padding-right: 38px; border-right: 1px solid var(--line); }
 .vt [data-panel]:nth-child(2) { padding-left: 38px; }
@@ -84,6 +91,9 @@
 [data-play-progress-fill] { height: 100%; width: 0; background: var(--accent); }
 .vt-track [data-play-time] { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 74px; }
 .vt-tools details { position: relative; }
+.vt-tools > button, .vt-tools details:not(:first-child) { flex: 0 0 44px; }
+.vt-tools details:not(:first-child) summary { width: 44px; }
+.vt-tools { min-height: 44px; }
 .vt-tools details:first-child summary { padding-inline: 11px; border: 1px solid var(--line); background: var(--surface); margin-right: 8px; }
 .vt-tools details:first-child .vt-icon { width: 15px; }
 .vt-pop { position: absolute; right: 0; bottom: calc(100% + 9px); padding: 7px; min-width: 214px; max-height: 68dvh; overflow: auto; z-index: 4; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 8px 30px #33190920; }
@@ -102,8 +112,8 @@
 .vt-seg button { padding: 0 17px; flex: 1; }
 .vt-home .vt-seg button[aria-pressed=true] { background: var(--surface); box-shadow: 0 1px 5px #38190424; }
 .vt-chart { display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 10px; margin: 15px 0; }
-.vt-chart button { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); min-height: 85px; font-size: 19px; }
-.vt-chart span { font: 700 17px/1 monospace; color: var(--accent); }
+.vt-chart button { display: block; text-align: center; background: var(--surface); border: 1px solid var(--line); min-height: 85px; font-size: 19px; }
+.vt-chart span { display: block; margin-top: 8px; font: 700 17px/1 monospace; color: var(--accent); }
 .vt-home dialog { width: min(450px,94%); margin: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 18px 24px 24px; border-radius: 22px; max-height: 93dvh; }
 .vt-home dialog::backdrop { background: #281a1160; backdrop-filter: blur(3px); }
 .vt-home dialog h2 { font-size: 30px; }
@@ -142,7 +152,7 @@
   .vt-examples > span:last-child { display: none; }
 }
 @media(max-width: 767px) {
-  #main:has(.vt-home) { padding-inline: clamp(12px,4.6vw,22px); }
+  #main { padding-inline: clamp(12px,4.6vw,22px); }
   .vt-hero { grid-template-columns: 55% 45%; align-items: center; min-height: 126px; padding: 14px 0 17px; }
   #main .vt-hero h1 { font-size: clamp(26px,8.8vw,48px); max-width: 5.75em; line-height: .98; margin: 4px 0; }
   .keyart { position: static; transform: scale(1.22); width: 100%; max-height: 100px; grid-area: 1/2; }
@@ -203,7 +213,7 @@
   .vt-hero p { font-size: 13px; }
 }
 @media(max-width: 365px) {
-  #main:has(.vt-home) { padding-inline: 10px; }
+  #main { padding-inline: 10px; }
   .vt-player { padding-inline: 6px; }
   .vt-modes .vt-icon { display: none; }
   .vt-tools details:first-child summary { font-size: 12px; padding-inline: 4px; white-space: nowrap; }

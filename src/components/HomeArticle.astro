@@ -108,6 +108,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     </p>
   </section>
 
+  <!-- Keep the long guide in the HTML. Let the browser lay out later
+       sections together as they approach the viewport. -->
+  <div class="cv grid gap-10 guide-sections">
   <section class="cv cv-use grid gap-3">
     <h2 class={h2}>How to Use Our Morse Code Translator</h2>
     <p>It takes only a few seconds. Here is how to convert text to Morse code and Morse code to text.</p>
@@ -852,6 +855,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     </div>
   </section>
 
+  </div>
   <RelatedPages
     heading="More Morse tools"
     links={[
