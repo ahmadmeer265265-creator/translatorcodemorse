@@ -580,6 +580,10 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
 </style>
 
 <script>
+  // Keep first-use controls in the translator bundle, including on a cold connection.
+  import { mountTapMode, type TapModeHandle } from '../lib/tap-input';
+  import { mountMicMode, type MicModeHandle } from '../lib/mic-input';
+  import * as player from '../lib/morse-player';
   import { copyWithFallback } from '../lib/copy-feedback';
   import { applyPreset, matchPreset, type PresetId } from '../lib/audio-presets';
   import { transportButtons } from '../lib/audio-transport';
@@ -642,10 +646,8 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
     let mode: TranslatorMode = 'text-to-morse';
     let lastExample: string | null = null;
     let actionsLoading: Promise<typeof import('../lib/translator-actions')> | null = null;
-    let tapLoading: Promise<{ mountTapMode: typeof import('../lib/tap-input').mountTapMode }> | null = null;
-    let tapHandle: { focusPad: () => void; destroy: () => void; clear: () => void } | null = null;
-    let micLoading: Promise<{ mountMicMode: typeof import('../lib/mic-input').mountMicMode }> | null = null;
-    let micHandle: { focusStart: () => void; destroy: () => void; clear: () => void } | null = null;
+    let tapHandle: TapModeHandle | null = null;
+    let micHandle: MicModeHandle | null = null;
     let allowAutoplay = false;
     const tapMount = root.querySelector('[data-tap-mount]');
     const micMount = root.querySelector('[data-mic-mount]');
@@ -755,11 +757,7 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
           if (status) status.textContent = 'Press Play to start';
           return;
         }
-        void loadPlayer().then((mod) => {
-          mod.bindPlayerUi(playerUi);
-          mod.startPlayback(ctx);
-          refreshTransport();
-        });
+        player.startPlayback(ctx);
       });
     };
 
@@ -792,12 +790,9 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
           swapButton.title = `Swap is not available in ${isMic ? 'Listen (mic)' : 'Tap input'}`;
         }
         const mount = isMic ? micMount : tapMount;
-        if (mount instanceof HTMLElement) {
-          mount.hidden = false;
-          mount.classList.remove('hidden');
-        }
-        if (isMic) micLoading ??= import('../lib/mic-input');
-        else tapLoading ??= import('../lib/tap-input');
+        if (!(mount instanceof HTMLElement)) return;
+        mount.hidden = false;
+        mount.classList.remove('hidden');
         const shared = {
           text,
           morse,
@@ -811,22 +806,19 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
           },
           haltAudio,
         };
-        void (isMic ? micLoading : tapLoading)!.then((mod) => {
-          if (mode !== next || !(mount instanceof HTMLElement)) return;
-          if (isMic) {
-            micHandle?.destroy();
-            micHandle = (mod as typeof import('../lib/mic-input')).mountMicMode({ root: mount, ...shared });
-            micHandle.focusStart();
-          } else {
-            tapHandle?.destroy();
-            tapHandle = (mod as typeof import('../lib/tap-input')).mountTapMode({
-              root: mount,
-              ...shared,
-              vibrateEnabled: () => vibrationInput instanceof HTMLInputElement && vibrationInput.checked,
-            });
-            tapHandle.focusPad();
-          }
-        });
+        if (isMic) {
+          micHandle?.destroy();
+          micHandle = mountMicMode({ root: mount, ...shared });
+          micHandle.focusStart();
+        } else {
+          tapHandle?.destroy();
+          tapHandle = mountTapMode({
+            root: mount,
+            ...shared,
+            vibrateEnabled: () => vibrationInput instanceof HTMLInputElement && vibrationInput.checked,
+          });
+          tapHandle.focusPad();
+        }
       } else if (next === 'morse-to-text') {
         if (panels.firstElementChild !== morsePanel) panels.insertBefore(morsePanel, textPanel);
         morse.focus();
@@ -898,8 +890,6 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
     const farnsworthValue = document.querySelector('#translator-farnsworth-value');
     const toneValue = document.querySelector('#translator-tone-value');
     const volumeValue = document.querySelector('#translator-volume-value');
-    let loading: Promise<typeof import('../lib/morse-player')> | null = null;
-    let audioToken = 0;
     let audioCtx: AudioContext | null = null;
     let speedNow = wpm instanceof HTMLInputElement ? Number(wpm.value) : 20;
     let spacingNow = farnsworth instanceof HTMLInputElement ? Number(farnsworth.value) : 20;
@@ -921,13 +911,6 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       }
     };
 
-    const loadPlayer = () => {
-      loading ??= import('../lib/morse-player');
-      return loading;
-    };
-    const prime = () => {
-      void loadPlayer();
-    };
     const openAudio = () => {
       if (!audioCtx) {
         const Ctx =
@@ -989,6 +972,8 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       },
     };
 
+    player.bindPlayerUi(playerUi);
+
     const updatePresetSelect = () => {
       if (!(presetSelect instanceof HTMLSelectElement)) return;
       presetSelect.value = matchPreset({ speed: speedNow, farnsworth: spacingNow });
@@ -1015,9 +1000,8 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
     };
 
     const haltAudio = () => {
-      audioToken += 1;
       autoplay.cancel();
-      void loading?.then((mod) => mod.stopPlayback(false));
+      player.stopPlayback(false);
       playbackState = 'idle';
       clearHighlight();
       refreshTransport();
@@ -1100,39 +1084,20 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       applyHide(false);
     });
 
-    for (const button of [playButton, wavButton, pauseButton, repeatButton, flashToggleButton]) {
-      if (!(button instanceof HTMLButtonElement)) continue;
-      button.addEventListener('pointerenter', prime);
-      button.addEventListener('focus', prime);
-    }
-
     playButton?.addEventListener('click', () => {
       allowAutoplay = false;
       autoplay.cancel();
       if (playbackState === 'playing' || playbackState === 'paused') {
-        void loadPlayer().then((mod) => {
-          mod.stopPlayback(true);
-          playbackState = 'idle';
-          clearHighlight();
-          refreshTransport();
-        });
+        player.stopPlayback(true);
         return;
       }
-      const ctx = openAudio();
-      const token = ++audioToken;
-      void loadPlayer().then((mod) => {
-        if (token !== audioToken) return;
-        mod.bindPlayerUi(playerUi);
-        mod.startPlayback(ctx);
-        refreshTransport();
-      });
+      // Flush the last received letter and release the mic before playing it back.
+      micHandle?.stop();
+      player.startPlayback(openAudio());
     });
     pauseButton?.addEventListener('click', () => {
-      void loadPlayer().then((mod) => {
-        if (playbackState === 'paused') mod.resumePlayback();
-        else mod.pausePlayback();
-        refreshTransport();
-      });
+      if (playbackState === 'paused') player.resumePlayback();
+      else player.pausePlayback();
     });
     repeatButton?.addEventListener('click', () => {
       if (!(repeatButton instanceof HTMLButtonElement)) return;
@@ -1146,13 +1111,14 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       wavButton.disabled = true;
       wavButton.dataset.busyState = 'true';
       wavButton.setAttribute('aria-label', wavButton.dataset.busy ?? 'Preparing WAV');
-      void loadPlayer().then((mod) => {
-        mod.downloadCurrent();
+      try {
+        player.downloadCurrent();
+      } finally {
         preparingWav = false;
         wavButton.dataset.busyState = 'false';
         wavButton.setAttribute('aria-label', 'Download WAV');
         refreshAudio();
-      });
+      }
     });
 
     wpm?.addEventListener('input', () => {
@@ -1190,17 +1156,8 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
     soundTypeSelect?.addEventListener('change', () => {
       haltAudio();
       syncWaveformEnabled();
-      void loadPlayer();
     });
-    waveformSelect?.addEventListener('change', () => {
-      haltAudio();
-      void loadPlayer();
-    });
-    for (const input of [autoplayInput, vibrationInput]) {
-      input?.addEventListener('change', () => {
-        void loadPlayer();
-      });
-    }
+    waveformSelect?.addEventListener('change', haltAudio);
 
     // Flash on/off now lives as a dock toggle button (bolt icon); the blink is contained to the playbar.
     flashToggleButton?.addEventListener('click', () => {
@@ -1209,7 +1166,6 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       flashToggleButton.setAttribute('aria-pressed', next ? 'true' : 'false');
       if (!next && playbarEl instanceof HTMLElement) playbarEl.dataset.flashLit = 'false';
       showAnnounce(next ? 'Flash on: dock pulses with the signal' : 'Flash off');
-      void loadPlayer();
     });
 
     setupMotionAndVibrate();

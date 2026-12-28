@@ -1,4 +1,4 @@
-/** Short reference sounds load on demand and never overwrite the current translation. */
+/** Create audio only on a user gesture and preserve the current translation. */
 let context: AudioContext | undefined;
 let tone: OscillatorNode | undefined;
 function stop() {

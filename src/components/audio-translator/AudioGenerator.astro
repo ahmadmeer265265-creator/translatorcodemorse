@@ -80,6 +80,10 @@ const fieldClass =
 </section>
 
 <script>
+  // Play must run in the tap itself. The MP3 encoder can still load on export.
+  import { playMorse, prepareWav, downloadWav } from '../../lib/morse-player?at';
+  import { encode } from '../../lib/morse?at';
+  import { buildTimeline } from '../../lib/morse-audio?at';
   import {
     canGenerate,
     genFormToAudioSettings,
@@ -152,15 +156,14 @@ const fieldClass =
         showError(genValidationMessage(valid.reason));
         return;
       }
-      const [{ playMorse }, { encode }] = await Promise.all([
-        // ?at: cloned module instances (Stage 2.5) — the cascade plugin in
-        // astro.config.ts keeps the whole downstream graph cloned, so the
-        // homepage's originals stay inlined in the homepage's chunks.
-        import('../../lib/morse-player?at'),
-        import('../../lib/morse?at'),
-      ]);
       handle?.stop(false);
-      ctx ??= new AudioContext();
+      try {
+        ctx ??= new AudioContext();
+        if (ctx.state !== 'running') await ctx.resume();
+      } catch {
+        showError('Could not start audio. Check your device and try again.');
+        return;
+      }
       status.textContent = 'Playing…';
       play.disabled = true;
       stop.disabled = false;
@@ -187,17 +190,13 @@ const fieldClass =
       stop.disabled = true;
     });
 
-    wavBtn.addEventListener('click', async () => {
+    wavBtn.addEventListener('click', () => {
       const current = form();
       const valid = validateGenText(current.text);
       if (!valid.ok) {
         showError(genValidationMessage(valid.reason));
         return;
       }
-      const [{ prepareWav, downloadWav }, { encode }] = await Promise.all([
-        import('../../lib/morse-player?at'),
-        import('../../lib/morse?at'),
-      ]);
       const prepared = prepareWav(encode(current.text).output, genFormToAudioSettings(current));
       if (!prepared) {
         showError('Nothing to download.');
@@ -222,11 +221,7 @@ const fieldClass =
       status.textContent = 'Encoding MP3…';
       mp3Btn.disabled = true;
       try {
-        const [{ encodeMp3FromTimeline }, { buildTimeline }, { encode }] = await Promise.all([
-          import('../../lib/mp3-encode?at'),
-          import('../../lib/morse-audio?at'),
-          import('../../lib/morse?at'),
-        ]);
+        const { encodeMp3FromTimeline } = await import('../../lib/mp3-encode?at');
         const settings = genFormToAudioSettings(current);
         const timeline = buildTimeline(encode(current.text).output, {
           wpm: settings.wpm,

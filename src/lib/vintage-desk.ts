@@ -1,3 +1,5 @@
+import * as audio from './vintage-practice';
+
 /** Extra controls for the vintage view. Translator.astro owns both fields,
  * the mode lifecycle, clipboard, audio, share links, counters and settings. */
 export function mountDesk() {
@@ -168,7 +170,6 @@ export function mountDesk() {
     }
     if (data.signal || data.dialog === practice.id) {
       if (play.dataset.playing === 'true') play.click();
-      const audio = await import('./vintage-practice');
       if (data.signal) audio.hear(data.signal, button);
       else audio.setup(practice);
     }

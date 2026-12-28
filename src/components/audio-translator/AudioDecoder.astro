@@ -130,6 +130,10 @@ const D = DECODER_CONFIG_DEFAULTS;
 </section>
 
 <script>
+  import { openMicrophone } from '../../lib/microphone-session?at';
+  import { createMicDecoder } from '../../lib/mic-decode?at';
+  import { gapModelFor, decodeAudioFileBytes } from '../../lib/audio-decode-file?at';
+  import * as mod from '../../lib/audio-spectrogram';
   import {
     configToDecodeOptions,
     decoderStateLabel,
@@ -227,9 +231,8 @@ const D = DECODER_CONFIG_DEFAULTS;
       });
     });
 
-    async function spectrogram() {
+    function spectrogram() {
       if (specDrawer) return specDrawer;
-      const mod = await import('../../lib/audio-spectrogram');
       const ctx2d = canvas.getContext('2d')!;
       const W = canvas.width;
       const H = canvas.height;
@@ -284,52 +287,36 @@ const D = DECODER_CONFIG_DEFAULTS;
         setState('error');
         return;
       }
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        });
-      } catch (err) {
-        const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: unknown }).name) : '';
-        showError(micError, micErrorMessage(micErrorKind(name)));
-        setState('error');
-        return;
-      }
-      const stopTracks = () => {
-        for (const track of stream.getTracks()) track.stop();
+      const current = new AbortController();
+      micToggle.textContent = 'Starting… Cancel';
+      const release = () => {
+        current.abort();
+        micToggle.textContent = 'Start listening';
+        micToggle.setAttribute('aria-pressed', 'false');
+        micBar.style.width = '0%';
+        micMeter.setAttribute('aria-valuenow', '0');
+        setState(output.value.length > 0 ? 'result' : 'idle');
+        stopMic = null;
       };
+      stopMic = release;
       try {
-        const [{ createMicDecoder }, { gapModelFor }] = await Promise.all([
-          // ?at: cloned module instances (Stage 2.5) — the cascade plugin in
-          // astro.config.ts keeps the whole downstream graph cloned, so the
-          // homepage's originals stay inlined in the homepage's chunks.
-          import('../../lib/mic-decode?at'),
-          import('../../lib/audio-decode-file?at'),
-        ]);
-        const AudioCtx =
-          window.AudioContext ??
-          (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!AudioCtx) {
-          showError(micError, micErrorMessage('unsupported'));
-          setState('error');
-          stopTracks();
-          return;
-        }
-
+        const { ctx, stream } = await openMicrophone(current.signal);
+        if (current.signal.aborted) return;
+        stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+          if (!current.signal.aborted) stopMic?.();
+        }, { once: true });
         const cfg = config();
         const decoder = createMicDecoder({
           lockUnitMs: cfg.wpmRate && cfg.wpmRate > 0 ? 1200 / cfg.wpmRate : undefined,
           gapModel: cfg.wpmRate && cfg.wpmRate > 0 ? gapModelFor(cfg.wpmRate, cfg.farnsworthWpm) : undefined,
         });
-        const ctx = new AudioCtx();
-        await ctx.resume().catch(() => {});
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 2048;
         const src = ctx.createMediaStreamSource(stream);
         src.connect(analyser);
         const timeBuf = new Float32Array(analyser.fftSize);
         const freqBuf = new Float32Array(analyser.frequencyBinCount);
-        const spec = await spectrogram();
+        const spec = spectrogram();
 
         let raf = 0;
         let running = true;
@@ -385,18 +372,12 @@ const D = DECODER_CONFIG_DEFAULTS;
           applyState();
           src.disconnect();
           analyser.disconnect();
-          stopTracks();
-          void ctx.close().catch(() => {});
-          micToggle.textContent = 'Start listening';
-          micToggle.setAttribute('aria-pressed', 'false');
-          micBar.style.width = '0%';
-          micMeter.setAttribute('aria-valuenow', '0');
-          setState(output.value.length > 0 ? 'result' : 'idle');
-          stopMic = null;
+          release();
         };
-      } catch {
-        stopTracks();
-        showError(micError, micErrorMessage('unknown'));
+      } catch (err) {
+        if (current.signal.aborted) return;
+        release();
+        showError(micError, micErrorMessage(micErrorKind(err instanceof Error ? err.name : '')));
         setState('error');
       }
     }
@@ -418,8 +399,7 @@ const D = DECODER_CONFIG_DEFAULTS;
     async function runFileDecode() {
       if (!fileBytes) return;
       setState('listening');
-      const { decodeAudioFileBytes } = await import('../../lib/audio-decode-file?at');
-      const spec = await spectrogram();
+      const spec = spectrogram();
       try {
         const result = await decodeAudioFileBytes(fileBytes.slice(0), configToDecodeOptions(config()));
         marksEl.textContent = result.marks || ' ';
@@ -482,6 +462,12 @@ const D = DECODER_CONFIG_DEFAULTS;
       stopMic?.();
       stopFilePlayback?.();
     }
+
+    // Release pending requests too, including when a permission prompt resolves late.
+    window.addEventListener('pagehide', stopAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') stopMic?.();
+    });
 
     // —— Wiring ——
     micToggle.addEventListener('click', () => {
