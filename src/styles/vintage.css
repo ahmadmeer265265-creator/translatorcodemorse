@@ -152,8 +152,14 @@ body.flex { display: block; }
   .vt-examples > span:last-child { display: none; }
 }
 @media(max-width: 767px) {
-  #main { padding-inline: clamp(12px,4.6vw,22px); }
-  .vt-hero { grid-template-columns: 55% 45%; align-items: center; min-height: 126px; padding: 14px 0 17px; }
+  #main { --vt-gutter: clamp(12px,4.6vw,22px); padding-inline: var(--vt-gutter); }
+  .vt-hero {
+    grid-template-columns: 55% 45%; align-items: center; min-height: 126px;
+    /* Let the scaled telegraph fill the gutter, then clip it at the screen edge. */
+    margin-inline: calc(-1 * var(--vt-gutter));
+    padding: 14px var(--vt-gutter) 17px;
+    overflow-x: clip;
+  }
   #main .vt-hero h1 { font-size: clamp(26px,8.8vw,48px); max-width: 5.75em; line-height: .98; margin: 4px 0; }
   .keyart { position: static; transform: scale(1.22); width: 100%; max-height: 100px; grid-area: 1/2; }
   .vt-hero p { grid-column: 1/-1; font-size: 14px; margin-top: 6px; max-width: none; }
@@ -213,7 +219,7 @@ body.flex { display: block; }
   .vt-hero p { font-size: 13px; }
 }
 @media(max-width: 365px) {
-  #main { padding-inline: 10px; }
+  #main { --vt-gutter: 10px; }
   .vt-player { padding-inline: 6px; }
   .vt-modes .vt-icon { display: none; }
   .vt-tools details:first-child summary { font-size: 12px; padding-inline: 4px; white-space: nowrap; }
