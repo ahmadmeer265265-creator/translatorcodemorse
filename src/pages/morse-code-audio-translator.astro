@@ -1,5 +1,4 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
 import { Image } from 'astro:assets';
 import RelatedPages from '../components/RelatedPages.astro';
 import AudioTranslator from '../components/audio-translator/AudioTranslator.astro';
@@ -99,19 +98,12 @@ const jsonLd = [
   image="/og/morse-code-audio-translator.jpg"
   imageAlt="Morse Code Audio Translator: Decode Morse Audio to Text Online"
 >
-  <IllustratedHeading scene="radio" variant="tool" long>
-    <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
-      Morse Code Audio Translator: Decode Morse Audio to Text Online
-    </h1>
+  <AudioTranslator />
+
     <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
       Upload an audio file or use your live microphone. The decoder finds the speed and the tone by itself and turns the
       beeps into readable text, free, in your browser.
     </p>
-  </IllustratedHeading>
-
-  <div class="mt-2 sm:mt-4">
-    <AudioTranslator />
-  </div>
 
   <article class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
     <figure class="overflow-hidden rounded-xl border border-line bg-surface">

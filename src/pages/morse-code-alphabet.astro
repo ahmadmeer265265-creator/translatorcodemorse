@@ -1,5 +1,5 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReferencePanel from '../components/ReferencePanel.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import MorseChart from '../components/MorseChart.astro';
 import RelatedPages from '../components/RelatedPages.astro';
@@ -59,12 +59,11 @@ const jsonLd = supportingJsonLd({
   image="/og/morse-code-alphabet.jpg"
   imageAlt="Morse Code Alphabet"
 >
-  <article class="alphabet-page grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
+  <ReferencePanel chart />
+  <article class="more-reading alphabet-page grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Morse Code Alphabet' }]} />
     <header class="grid gap-3">
-      <IllustratedHeading scene="cards" variant="guide">
-        <h1 class="text-3xl font-semibold tracking-tight">Morse Code Alphabet</h1>
-      </IllustratedHeading>
+
       <p>
         The Morse code alphabet is the set of patterns this site uses for letters, numbers, and punctuation. Each pattern is a short run of dots and dashes. A dot is the short mark. A dash is the long mark. The chart on this page is the same mapping the translator uses, so a letter you look up here is the letter you will hear if you play that text.
       </p>

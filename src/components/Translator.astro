@@ -907,6 +907,7 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       if (playProgressFill instanceof HTMLElement) playProgressFill.style.width = `${pct}%`;
       if (playProgress instanceof HTMLElement) playProgress.setAttribute('aria-valuenow', String(pct));
       if (playTime) {
+        playTime.toggleAttribute('data-running', total > 0);
         playTime.textContent = total > 0 ? `${formatPlayTime(elapsed)} / ${formatPlayTime(total)}` : '0:00';
       }
     };

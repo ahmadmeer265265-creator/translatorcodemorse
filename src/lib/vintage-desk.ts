@@ -1,4 +1,53 @@
+import { buildTimeline, timelineDuration, type Segment } from './morse-audio';
 import * as audio from './vintage-practice';
+
+// Use the duration of each tone to shape the existing playback fill.
+// The clip path is updated on input/resize, never on the audio clock.
+function mountWave(track: HTMLElement) {
+  let tones: { from: number; to: number }[] = [];
+  let duration = 0;
+  let frame = 0;
+  function draw() {
+    frame = 0;
+    const width = track.clientWidth;
+    const height = track.clientHeight;
+    if (!width || !height) return;
+    const count = Math.max(32, Math.min(180, Math.round(width / 4.5)));
+    const step = width / count;
+    let path = '';
+    let idx = 0;
+    for (let i = 0; i < count; i++) {
+      const t = duration * (i + .5) / count;
+      while (idx < tones.length && tones[idx]!.to < t) idx++;
+      const tone = tones[idx];
+      const amplitude = tone && t >= tone.from
+        ? 13 + 24 * Math.sin(Math.PI * (t - tone.from) / (tone.to - tone.from))
+          * (.7 + .3 * Math.cos(3.7 * idx)) + 6 * Math.sin(i * 2.4)
+        : 3.5 + Math.abs(4 * Math.cos(i * .68));
+      const h = (duration ? amplitude : 3) * height / 48;
+      const r = Math.min(step * .29, h / 2);
+      const bar = h - 2 * r;
+      const x = (i + .5) * step - r;
+      const y = (height - bar) / 2;
+      path += `M${x} ${y}a${r} ${r} 0 0 1 ${2*r} 0v${bar}a${r} ${r} 0 0 1 ${-2*r} 0Z`;
+    }
+    track.style.clipPath = `path("${path}")`;
+    if (track.style.clipPath) track.style.mask = 'none';
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  new ResizeObserver(schedule).observe(track);
+  return (segments: Segment[]) => {
+    duration = 0;
+    tones = [];
+    for (const seg of segments) {
+      if (seg.on) tones.push({ from: duration, to: duration + seg.ms });
+      duration += seg.ms;
+    }
+    schedule();
+  };
+}
 
 /** Extra controls for the vintage view. Translator.astro owns both fields,
  * the mode lifecycle, clipboard, audio, share links, counters and settings. */
@@ -33,6 +82,10 @@ export function mountDesk() {
   }
 
   // Keep the accessible, editable string intact. Only the presentation uses round marks.
+  const renderWave = mountWave(find('[data-play-progress]'));
+  const time = find('[data-play-time]');
+  const spacing = range('farnsworth');
+  let lastTiming = '';
   let previous = '';
   function refresh() {
     const hidden = isHidden();
@@ -44,6 +97,16 @@ export function mountDesk() {
     if (speedLabel.textContent !== speed.value + ' WPM') speedLabel.textContent = speed.value + ' WPM';
     flashSetting.checked = flash.getAttribute('aria-pressed') === 'true';
     flashSetting.disabled = flash.disabled;
+    const timing = speed.value + '/' + spacing.value;
+    if (previous !== morse.value || timing !== lastTiming) {
+      lastTiming = timing;
+      const segments = morse.value.length > 5000 ? [] : buildTimeline(morse.value.replace(/\n/g, ' / '), {
+        wpm: Number(speed.value), farnsworthWpm: Number(spacing.value),
+      });
+      renderWave(segments);
+      const seconds = Math.ceil(timelineDuration(segments) / 1000);
+      time.dataset.estimate = seconds ? ' / ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : '';
+    }
     if (previous === morse.value) return;
     previous = morse.value;
     const drawing = document.createDocumentFragment();
@@ -93,6 +156,7 @@ export function mountDesk() {
   for (const key of ['text','morse']) changes.observe(find('[data-'+key+'-count]'), { childList: true });
   changes.observe(mask, { attributes: true, attributeFilter: ['hidden'] });
   changes.observe(flash, { attributes: true, attributeFilter: ['disabled','aria-pressed'] });
+  changes.observe(find('#translator-farnsworth-value'), { childList: true });
   changes.observe(find('#translator-wpm-value'), { childList: true });
   flashSetting.onchange = () => flash.click();
   // Use the native field if the stylized marks would clip the message.

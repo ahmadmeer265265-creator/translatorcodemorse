@@ -9,7 +9,7 @@ const drawings = import.meta.glob<string>('../assets/plates/*.svg', {
 const drawing = drawings[`../assets/plates/${scene}.svg`];
 if (!drawing) throw new Error(`Missing plate: ${scene}`);
 ---
-{['beacon', 'radio', 'cards'].includes(scene) ? <Fragment set:html={drawing} /> : (
+{['beacon', 'radio', 'cards'].includes(scene) ? <Fragment set:html={drawing.replace('class="folio-art"', 'class="folio-art art"')} /> : (
   <svg class="folio-art" viewBox="0 0 520 248" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
     <defs>
       <linearGradient id="dawn" x2=".2" y2="1"><stop stop-color="#f2a15e"/><stop offset="1" stop-color="#ffdf9f"/></linearGradient>

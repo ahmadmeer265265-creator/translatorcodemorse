@@ -1,86 +1,178 @@
 ---
-/**
- * Mode B: Text to Audio (text -> audio) for /morse-code-audio-translator/.
- * Playback and WAV rendering reuse the homepage's morse-player.ts; MP3 is a
- * lazy dynamic import of the Stage 1 mp3-encode.ts, fetched ONLY on click.
- */
 import { GEN_DEFAULTS, GEN_LIMITS } from '../../lib/audio-gen-ui';
-
-const D = GEN_DEFAULTS;
+import SignalControls from '../SignalControls.astro';
+const D = { ...GEN_DEFAULTS, wpm: 15, farnsworthWpm: 15, volume: 0.27, frequency: 600 };
 const L = GEN_LIMITS;
-const fieldClass =
-  'relative z-10 mt-1 h-20 w-full resize-none rounded-xl border border-line bg-canvas px-3 py-2 text-base text-ink';
 ---
 
-<section
-  class="at-tool rounded-2xl border border-line bg-surface p-2.5 sm:p-4"
-  data-audio-generator
-  aria-label="Text to audio"
->
-  <div class="grid gap-3">
-    <div class="grid gap-1">
-      <label class="text-sm font-semibold" for="at-gen-text">Text</label>
-      <textarea
-        id="at-gen-text"
-        class={fieldClass}
-        rows="3"
-        spellcheck="false"
-        autocomplete="off"
-        autocapitalize="off"
-        placeholder="Type text to hear as Morse code"
-        data-gen-text></textarea>
+<section data-audio-generator aria-label="Text to audio">
+  <details class="disclosure" data-gen-config id="sound-settings" hidden>
+    <summary>
+      <svg
+        class="disclosure-chevron"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <path d="m6 4 4 4-4 4" />
+      </svg>
+      Sound settings
+    </summary>
+    <div class="grid gap-3 border-t border-line px-3 py-3 text-sm">
+      <label class="grid min-h-11 content-center gap-1">
+        <span class="flex items-baseline justify-between gap-3 font-medium">
+          <span>Speed (WPM)</span>
+          <output data-gen-wpm-value>{D.wpm}</output>
+        </span>
+        <input
+          class="h-11 w-full max-w-sm"
+          type="range"
+          min={L.wpm.min}
+          max={L.wpm.max}
+          step="1"
+          value={D.wpm}
+          data-gen-wpm
+        />
+      </label>
+      <label class="grid min-h-11 content-center gap-1">
+        <span class="flex items-baseline justify-between gap-3 font-medium">
+          <span>Farnsworth (overall speed)</span>
+          <output data-gen-farnsworth-value>Off</output>
+        </span>
+        <input
+          class="h-11 w-full max-w-sm"
+          type="range"
+          min={L.wpm.min}
+          max={L.wpm.max}
+          step="1"
+          value={D.farnsworthWpm}
+          data-gen-farnsworth
+        />
+      </label>
+      <label class="grid min-h-11 content-center gap-1">
+        <span class="flex items-baseline justify-between gap-3 font-medium">
+          <span>Tone (Hz)</span>
+          <output data-gen-freq-value>{D.frequency}</output>
+        </span>
+        <input
+          class="h-11 w-full max-w-sm"
+          type="range"
+          min={L.frequency.min}
+          max={L.frequency.max}
+          step="10"
+          value={D.frequency}
+          data-gen-freq
+        />
+      </label>
+      <label class="grid min-h-11 content-center gap-1">
+        <span class="flex items-baseline justify-between gap-3 font-medium">
+          <span>Volume</span>
+          <output data-gen-volume-value>{Math.round(D.volume * 100)}</output>
+        </span>
+        <input
+          class="h-11 w-full max-w-sm"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={Math.round(D.volume * 100)}
+          data-gen-volume
+        />
+      </label>
     </div>
-    <p class="hidden text-sm text-muted" data-gen-error role="alert"></p>
-
-    <div class="flex flex-wrap items-center gap-2">
-      <button class="btn btn-primary" type="button" data-gen-play disabled>Play</button>
-      <button class="btn btn-secondary" type="button" data-gen-stop disabled>Stop</button>
-      <button class="btn btn-secondary" type="button" data-gen-wav disabled>Download WAV</button>
-      <button class="btn btn-secondary" type="button" data-gen-mp3 disabled>Download MP3</button>
-    </div>
-    <p class="min-h-6 text-sm text-muted" data-gen-status aria-live="polite">Type text to enable Play</p>
-
-    <details class="disclosure" data-gen-config>
-      <summary>
-        <svg class="disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
-        Sound settings
-      </summary>
-      <div class="grid gap-3 border-t border-line px-3 py-3 text-sm">
-        <label class="grid min-h-11 content-center gap-1">
-          <span class="flex items-baseline justify-between gap-3 font-medium">
-            <span>Speed (WPM)</span>
-            <output data-gen-wpm-value>{D.wpm}</output>
-          </span>
-          <input class="h-11 w-full max-w-sm" type="range" min={L.wpm.min} max={L.wpm.max} step="1" value={D.wpm} data-gen-wpm />
-        </label>
-        <label class="grid min-h-11 content-center gap-1">
-          <span class="flex items-baseline justify-between gap-3 font-medium">
-            <span>Farnsworth (overall speed)</span>
-            <output data-gen-farnsworth-value>Off</output>
-          </span>
-          <input class="h-11 w-full max-w-sm" type="range" min={L.wpm.min} max={L.wpm.max} step="1" value={D.farnsworthWpm} data-gen-farnsworth />
-        </label>
-        <label class="grid min-h-11 content-center gap-1">
-          <span class="flex items-baseline justify-between gap-3 font-medium">
-            <span>Tone (Hz)</span>
-            <output data-gen-freq-value>{D.frequency}</output>
-          </span>
-          <input class="h-11 w-full max-w-sm" type="range" min={L.frequency.min} max={L.frequency.max} step="10" value={D.frequency} data-gen-freq />
-        </label>
-        <label class="grid min-h-11 content-center gap-1">
-          <span class="flex items-baseline justify-between gap-3 font-medium">
-            <span>Volume</span>
-            <output data-gen-volume-value>{Math.round(D.volume * 100)}</output>
-          </span>
-          <input class="h-11 w-full max-w-sm" type="range" min="0" max="100" step="1" value={Math.round(D.volume * 100)} data-gen-volume />
-        </label>
+    <button type="button" class="btn btn-secondary" data-gen-mp3 disabled>
+      Download MP3
+    </button>
+  </details>
+  <div class="panes">
+    <div class="pane first">
+      <div id="writer">
+        <div class="row">
+          <label for="at-gen-text">Text</label>
+          <button class="clear" aria-label="Clear text">
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M6 18L18 6"></path>
+            </svg>
+          </button>
+        </div>
+        <textarea
+          id="at-gen-text"
+          rows="2"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder="Type a message…"
+          data-gen-text
+        >Hello world</textarea>
+        <div class="row meta">
+          <span id="count"></span>
+          <button data-copy="text">
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2ZM15 5V4q0-2-2-2H5Q3 2 3 4v8q0 2 2 2"></path>
+            </svg>{' '}
+            Copy
+          </button>
+        </div>
       </div>
-    </details>
+    </div>
+    <div class="pane result">
+      <div class="row">
+        <strong>Morse code</strong>
+      </div>
+      <div id="result" tabindex="0" role="img" aria-label="Morse code"></div>
+      <div class="row meta">
+        <span id="marks"></span>
+        <button class="copy" data-copy="code">
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2ZM15 5V4q0-2-2-2H5Q3 2 3 4v8q0 2 2 2"></path>
+          </svg>{' '}
+          Copy
+        </button>
+      </div>
+    </div>
   </div>
+  <div class="controls">
+    <SignalControls mode="audio" />
+  </div>
+  <p class="hidden text-sm px-4 py-2" role="alert" data-gen-error></p>
+  <output class="sr-only" data-gen-status aria-live="polite"></output>
 </section>
 
 <script>
   // Play must run in the tap itself. The MP3 encoder can still load on export.
+  import { createSignalDisplay, showCode, copySignal } from '../../lib/signal-display';
   import { playMorse, prepareWav, downloadWav } from '../../lib/morse-player?at';
   import { encode } from '../../lib/morse?at';
   import { buildTimeline } from '../../lib/morse-audio?at';
@@ -119,8 +211,42 @@ const fieldClass =
       waveform: GEN_DEFAULTS.waveform,
     });
 
+    const studio = root.closest<HTMLElement>('[data-audio-translator]')!;
+    const display = createSignalDisplay(studio);
+    const speed = $<HTMLSelectElement>('#speed');
+    const wpm = $<HTMLInputElement>('[data-gen-wpm]');
+    const spacing = $<HTMLInputElement>('[data-gen-farnsworth]');
+    const codeBox = $('#result');
+    let previousSpeed = Number(wpm.value);
+    let generation = 0;
+    let encoded = '';
+
+    function setPlaying(active: boolean) {
+      play.hidden = active;
+      play.disabled = active || !canGenerate(form());
+      stop.hidden = !active;
+      stop.disabled = !active;
+      if (!active) display.reset();
+    }
+    function halt() {
+      generation++;
+      handle?.stop(false);
+      handle = null;
+      setPlaying(false);
+    }
     const refresh = () => {
-      const ok = canGenerate(form());
+      const state = form();
+      const ok = canGenerate(state);
+      encoded = encode(text.value).output;
+      const n = text.value.length;
+      const count = encoded.replace(/[^.-]/g, '').length;
+      $('#count').textContent = n + (n === 1 ? ' character' : ' characters');
+      $('#marks').textContent = count + (count === 1 ? ' signal' : ' signals');
+      showCode(codeBox, encoded);
+      display.draw(buildTimeline(encoded, genFormToAudioSettings(state)));
+      $<HTMLButtonElement>('[data-copy="code"]').disabled = !count;
+      $<HTMLButtonElement>('[data-copy="text"]').disabled = !n;
+      speed.value = wpm.value;
       play.disabled = !ok;
       wavBtn.disabled = !ok;
       mp3Btn.disabled = !ok;
@@ -133,19 +259,31 @@ const fieldClass =
     };
 
     text.addEventListener('input', () => {
+      halt();
       showError('');
       refresh();
     });
 
     for (const [sel, outSel, fmt] of [
       ['[data-gen-wpm]', '[data-gen-wpm-value]', (v: number) => String(v)],
-      ['[data-gen-farnsworth]', '[data-gen-farnsworth-value]', (v: number) => (v >= Number($<HTMLInputElement>('[data-gen-wpm]').value) ? 'Off' : String(v))],
+      [
+        '[data-gen-farnsworth]',
+        '[data-gen-farnsworth-value]',
+        (v: number) => (v >= Number($<HTMLInputElement>('[data-gen-wpm]').value) ? 'Off' : String(v)),
+      ],
       ['[data-gen-freq]', '[data-gen-freq-value]', (v: number) => String(v)],
       ['[data-gen-volume]', '[data-gen-volume-value]', (v: number) => String(v)],
     ] as const) {
       $(sel).addEventListener('input', (e) => {
         const out = $(outSel);
+        halt();
         out.textContent = fmt(Number((e.target as HTMLInputElement).value));
+        if (sel === '[data-gen-wpm]') {
+          if (Number(spacing.value) >= previousSpeed) spacing.value = wpm.value;
+          previousSpeed = Number(wpm.value);
+          $('[data-gen-farnsworth-value]').textContent = Number(spacing.value) >= previousSpeed ? 'Off' : spacing.value;
+        }
+        refresh();
       });
     }
 
@@ -156,28 +294,29 @@ const fieldClass =
         showError(genValidationMessage(valid.reason));
         return;
       }
-      handle?.stop(false);
+      halt();
+      const request = generation;
+      setPlaying(true);
       try {
         ctx ??= new AudioContext();
         if (ctx.state !== 'running') await ctx.resume();
       } catch {
+        if (request !== generation) return;
+        setPlaying(false);
         showError('Could not start audio. Check your device and try again.');
         return;
       }
+      if (request !== generation) return;
       status.textContent = 'Playing…';
-      play.disabled = true;
-      stop.disabled = false;
-      const radio = document.querySelector('[data-scene="radio"]');
+      codeBox.scrollTop = 0;
       handle = playMorse(ctx, encode(current.text).output, genFormToAudioSettings(current), {
-        onKeyChange: (on) => radio?.classList.toggle('is-keyed', on),
+        onProgress: display.progress,
         status: (message) => {
           status.textContent = message;
         },
         setState: (state) => {
           if (state === 'finished' || state === 'idle') {
-            radio?.classList.remove('is-keyed');
-            play.disabled = false;
-            stop.disabled = true;
+            setPlaying(false);
             status.textContent = state === 'finished' ? 'Finished' : 'Stopped';
           }
         },
@@ -187,11 +326,25 @@ const fieldClass =
       });
     });
 
-    stop.addEventListener('click', () => {
-      handle?.stop(true);
-      play.disabled = false;
-      stop.disabled = true;
+    stop.addEventListener('click', halt);
+    window.addEventListener('pagehide', halt);
+    speed.addEventListener('change', () => {
+      wpm.value = speed.value;
+      wpm.dispatchEvent(new Event('input'));
     });
+    const putText = (value: string) => {
+      text.value = value;
+      text.dispatchEvent(new Event('input'));
+    };
+    $('.clear').addEventListener('click', () => {
+      putText('');
+      text.focus();
+    });
+    for (const example of studio.querySelectorAll<HTMLButtonElement>('[data-input]')) {
+      example.addEventListener('click', () => putText(example.dataset.input!));
+    }
+    $('[data-copy="text"]').addEventListener('click', () => void copySignal(studio, text.value));
+    $('[data-copy="code"]').addEventListener('click', () => void copySignal(studio, encoded));
 
     wavBtn.addEventListener('click', () => {
       const current = form();

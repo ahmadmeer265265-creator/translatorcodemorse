@@ -464,6 +464,7 @@ const D = DECODER_CONFIG_DEFAULTS;
     }
 
     // Release pending requests too, including when a permission prompt resolves late.
+    root.addEventListener('studio-leave', stopAll);
     window.addEventListener('pagehide', stopAll);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') stopMic?.();

@@ -1,0 +1,301 @@
+---
+import EditionHero from './EditionHero.astro';
+import EditionTiming from './EditionTiming.astro';
+import SignalControls from './SignalControls.astro';
+import { MORSE_ALPHABET } from '../lib/morse';
+interface Props {
+  chart?: boolean;
+}
+const { chart = false } = Astro.props;
+const groups = { letter: 'Letters', digit: 'Numbers', mark: 'Symbols' };
+const pairs = ['ET', 'AN', 'IM', 'SO'];
+---
+
+<div class:list={['edition', chart ? 'alphabet' : 'sos']} data-reference>
+  <EditionHero scene={chart ? 'cards' : 'beacon'} />
+  {chart ? (
+    <>
+      <section class="chartPanel">
+        <div class="refHead">
+          <h2>International Morse code</h2>
+          <div class="refTabs" aria-label="Chart sections" role="group">
+            <button data-view="Letters" aria-pressed="true">
+              Letters
+            </button>
+            <button data-view="Numbers" aria-pressed="false">
+              Numbers
+            </button>
+            <button data-view="Symbols" aria-pressed="false">
+              Symbols
+            </button>
+          </div>
+        </div>
+        <div class="soundstrip">
+          <div class="notation">
+            <strong id="chosen">A</strong>
+            <div class="marks" role="img" id="result" aria-label=".-">
+              <i class="mark"></i>
+              <i class="mark d"></i>
+            </div>
+          </div>
+          <button class="copy" data-copy="code" id="copykey" aria-label="Copy Morse code">
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2ZM15 5V4q0-2-2-2H5Q3 2 3 4v8q0 2 2 2"></path>
+            </svg>
+            <span>Copy</span>
+          </button>
+
+          <SignalControls mode="alphabet" />
+        </div>
+        <div id="grid">
+          {MORSE_ALPHABET.map(({ char, code, group }) => (
+            <button
+              type="button"
+              data-ch={char}
+              data-code={code}
+              data-set={groups[group]}
+              aria-label={'Play ' + char + ' ' + code}
+              aria-pressed={char === 'A'}
+              hidden={group !== 'letter'}
+            >
+              <strong>{char}</strong>
+              <span class="marks">
+                {[...code].map((m) => (
+                  <i class:list={['mark', { d: m === '-' }]} />
+                ))}
+              </span>
+              <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 4Q6 2 8 3l13 8q1 1 0 2L8 21q-2 1-2-1Z"></path>
+              </svg>
+            </button>
+          ))}
+        </div>
+      </section>
+      <article>
+        <div class="story">
+          <div class="eyebrow">Learning by ear</div>
+          <h2>Start with E and T</h2>
+          <p>
+            Listen to E, a single short tone. Now try T, a single long tone. Those two sounds form every letter in the
+            chart.
+          </p>
+          <p>Try A and N next. A goes short, then long. Reverse that rhythm to hear N.</p>
+          <a href="/sos-in-morse-code/" class="next">
+            Hear the SOS signal{' '}
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12h17m-6-6 6 6-6 6"></path>
+            </svg>
+          </a>
+        </div>
+        <aside>
+          <h3>
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"></path>
+            </svg>{' '}
+            Pairs to practise
+          </h3>
+          <div class="pairs">
+            {pairs.map((pair) => (
+              <div>
+                {[...pair].map((char) => (
+                  <button type="button" data-pair={char}>
+                    {char}
+                    <span class="marks">
+                      {[...MORSE_ALPHABET.find((row) => row.char === char)!.code].map((m) => (
+                        <i class:list={['mark', { d: m === '-' }]} />
+                      ))}
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="19"
+                      height="19"
+                      fill="currentColor"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 4Q6 2 8 3l13 8q1 1 0 2L8 21q-2 1-2-1Z"></path>
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </aside>
+      </article>
+    </>
+  ) : (
+    <>
+      <section class="panel guide">
+        <div class="row">
+          <strong>
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"></path>
+            </svg>{' '}
+            The SOS signal
+          </strong>
+          <button class="copy" data-copy="code">
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2ZM15 5V4q0-2-2-2H5Q3 2 3 4v8q0 2 2 2"></path>
+            </svg>{' '}
+            Copy<span> code</span>
+          </button>
+        </div>
+        <div id="result" role="img" aria-label="... --- ...">
+          <span class="token">
+            <b>S</b>
+            <span class="marks">
+              <i class="mark"></i>
+              <i class="mark"></i>
+              <i class="mark"></i>
+            </span>
+            <small>3 short</small>
+          </span>
+          <span class="token">
+            <b>O</b>
+            <span class="marks">
+              <i class="mark d"></i>
+              <i class="mark d"></i>
+              <i class="mark d"></i>
+            </span>
+            <small>3 long</small>
+          </span>
+          <span class="token">
+            <b>S</b>
+            <span class="marks">
+              <i class="mark"></i>
+              <i class="mark"></i>
+              <i class="mark"></i>
+            </span>
+            <small>3 short</small>
+          </span>
+        </div>
+        <div class="controls">
+          <SignalControls mode="sos" />
+        </div>
+      </section>
+      <article>
+        <div class="story">
+          <div class="eyebrow">Signal notes</div>
+          <h2>What does SOS mean?</h2>
+          <p>
+            SOS is a call for immediate help. The nine marks run together as one signal. The spaces you see between the
+            groups simply make the pattern easier to read.
+          </p>
+          <p>
+            The international convention in Berlin adopted the signal in 1906. It took effect in 1908. “Save Our Souls”
+            came later as a way to remember it.
+          </p>
+          <h3 class="learn">How to send it</h3>
+          <p>
+            Count one beat for each dot and three beats for each dash. Leave one quiet beat between every mark,
+            including where the letter changes. Press Play SOS and tap along with the light.
+          </p>
+          <a class="next" href="/morse-code-audio-translator/">
+            Open Audio Translator{' '}
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12h17m-6-6 6 6-6 6"></path>
+            </svg>
+          </a>
+        </div>
+        <EditionTiming />
+      </article>
+      <div class="callout">
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 2 3.5 6v5q0 7 8.5 11 8.5-4 8.5-11V6ZM8 12l3 3 5-6"></path>
+        </svg>{' '}
+        <span>
+          For practice only. This page plays audio locally. In an emergency, contact local emergency services directly.
+        </span>
+      </div>
+    </>
+  )}
+  <output class="edition-note" hidden></output>
+</div>
+<script>
+  import { mountReference } from '../lib/reference-panel';
+  const root = document.querySelector<HTMLElement>('[data-reference]');
+  if (root) mountReference(root);
+</script>

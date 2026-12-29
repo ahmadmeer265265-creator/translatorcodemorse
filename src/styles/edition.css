@@ -1,0 +1,1941 @@
+/* Shared by the audio studio, SOS guide and interactive alphabet. */
+
+#main .edition [hidden] {
+  display: none !important;
+}
+#main .edition :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition h2:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition h3:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition p:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition figure {
+  margin: 0;
+}
+#main .edition button:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition textarea:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition select:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition a:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+#main .edition button:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition select:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition a:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#main .edition button:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition a:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition .row,
+#main .edition .row strong,
+#main .edition .meta,
+#main .edition .examples,
+#main .edition .examples small,
+#main .edition .controls,
+#main .edition .modes,
+#main .edition .eyebrow,
+#main .edition h3:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition .callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#main .edition button:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition a:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  justify-content: center;
+  background: none;
+  text-decoration: none;
+  border: 0;
+  padding: 0;
+  font-weight: 650;
+  line-height: 1.2;
+}
+#main .edition button:active:not(:disabled):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  transform: scale(0.97);
+}
+#main .edition button:disabled:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  opacity: 0.42;
+  cursor: default;
+}
+#main .edition :focus-visible:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#main .edition button svg:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition a svg:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition .callout svg {
+  flex: none;
+}
+#main .edition a:hover:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition button:not(:disabled):hover:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  color: var(--accent);
+}
+#main .edition :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition h2:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition h3:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+#main .edition .hero {
+  display: grid;
+  grid-template-columns: 58% 42%;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  padding: 6px 0 10px;
+  column-gap: 0;
+  position: relative;
+}
+#main .edition .heading {
+  grid-column: 1;
+  grid-row: 1/3;
+  align-self: end;
+}
+#main .edition :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  letter-spacing: -0.052em;
+  font-size: clamp(48px, 5.4vw, 72px);
+  line-height: 0.96;
+  text-wrap: balance;
+  padding-top: 11px;
+}
+#main .edition :is(h1:not(.studio-heading), .studio-title) em {
+  font-style: normal;
+}
+#main .edition :is(h1:not(.studio-heading), .studio-title) span {
+  white-space: nowrap;
+}
+#main .edition .deck {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--sub);
+  padding-top: 10px;
+  max-width: 550px;
+}
+#main .edition figure {
+  grid-column: 2;
+  grid-row: 1/4;
+  width: 100%;
+  position: relative;
+}
+#main .edition .art {
+  display: block;
+  width: 100%;
+}
+#main .edition .panel {
+  background: var(--card);
+  border: 1px solid var(--rim);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+#main .edition .modes {
+  height: 62px;
+  border-bottom: 1px solid var(--edge);
+  padding: 0 26px;
+  gap: 27px;
+}
+#main .edition .modes button {
+  height: calc(100% + 2px);
+  border-bottom: 3px solid transparent;
+  margin-top: 2px;
+  gap: 0;
+  color: var(--sub);
+  font-size: 15px;
+  padding: 0 4px;
+}
+#main .edition .modes button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#main .edition .modes svg {
+  margin-right: 9px;
+}
+#main .edition .modes button span {
+  white-space: pre;
+}
+#main .edition #prefs {
+  margin-left: auto;
+  font-size: 14px;
+}
+#main .edition .panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#main .edition .pane {
+  min-width: 0;
+  padding: 16px 30px 14px;
+}
+#main .edition #writer,
+#main .edition .result,
+#main .edition .pane.first {
+  display: flex;
+  flex-direction: column;
+}
+#main .edition #writer,
+#main .edition .result {
+  gap: 9px;
+  flex: 1;
+}
+#main .edition .first {
+  border-right: 1px solid var(--edge);
+}
+#main .edition .row {
+  justify-content: space-between;
+}
+#main .edition .row {
+  min-height: 40px;
+  line-height: 1.25;
+}
+#main .edition .row label,
+#main .edition .row strong {
+  font-weight: 700;
+}
+#main .edition .clear {
+  width: 40px;
+  align-self: stretch;
+  margin-right: -8px;
+  color: var(--sub);
+}
+#main .edition textarea:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  background: none;
+  resize: none;
+  width: 100%;
+  padding: 0 4px 0 0;
+  border: 0;
+  line-height: 1.4;
+  font-size: 26px;
+  letter-spacing: -0.035em;
+  height: 85px;
+  border-radius: 3px;
+}
+#main .edition textarea:focus:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  outline: none;
+}
+#main .edition #writer:focus-within label {
+  color: var(--accent);
+}
+#main .edition .meta {
+  color: var(--sub);
+  font-size: 14px;
+  margin-top: auto;
+}
+#main .edition .meta button,
+#main .edition .copy {
+  font-size: 14px;
+  border-radius: 12px;
+  min-height: 41px;
+  padding: 0 14px;
+}
+#main .edition .meta svg,
+#main .edition .copy svg {
+  width: 16px;
+}
+#main .edition .copy {
+  color: var(--accent);
+  background: var(--glow);
+}
+#main .edition .copy:hover,
+#main .edition #save:hover,
+#main .edition .clear:hover,
+#main .edition .examples button:hover {
+  background: var(--over);
+}
+#main .edition #result {
+  display: flex;
+  color: var(--accent);
+  align-items: center;
+  gap: 0 13px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow: auto;
+  height: 85px;
+}
+#main .edition .token,
+#main .edition .marks {
+  display: inline-flex;
+  align-items: center;
+}
+#main .edition .marks {
+  gap: 4px;
+  height: 39px;
+}
+#main .edition .mark {
+  display: inline-block;
+  border-radius: 10px;
+  height: 8px;
+  width: 8px;
+  background: currentColor;
+}
+#main .edition .d {
+  width: 23px;
+}
+#main .edition .mark.active {
+  background: var(--ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+#main .edition .slash {
+  font-size: 26px;
+  color: var(--sub);
+}
+#main .edition #result > small {
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 2;
+}
+#main .edition .controls {
+  padding: 17px 30px;
+  gap: 21px;
+  background: var(--player);
+  border-top: 1px solid var(--edge);
+}
+#main .edition .play {
+  background: var(--btn);
+  color: var(--on);
+  height: 49px;
+  min-width: 115px;
+  gap: 9px;
+  border-radius: 30px;
+}
+#main .edition .play:hover:not(:disabled) {
+  color: var(--on);
+  filter: brightness(1.1);
+}
+#main .edition .play svg {
+  width: 17px;
+}
+#main .edition .wave {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  align-items: center;
+  height: 43px;
+  min-width: 0;
+  overflow: hidden;
+}
+#main .edition .wave i {
+  background: var(--wave);
+  flex: auto;
+  min-width: 2px;
+  border-radius: 6px;
+}
+#main .edition .wave i.lit {
+  background: var(--accent);
+}
+#main .edition .time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  min-width: 41px;
+  margin-left: -8px;
+}
+#main .edition select:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+#main .edition #save {
+  background: var(--card);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0 14px;
+}
+#main .edition select:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  min-width: 112px;
+  padding-left: 10px;
+}
+#main .edition .examples {
+  gap: 9px;
+  font-size: 14px;
+  color: var(--sub);
+  margin: 18px 0 0;
+}
+#main .edition .examples button {
+  height: 42px;
+  border: 1px solid var(--edge);
+  padding: 0 15px;
+  font-size: 13px;
+  border-radius: 30px;
+  color: var(--ink);
+}
+#main .edition .examples small {
+  margin-left: auto;
+  font-size: 14px;
+}
+#main .edition .guide > .row {
+  padding: 18px 28px 0;
+}
+#main .edition .guide strong svg,
+#main .edition h3 svg,
+#main .edition .callout svg {
+  color: var(--accent);
+}
+#main .edition .guide .copy {
+  gap: 4px;
+}
+#main .edition .guide .copy svg {
+  margin-right: 4px;
+}
+#main .edition .guide #result {
+  align-content: center;
+  justify-content: space-evenly;
+  height: auto;
+  flex-wrap: nowrap;
+  margin: 0 auto 22px;
+  width: 90%;
+  gap: 0;
+  overflow: visible;
+}
+#main .edition .guide .token {
+  flex-direction: column;
+  width: 31%;
+  position: relative;
+}
+#main .edition .guide .token + .token:before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: -4%;
+  height: 80%;
+  border-left: 1px solid var(--edge);
+}
+#main .edition .guide b {
+  font: 600 42px/1 var(--serif);
+  color: var(--ink);
+}
+#main .edition .guide .mark {
+  height: 14px;
+  width: 14px;
+}
+#main .edition .guide .mark.d {
+  width: 45px;
+}
+#main .edition .guide .marks {
+  gap: 10px;
+}
+#main .edition .guide small {
+  font-size: 15px;
+  color: var(--sub);
+  margin-top: 6px;
+}
+#main .edition .guide .play {
+  min-width: 145px;
+}
+#main .edition article {
+  margin-top: 33px;
+  padding: 34px 0 27px;
+  display: grid;
+  grid-template-columns: 1.73fr 1fr;
+  gap: 7%;
+  border-top: 1px solid var(--rim);
+}
+#main .edition .eyebrow,
+#main .edition figcaption {
+  font:
+    600 12px/1.4 DM,
+    Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+#main .edition .eyebrow u {
+  width: 38px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+  margin: 0 5px;
+}
+#main .edition .story .eyebrow {
+  display: none;
+}
+#main .edition h2:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font-size: 39px;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+#main .edition p:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  margin-top: 12px;
+  line-height: 1.62;
+  color: var(--sub);
+  font-size: 17px;
+}
+#main .edition .next {
+  color: var(--accent);
+  width: max-content;
+  font-size: 15px;
+  margin-top: 18px;
+}
+#main .edition .next:hover {
+  text-decoration: underline;
+}
+#main .edition aside {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  padding: 17px 22px;
+  align-self: start;
+}
+#main .edition h3:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+#main .edition table {
+  border-collapse: collapse;
+  font-size: 14px;
+  width: 100%;
+  margin-top: 5px;
+}
+#main .edition td,
+#main .edition th {
+  text-align: left;
+  font-weight: 500;
+  padding: 6px 0;
+}
+#main .edition td:last-child {
+  text-align: right;
+  color: var(--sub);
+}
+#main .edition td .mark {
+  color: var(--accent);
+  height: 6px;
+  width: 6px;
+}
+#main .edition td .d {
+  width: 18px;
+}
+#main .edition tr + tr {
+  border-top: 1px solid var(--edge);
+}
+#main .edition .callout {
+  color: var(--sub);
+  font-size: 15px;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.6;
+}
+#main .edition .callout svg {
+  margin-top: 2px;
+}
+
+#main .edition .hero {
+  grid-template-rows: 1fr auto auto 1fr;
+  padding: 12px 0 16px;
+}
+#main .edition .heading {
+  grid-row: 2;
+}
+#main .edition figure {
+  grid-row: 1/-1;
+}
+#main .edition :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  letter-spacing: -0.044em;
+  font-size: clamp(47px, 5vw, 66px);
+  line-height: 0.99;
+}
+#main .edition .deck {
+  padding-top: 5px;
+}
+#main .edition.sos .hero {
+  grid-template-columns: 52% 48%;
+  padding: 27px 0 21px;
+}
+#main .edition.sos :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font-size: clamp(56px, 6.5vw, 94px);
+  letter-spacing: -0.055em;
+  line-height: 0.91;
+  padding-top: 23px;
+}
+#main
+  .edition.sos
+  :is(h1:not(.studio-heading), .studio-title)
+  span:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  display: block;
+}
+#main
+  .edition.sos
+  :is(h1:not(.studio-heading), .studio-title)
+  em:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font-style: italic;
+  color: var(--accent);
+}
+#main .edition.sos .deck {
+  font:
+    20px/1.45 Georgia,
+    'Times New Roman',
+    serif;
+  max-width: 485px;
+  padding-right: 8px;
+}
+#main .edition.sos figure {
+  align-self: center;
+}
+#main .edition figcaption {
+  text-align: center;
+  margin-top: 8px;
+  color: var(--sub);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+#main .edition.sos .panel {
+  border-radius: 5px;
+  border: 1px solid var(--rim);
+  border-top: 3px solid var(--ink);
+  box-shadow:
+    0 5px 0 -2px var(--paper),
+    0 6px 0 -2px var(--rim);
+}
+#main .edition.sos .guide {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  padding: 24px 0;
+}
+#main .edition.sos .guide .row {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0 28px 12px;
+  border-left: 1px solid var(--edge);
+}
+#main .edition.sos .guide #result {
+  grid-row: 1/3;
+  grid-column: 1;
+  width: 98%;
+  margin: 0 auto;
+}
+#main .edition.sos .guide .controls {
+  grid-column: 2;
+  grid-row: 2;
+  background: none;
+  padding: 10px 28px 0;
+  border: 0;
+  border-left: 1px solid var(--edge);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#main .edition.sos .guide .wave {
+  flex: 0 0 80%;
+  height: 29px;
+  order: -2;
+}
+#main .edition.sos .guide .time {
+  order: -1;
+  margin: 0 0 0 auto;
+}
+#main .edition.sos .guide .row strong {
+  font: 600 26px var(--serif);
+  letter-spacing: -0.02em;
+}
+#main .edition.sos .guide .row strong svg {
+  display: none;
+}
+#main .edition.sos :is(.play, #save, select, .copy, .examples button) {
+  border-radius: 5px;
+}
+#main .edition.sos .guide b {
+  font-size: 47px;
+}
+#main .edition.sos article {
+  grid-template-columns: 1.9fr 1fr;
+  gap: 6%;
+  border: 0;
+  margin-top: 16px;
+  padding-top: 27px;
+}
+#main .edition.sos .story .eyebrow {
+  display: flex;
+  border-bottom: 1px solid var(--rim);
+  padding-bottom: 11px;
+  margin-bottom: 23px;
+}
+#main .edition.sos h2 {
+  font-size: 44px;
+}
+#main .edition.sos .story p {
+  color: var(--ink);
+  font:
+    19px/1.57 Georgia,
+    'Times New Roman',
+    serif;
+}
+#main .edition.sos .story p:first-of-type:first-letter {
+  font: 600 66px/0.84 var(--serif);
+  float: left;
+  margin: 8px 7px -1px 0;
+  color: var(--accent);
+}
+#main .edition.sos aside {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+#main .edition.sos h3 {
+  padding: 0 0 11px;
+  border-bottom: 1px solid var(--rim);
+  font: 700 12px/1.4 DM;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+#main .edition.sos h3 svg {
+  height: 16px;
+  width: 16px;
+}
+#main .edition.sos table {
+  font-size: 15px;
+}
+#main .edition.sos td,
+#main .edition.sos th {
+  padding: 9px 0;
+}
+#main .edition.sos .callout {
+  border-left: 3px solid var(--accent);
+  background: var(--glow);
+  padding: 15px 17px;
+}
+#main .edition .art {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  #main .edition .art * {
+    transition: none !important;
+  }
+}
+
+#main .edition .wave i {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#main .edition .wave {
+  gap: clamp(1px, 0.14vw, 2.5px);
+}
+@media (max-width: 1120px) {
+  #main .edition.sos .guide .row {
+    padding: 0 18px 5px;
+  }
+  #main .edition.sos .guide .controls {
+    padding: 8px 18px 0;
+    gap: 9px;
+  }
+  #main .edition.sos .guide .play {
+    min-width: 118px;
+  }
+  #main .edition.sos .guide .mark.d {
+    width: 33px;
+  }
+  #main .edition.sos .guide #save {
+    padding-inline: 12px;
+  }
+  #main .edition.sos .guide .marks {
+    gap: 6px;
+  }
+  #main .edition.sos .guide .wave {
+    flex-basis: 78%;
+  }
+  #main .edition .deck {
+    font-size: 16px;
+  }
+}
+@media (max-width: 950px) {
+  #main .edition .hero {
+    padding-block: 23px;
+  }
+  #main .edition.sos .guide #save span,
+  #main .edition.sos .guide .copy span {
+    display: none;
+  }
+  #main .edition.sos .guide .row strong {
+    font-size: 22px;
+  }
+  #main .edition.sos .deck {
+    font-size: 18px;
+  }
+  #main .edition.sos .hero {
+    padding-block: 25px;
+  }
+  #main .edition.sos .eyebrow,
+  #main .edition figcaption {
+    font-size: 10px;
+  }
+  #main .edition.sos .guide {
+    grid-template-columns: 53% 47%;
+  }
+  #main .edition .examples small {
+    font-size: 12px;
+  }
+  #main .edition .examples {
+    gap: 6px;
+  }
+  #main .edition .examples button {
+    padding: 0 12px;
+  }
+  #main .edition article {
+    gap: 4%;
+    grid-template-columns: 1.55fr 1fr;
+  }
+  #main .edition h2:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 35px;
+  }
+  #main .edition.sos h2 {
+    font-size: 38px;
+  }
+  #main .edition aside {
+    padding: 16px;
+  }
+}
+@media (max-width: 850px) {
+  #main .edition .examples small {
+    display: none;
+  }
+  #main .edition.sos .guide .play {
+    min-width: 106px;
+    font-size: 14px;
+  }
+  #main .edition.audio .pane {
+    padding: 14px 20px 11px;
+  }
+  #main .edition .hero {
+    grid-template-columns: 56% 44%;
+  }
+  #main .edition :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 5.9vw;
+  }
+  #main .edition .deck {
+    font-size: 15px;
+  }
+  #main .edition.audio .controls,
+  #main .edition .guide .controls {
+    padding: 16px 21px;
+    gap: 14px;
+  }
+  #main .edition .wave i:nth-child(even) {
+    display: none;
+  }
+  #main .edition .meta button {
+    font-size: 13px;
+  }
+  #main .edition .marks {
+    gap: 3px;
+  }
+  #main .edition .mark {
+    width: 7px;
+    height: 7px;
+  }
+  #main .edition .mark.d {
+    width: 19px;
+  }
+  #main .edition #result {
+    column-gap: 10px;
+  }
+  #main .edition article,
+  #main .edition.sos article {
+    grid-template-columns: 1.45fr 1fr;
+    gap: 5%;
+  }
+  #main .edition .guide .mark.d {
+    width: 34px;
+  }
+  #main .edition .guide .mark {
+    height: 12px;
+  }
+}
+@media (max-width: 760px) {
+  #main .edition.sos .guide {
+    display: block;
+    padding: 0;
+  }
+  #main .edition.sos .guide .row,
+  #main .edition .guide > .row {
+    padding: 15px 21px 4px;
+    border: 0;
+  }
+  #main .edition.sos .guide .controls {
+    border: 0;
+    background: var(--player);
+    padding: 16px 21px;
+    gap: 14px;
+    border-top: 1px solid var(--edge);
+  }
+  #main .edition.sos .guide .wave {
+    order: 0;
+    flex: 1;
+  }
+  #main .edition.sos .guide .time {
+    order: 0;
+    margin: 0;
+  }
+  #main .edition.sos .guide #result,
+  #main .edition .guide #result {
+    margin: 6px auto 20px;
+  }
+  #main .edition.sos .guide b,
+  #main .edition .guide b {
+    font-size: 37px;
+  }
+  #main .edition .guide .play {
+    min-width: 119px;
+  }
+  #main .edition .guide .marks {
+    gap: 5px;
+  }
+  #main .edition .modes {
+    padding: 0 16px;
+    gap: 15px;
+    height: 56px;
+  }
+  #main .edition .modes button {
+    font-size: 14px;
+  }
+  #main .edition .modes svg {
+    margin-right: 7px;
+  }
+  #main .edition .play {
+    height: 44px;
+    font-size: 15px;
+    min-width: 98px;
+  }
+  #main .edition.audio .controls,
+  #main .edition .guide .controls {
+    gap: 12px;
+  }
+  #main .edition #save span {
+    display: none;
+  }
+  #main .edition #save {
+    padding: 0 12px;
+  }
+  #main .edition .time {
+    margin: 0;
+  }
+  #main .edition #result {
+    column-gap: 8px;
+  }
+  #main .edition .marks {
+    height: 32px;
+  }
+  #main .edition .mark {
+    width: 6px;
+    height: 6px;
+  }
+  #main .edition .mark.d {
+    width: 16px;
+  }
+  #main .edition.audio .pane {
+    padding: 12px 17px 11px;
+  }
+  #main .edition.audio #result,
+  #main .edition textarea:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    height: 98px;
+  }
+  #main .edition .row,
+  #main .edition .meta {
+    font-size: 14px;
+  }
+  #main .edition .meta {
+    font-size: 12px;
+  }
+  #main .edition .meta button {
+    padding: 0 9px;
+  }
+  #main .edition textarea:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 22px;
+  }
+  #main .edition .panel {
+    border-radius: 17px;
+  }
+  #main .edition .examples {
+    font-size: 12px;
+  }
+  #main .edition .examples button {
+    font-size: 12px;
+    height: 39px;
+    padding-inline: 10px;
+  }
+  #main .edition article,
+  #main .edition.sos article {
+    display: block;
+    margin-top: 24px;
+    padding: 24px 0 18px;
+  }
+  #main .edition aside {
+    margin-top: 24px;
+  }
+  #main .edition h2:not(:where([data-decoder-pane] *, [data-gen-config] *)),
+  #main .edition.sos h2 {
+    font-size: 32px;
+  }
+  #main .edition .deck {
+    font-size: 14px;
+  }
+  #main .edition.sos .deck {
+    font-size: 17px;
+  }
+  #main .edition .eyebrow u {
+    width: 20px;
+  }
+  #main
+    .edition.sos
+    :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    padding-top: 14px;
+  }
+  #main .edition.sos .hero {
+    grid-template-columns: 55% 45%;
+  }
+  #main .edition.sos figcaption {
+    font-size: 9px;
+    letter-spacing: 0.09em;
+  }
+}
+@media (max-width: 660px) {
+  #main .edition .hero,
+  #main .edition.sos .hero {
+    grid-template-columns: 56% 44%;
+    grid-template-rows: auto auto;
+    padding: 16px 0 15px;
+  }
+  #main .edition .heading {
+    grid-row: 1;
+    align-self: center;
+  }
+  #main .edition .deck {
+    grid-column: 1/-1;
+    grid-row: 2;
+    max-width: none;
+  }
+  #main .edition figure {
+    grid-row: 1;
+    align-self: center;
+    width: 108%;
+    margin-left: -4%;
+  }
+  #main .edition.sos .hero {
+    padding-top: 21px;
+  }
+  #main .edition.sos figcaption {
+    display: none;
+  }
+  #main .edition :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 6.65vw;
+    padding: 7px 0 0;
+    line-height: 1;
+  }
+  #main .edition :is(h1:not(.studio-heading), .studio-title) span {
+    display: block;
+  }
+  #main
+    .edition.sos
+    :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)),
+  #main
+    .edition.sos
+    :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 8.1vw;
+  }
+  #main
+    .edition.sos
+    :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    padding-top: 9px;
+  }
+  #main .edition .deck,
+  #main .edition.sos .deck {
+    padding: 7px 0 0;
+  }
+  #main .edition .eyebrow u {
+    width: 12px;
+    margin: 0;
+  }
+  #main .edition.sos .eyebrow {
+    font-size: 10px;
+  }
+  #main .edition .examples span {
+    display: none;
+  }
+  #main .edition .guide .mark.d,
+  #main .edition.sos .guide .mark.d {
+    width: 26px;
+  }
+  #main .edition .guide .mark {
+    height: 10px;
+    width: 10px;
+  }
+  #main .edition .guide .marks {
+    gap: 6px;
+  }
+  #main .edition .guide small {
+    font-size: 13px;
+  }
+  #main .edition .guide #result {
+    width: 98%;
+  }
+  #main .edition .modes :is(#prefs, button) span {
+    display: none;
+  }
+  #main .edition #prefs {
+    width: 38px;
+  }
+  #main .edition #prefs svg {
+    margin: 0;
+  }
+  #main .edition .meta button,
+  #main .edition .copy {
+    gap: 5px;
+  }
+  #main .edition .meta {
+    gap: 2px;
+  }
+  #main .edition .controls,
+  #main .edition .guide .controls,
+  #main .edition.sos .guide .controls {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  #main .edition .wave i:nth-child(4n + 1) {
+    display: none;
+  }
+  #main .edition .time {
+    min-width: auto;
+    font-size: 12px;
+  }
+  #main .edition .time {
+    font-size: 13px;
+  }
+  #main .edition select:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    min-width: 90px;
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  #main .edition #save {
+    min-width: 43px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 570px) {
+  #main .edition .panes {
+    display: block;
+  }
+  #main .edition .pane.first {
+    border: 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  #main .edition.audio .pane {
+    padding: 9px 17px 10px;
+  }
+  #main .edition #writer,
+  #main .edition .result {
+    gap: 3px;
+  }
+  #main .edition .row {
+    min-height: 34px;
+  }
+  #main .edition.audio #result,
+  #main .edition textarea:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    height: 60px;
+  }
+  #main .edition textarea:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 21px;
+  }
+  #main .edition .marks {
+    height: 29px;
+    gap: 3px;
+  }
+  #main .edition .mark {
+    width: 6px;
+    height: 6px;
+  }
+  #main .edition .mark.d {
+    width: 18px;
+  }
+  #main .edition .slash {
+    font-size: 20px;
+  }
+  #main .edition .meta button {
+    font-size: 12px;
+    min-height: 36px;
+    padding-inline: 11px;
+  }
+  #main .edition .meta button:not(.copy) {
+    margin-right: -8px;
+  }
+  #main .edition .modes {
+    height: 51px;
+    gap: 12px;
+    padding: 0 13px;
+  }
+  #main .edition .modes button {
+    font-size: 14px;
+  }
+  #main .edition.audio .controls,
+  #main .edition .guide .controls,
+  #main .edition.sos .guide .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 12px;
+    padding: 12px 15px;
+  }
+  #main .edition .wave {
+    flex: 1;
+    min-width: calc(100% - 185px);
+    height: 34px;
+    gap: 2px;
+  }
+  #main .edition.sos .guide .wave {
+    flex: 1;
+    min-width: calc(100% - 185px);
+  }
+  #main .edition .play,
+  #main .edition .guide .play,
+  #main .edition.sos .guide .play {
+    width: 109px;
+    min-width: 0;
+    font-size: 14px;
+  }
+  #main .edition .time,
+  #main .edition.sos .guide .time {
+    margin-left: -5px;
+    min-width: 36px;
+  }
+  #main .edition .controls select {
+    flex: 1;
+    min-width: 105px;
+    height: 42px;
+    max-width: 48%;
+    text-align: center;
+  }
+  #main .edition #save,
+  #main .edition.sos .guide #save {
+    flex: 1;
+    min-width: 100px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  #main .edition #save span,
+  #main .edition.sos .guide #save span {
+    display: inline;
+  }
+  #main .edition .examples {
+    margin-top: 13px;
+    flex-wrap: wrap;
+  }
+  #main .edition .examples button {
+    font-size: 12px;
+    height: 39px;
+    padding-inline: 9px;
+  }
+  #main .edition .guide > .row,
+  #main .edition.sos .guide .row {
+    padding: 16px 16px 8px;
+  }
+  #main .edition .guide .copy {
+    padding: 0 10px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+  #main .edition .guide .copy span {
+    display: none;
+  }
+  #main .edition .guide b,
+  #main .edition.sos .guide b {
+    font-size: 31px;
+  }
+  #main .edition .guide .mark.d,
+  #main .edition.sos .guide .mark.d {
+    width: 21px;
+  }
+  #main .edition .guide .marks,
+  #main .edition.sos .guide .marks {
+    gap: 5px;
+  }
+  #main .edition .guide .mark {
+    height: 8px;
+    width: 8px;
+  }
+  #main .edition .guide small {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  #main .edition.sos .deck {
+    font-size: 16px;
+  }
+  #main .edition.sos .story p {
+    font-size: 18px;
+  }
+  #main .edition .deck {
+    font-size: 13.5px;
+  }
+  #main .edition .callout {
+    font-size: 14px;
+  }
+  #main .edition p:not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 16px;
+  }
+  #main .edition .story .next {
+    font-size: 14px;
+  }
+}
+@media (max-width: 395px) {
+  #main .edition .examples [data-input='CQ CQ'] {
+    display: none;
+  }
+  #main .edition .hero {
+    padding-top: 14px;
+  }
+  #main .edition .eyebrow u {
+    width: 10px;
+  }
+  #main .edition.audio #result {
+    column-gap: 8px;
+  }
+  #main .edition .mark.d {
+    width: 16px;
+  }
+  #main .edition .marks {
+    gap: 2.6px;
+  }
+}
+@media (max-width: 355px) {
+  #main .edition.sos .heading .eyebrow {
+    font-size: 8px;
+  }
+  #main .edition .guide .mark.d,
+  #main .edition.sos .guide .mark.d {
+    width: 17px;
+  }
+  #main .edition .guide .copy {
+    font-size: 12px;
+  }
+  #main .edition.audio .pane {
+    padding-inline: 14px;
+  }
+  #main .edition .modes {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  #main .edition .modes button {
+    font-size: 13px;
+  }
+  #main .edition .examples button {
+    font-size: 11px;
+  }
+  #main .edition .guide small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 570px) {
+  #main .edition .modes button {
+    min-height: 42px;
+  }
+  #main .edition .meta button,
+  #main .edition .clear,
+  #main .edition .guide .copy {
+    min-height: 38px;
+  }
+}
+@media (max-width: 850px) {
+  #main .edition .examples button {
+    min-height: 40px;
+  }
+}
+@media (min-width: 571px) and (max-width: 660px) {
+  #main .edition.audio #result {
+    height: 105px;
+  }
+  #main .edition .meta {
+    font-size: 11px;
+  }
+  #main .edition .meta button {
+    padding-inline: 7px;
+  }
+  #main .edition.audio .pane {
+    padding-inline: 13px;
+  }
+}
+@media (min-width: 851px) and (max-width: 950px) {
+  #main .edition .guide .controls#controls {
+    gap: 12px;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 960px) {
+  #main .edition.audio .pane {
+    padding-inline: 22px;
+  }
+  #main .edition .marks {
+    gap: 3px;
+  }
+  #main .edition.audio .mark {
+    width: 7px;
+    height: 7px;
+  }
+  #main .edition.audio .mark.d {
+    width: 20px;
+  }
+  #main .edition.audio #result {
+    column-gap: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #main .edition .art.tuning .ray {
+    opacity: 0.3;
+    transition: opacity 60ms linear;
+  }
+  #main .edition .art.tuning .arcs {
+    opacity: 0.5;
+    transition: opacity 75ms linear;
+  }
+  #main .edition .art.tuning.pulse :is(.ray, .arcs) {
+    opacity: 1;
+  }
+  #main .edition .art.tuning.pulse .lamp {
+    fill: #fff7c6;
+  }
+}
+#main .edition.alphabet .hero {
+  padding-block: 13px 20px;
+}
+#main
+  .edition.alphabet
+  .hero
+  .heading
+  :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+  font-size: clamp(50px, 5.1vw, 70px);
+  padding-top: 17px;
+}
+#main .edition.alphabet .hero .deck {
+  padding-top: 5px;
+}
+#main .edition.alphabet figure {
+  width: 96%;
+  justify-self: end;
+}
+#main .edition.alphabet .chartPanel {
+  border-top: 3px double var(--ink);
+  padding: 23px 0 0;
+}
+#main .edition .refHead,
+#main .edition .refTabs,
+#main .edition .notation,
+#main .edition .soundstrip,
+#main .edition .pairs div {
+  display: flex;
+  align-items: center;
+}
+#main .edition .refHead {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+#main .edition .refHead h2 {
+  font-size: 32px;
+}
+#main .edition .refTabs {
+  border: 1px solid var(--rim);
+  border-radius: 13px;
+  padding: 3px;
+  background: var(--player);
+}
+#main .edition .refTabs button {
+  flex: 1;
+  font-size: 14px;
+  padding: 0 19px;
+  height: 38px;
+  color: var(--sub);
+  border-radius: 10px;
+}
+#main .edition .refTabs [aria-pressed='true'] {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 1px 4px #5122032b;
+}
+#main .edition .soundstrip {
+  border: 1px solid var(--rim);
+  padding: 13px 18px;
+  gap: 13px;
+  border-radius: 15px;
+  background: var(--card);
+  margin: 0 0 16px;
+}
+#main .edition .notation {
+  gap: 22px;
+  flex: 1;
+  min-width: 0;
+}
+#main .edition .notation strong {
+  font:
+    600 38px/1 News,
+    Georgia,
+    serif;
+  min-width: 32px;
+  text-align: center;
+  padding-top: 7px;
+}
+#main .edition .notation #result {
+  height: auto;
+  gap: 6px;
+  align-content: center;
+  overflow: visible;
+}
+#main .edition .notation .mark {
+  width: 11px;
+  height: 11px;
+}
+#main .edition .notation .mark.d {
+  width: 31px;
+}
+#main .edition .soundstrip .play {
+  height: 44px;
+  font-size: 15px;
+}
+#main .edition #grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+#main .edition #grid button,
+#main .edition .pairs button {
+  display: flex;
+  align-items: center;
+  border-radius: 13px;
+  min-height: 63px;
+  gap: 14px;
+  justify-content: flex-start;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  padding: 8px 15px;
+}
+#main .edition #grid button[aria-pressed='true'],
+#main .edition #grid button:hover,
+#main .edition .pairs button:hover {
+  background: var(--glow);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#main .edition #grid strong {
+  font-size: 19px;
+  min-width: 18px;
+}
+#main .edition #grid .marks,
+#main .edition .pairs .marks {
+  gap: 4px;
+  color: var(--accent);
+}
+#main .edition #grid svg,
+#main .edition .pairs svg {
+  width: 13px;
+  height: 13px;
+  margin-left: auto;
+  color: var(--sub);
+}
+#main .edition #grid button[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+#main .edition #grid .mark,
+#main .edition .pairs .mark {
+  height: 6px;
+  width: 6px;
+}
+#main .edition #grid .mark.d,
+#main .edition .pairs .mark.d {
+  width: 16px;
+}
+#main .edition .pairs div {
+  gap: 7px;
+  margin-top: 6px;
+}
+#main .edition .pairs button {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 9px;
+  gap: 10px;
+  font-size: 15px;
+}
+#main .edition .pairs .marks {
+  height: 28px;
+}
+#main .edition.alphabet .story .eyebrow {
+  display: flex;
+  margin-bottom: 12px;
+}
+#main .edition #cardCode .shining {
+  fill: #fff3b0;
+  stroke: #7c321a;
+  stroke-width: 1.5;
+}
+@media (max-width: 1110px) {
+  #main .edition #grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #main .edition #grid button {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  #main .edition .pairs svg {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  #main .edition #grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #main .edition .refHead h2 {
+    font-size: 26px;
+  }
+  #main .edition .refTabs button {
+    padding-inline: 13px;
+  }
+  #main
+    .edition.alphabet
+    .hero
+    .heading
+    :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 6vw;
+  }
+}
+@media (max-width: 680px) {
+  #main
+    .edition.alphabet
+    .hero
+    .heading
+    :is(h1:not(.studio-heading), .studio-title):not(:where([data-decoder-pane] *, [data-gen-config] *)) {
+    font-size: 7.65vw;
+    padding-top: 12px;
+  }
+  #main .edition.alphabet .hero .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    gap: 4px;
+  }
+  #main .edition.alphabet .hero figure {
+    width: 109%;
+    margin-right: -3%;
+  }
+  #main .edition .refHead {
+    display: block;
+    margin-bottom: 13px;
+  }
+  #main .edition .refHead h2 {
+    display: none;
+  }
+  #main .edition.alphabet .chartPanel {
+    padding-top: 14px;
+    border-top: 1px solid var(--rim);
+  }
+  #main .edition #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #main .edition #grid button {
+    gap: 9px;
+    min-height: 53px;
+    padding: 6px 10px;
+  }
+  #main .edition #grid .mark {
+    height: 5px;
+    width: 5px;
+  }
+  #main .edition #grid .mark.d {
+    width: 13px;
+  }
+  #main .edition #grid .marks {
+    gap: 3px;
+  }
+  #main .edition .soundstrip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    padding: 10px 13px 13px;
+    margin-bottom: 11px;
+  }
+  #main .edition .notation {
+    gap: 12px;
+  }
+  #main .edition .notation #result {
+    gap: 4px;
+  }
+  #main .edition .notation strong {
+    font-size: 32px;
+  }
+  #main .edition .notation .mark {
+    width: 8px;
+    height: 8px;
+  }
+  #main .edition .notation .mark.d {
+    width: 22px;
+  }
+  #main .edition .soundstrip .copy {
+    justify-self: end;
+    min-height: 36px;
+    padding-inline: 10px;
+  }
+  #main .edition .soundstrip select {
+    width: 100%;
+    text-align: center;
+    min-width: 0;
+  }
+  #main .edition .soundstrip .play {
+    width: 33vw;
+    min-width: 100px;
+  }
+  #main .edition.alphabet .hero {
+    padding-bottom: 10px;
+  }
+}
+@media (max-width: 460px) {
+  #main .edition #grid button {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  #main .edition #grid strong {
+    min-width: 14px;
+    font-size: 16px;
+  }
+  #main .edition #grid svg {
+    width: 11px;
+  }
+  #main .edition .notation .mark.d {
+    width: 16px;
+  }
+  #main .edition .notation .mark {
+    height: 7px;
+  }
+  #main .edition .soundstrip .copy span {
+    display: none;
+  }
+  #main .edition .refTabs button {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 406px) {
+  #main .edition #grid svg {
+    display: none;
+  }
+  #main .edition #grid .mark.d {
+    width: 11px;
+  }
+  #main .edition #grid .marks {
+    gap: 2px;
+  }
+  #main .edition #grid button {
+    gap: 9px;
+  }
+  #main .edition #grid .mark {
+    height: 5px;
+  }
+}
+@media (max-width: 344px) {
+  #main .edition #grid button {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  #main .edition #grid .mark.d {
+    width: 10px;
+  }
+  #main .edition .notation .mark.d {
+    width: 14px;
+  }
+  #main .edition .notation #result {
+    gap: 2px;
+  }
+}
+
+#main .edition.sos .guide #result {
+  min-height: auto;
+}
+
+/* Align the reference panels to the same page measure as the masthead. */
+#main:has(> .edition) {
+  max-width: 1100px;
+  width: 91%;
+  padding: 0 0 48px;
+}
+#main .edition {
+  font:
+    16px/1.5 DM,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  min-width: 0;
+}
+#main .edition :is(.studio-heading, .studio-title) {
+  margin: 0;
+}
+#main .edition h1.studio-heading {
+  display: contents;
+}
+#main .edition .studio-heading .deck {
+  font-family: DM, Arial, sans-serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-wrap: wrap;
+}
+#main .edition .studio-title {
+  display: block;
+}
+#main .edition .studio-title span {
+  white-space: nowrap;
+}
+#main .edition b {
+  font-weight: bolder;
+}
+#main .edition select {
+  appearance: auto;
+}
+#main .edition .learn {
+  margin-top: 23px;
+  font:
+    600 28px/1.2 News,
+    serif;
+  text-transform: none;
+  border: 0;
+  letter-spacing: -0.025em;
+  padding: 0;
+}
+[data-theme='light'] #main .edition.sos {
+  --ink: #302116;
+  --edge: #dfcdb0;
+  --rim: #c9b590;
+  --glow: #f6e7d1;
+  --sub: #716152;
+}
+#main .edition .edition-note {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 16px;
+  padding: 10px 18px;
+  overflow-wrap: anywhere;
+  max-height: 30vh;
+  overflow: auto;
+}
+#main .edition .play.is-playing svg {
+  display: none;
+}
+#main .edition .play.is-playing::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  border-radius: 1px;
+}
+#main .edition [data-gen-config] {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--edge);
+}
+#main .edition [data-gen-config] > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+#main .edition [data-gen-config] [data-gen-mp3] {
+  margin: 0 12px 10px;
+}
+#main .edition [data-decoder-pane] > .at-tool {
+  border: 0;
+  border-radius: 0;
+}
+#main .edition .pane {
+  min-width: 0;
+}
+#main .edition .pane textarea {
+  outline-offset: 1px;
+}
+#main .edition .pane textarea:focus-visible {
+  outline: 2px solid var(--edge);
+}
+#main .edition .play:focus-visible,
+#main .edition button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+#main .edition .art {
+  height: auto;
+}
+#main .edition .art #needle {
+  transform-origin: 167px 63px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #main .edition .art #needle {
+    transition: transform 65ms ease;
+  }
+  #main .edition .art.pulse #needle {
+    transform: rotate(-28deg);
+  }
+  #main .edition .art.pulse .arcs {
+    filter: drop-shadow(0 0 3px #f78e3e);
+  }
+  .edition:has([data-mic-toggle][aria-pressed='true'], [data-file-stop]:enabled) #needle {
+    animation: radio-receive 0.64s ease-in-out infinite alternate;
+  }
+  @keyframes radio-receive {
+    from {
+      transform: rotate(-30deg);
+    }
+    to {
+      transform: rotate(32deg);
+    }
+  }
+}
+#main .more-reading {
+  margin: 30px auto 0;
+  max-width: 820px;
+  padding-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+#main:has(.edition) > article :is(h2, h3) {
+  font-family: News, Georgia, serif;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+#main:has(.edition) > article h2 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+#main:has(.edition) > article h3 {
+  font-size: clamp(21px, 2vw, 26px);
+}
+#main:has(.edition) > article {
+  min-width: 0;
+}
+#main:has(.edition.sos) > article {
+  font:
+    19px/1.57 Georgia,
+    serif;
+}
+#main .edition #result .mark {
+  flex-shrink: 0;
+}
+#main .edition #grid .marks {
+  flex-wrap: wrap;
+  min-width: 0;
+  height: auto;
+}
+#main .edition #grid .marks i {
+  flex-shrink: 0;
+}
+#main .edition #grid strong {
+  flex: none;
+}
+@media (max-width: 380px) {
+  #main .edition #grid button {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  #main .edition #grid .mark.d {
+    width: 10px;
+  }
+}
+#main .edition input[type='range'] {
+  accent-color: var(--accent);
+}
+@media print {
+  #main .edition > :not(.hero),
+  #main .edition .hero figure,
+  #trip {
+    display: none;
+  }
+  #main .edition .hero {
+    display: block;
+  }
+}

@@ -1,0 +1,35 @@
+---
+import '../styles/edition.css';
+import PlateObject from './PlateObject.astro';
+
+interface Props { scene: 'beacon' | 'radio' | 'cards' }
+const { scene } = Astro.props;
+---
+<section class="hero">
+  {scene === 'radio' ? (
+    <h1 class="studio-heading">
+      <span class="heading"><span class="studio-title">Morse Code <span>Audio Translator</span><span class="sr-only">:</span></span></span>
+      <span class="deck">Decode Morse Audio to Text Online</span>
+    </h1>
+  ) : scene === 'beacon' ? (
+    <>
+      <div class="heading">
+        <div class="eyebrow"><b>Field guide</b> <u></u> No. 01</div>
+        <h1>SOS <em>in</em> <span>Morse Code</span></h1>
+      </div>
+      <div class="deck">Three short, three long, three short. Learn to recognise and send the international distress signal.</div>
+    </>
+  ) : (
+    <>
+      <div class="heading">
+        <div class="eyebrow"><b>Quick reference</b> <u></u> A–Z</div>
+        <h1>Morse Code <span>Alphabet</span></h1>
+      </div>
+      <div class="deck">Pick a character to see its pattern and hear how it sounds.</div>
+    </>
+  )}
+  <figure>
+    <PlateObject scene={scene} />
+    {scene === 'beacon' && <figcaption>Fig. 01 &nbsp;·&nbsp; The coastal beacon</figcaption>}
+  </figure>
+</section>
