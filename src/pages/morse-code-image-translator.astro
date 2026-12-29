@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import ImageArticle from '../components/image-translator/ImageArticle.astro';
 import { imageTranslatorFaqs } from '../components/image-translator/image-faqs';
 import ImageTranslator from '../components/image-translator/ImageTranslator.astro';
@@ -51,10 +52,12 @@ const jsonLd = [
   image="/og/morse-code-image-translator.jpg"
   imageAlt="Morse Code Image Translator"
 >
-  <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Morse Code Image Translator</h1>
-  <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
-    Drop a photo of one line of Morse code. It is read on this device, then the marks and the text show up below.
-  </p>
+  <IllustratedHeading scene="camera" variant="tool">
+    <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Morse Code Image Translator</h1>
+    <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
+      Drop a photo of one line of Morse code. It is read on this device, then the marks and the text show up below.
+    </p>
+  </IllustratedHeading>
   <div class="mt-2 sm:mt-4">
     <ImageTranslator />
   </div>

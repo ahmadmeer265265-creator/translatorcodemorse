@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -52,7 +53,9 @@ const link = 'text-accent underline underline-offset-4';
   <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'About' }]} />
     <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">About Morse Code Translator</h1>
+      <IllustratedHeading scene="compass" variant="info">
+        <h1 class="text-3xl font-semibold tracking-tight">About Morse Code Translator</h1>
+      </IllustratedHeading>
       <p>
         Morse Code Translator is a free online tool that turns text into Morse code and Morse code back into text. It can
         play the Morse as sound, let you tap it out by hand, and read Morse from audio files and photos. The site is

@@ -1,0 +1,11 @@
+<g>
+<g transform="rotate(5 260 128)"><rect x="148" y="33" width="200" height="168" rx="10" fill="url(#oak)"/>
+<rect x="158" y="46" width="183" height="149" rx="4" fill="url(#ivory)"/></g>
+<g transform="rotate(-6 260 130)"><rect x="136" y="50" width="240" height="157" rx="8" fill="url(#oak)"/>
+<path d="M145 44q60-11 112 8 55-18 110-7v151q-58-10-110 6-60-16-112-5Z" fill="url(#ivory)"/>
+<path d="M257 52v150m-6-147v141m12-142v141" stroke-width="1.3" stroke="#a96b34"/>
+<path d="M160 67q34-6 76 1m-76 13h61m-61 11h78m-78 12h65m-65 12h76m-76 12h69m-69 12h76m-76 12h44m-44 12h75m-75 12h51m66-47h73m-73 11h69m-69 12h75m-75 12h43m-43 12h56" stroke-width="1.8"/>
+<rect x="277" y="65" width="73" height="49" rx="3" fill="url(#gold)"/>
+<path d="M287 90h1m10 0h1m10 0h14m9 0h2" stroke-width="5"/>
+<path class="shift" d="M220 43v66l-12-8-10 8V42Z" fill="#bd4b23"/></g>
+</g>

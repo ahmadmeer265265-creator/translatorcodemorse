@@ -42,6 +42,7 @@ export type PlaybackHooks = {
   setState: (state: PlaybackState) => void;
   onGroup: (groupIndex: number, group: MorseGroupSpan | null) => void;
   onFlash: (on: boolean) => void;
+  onKeyChange?: (down: boolean) => void;
   vibrate: (pattern: number[]) => void;
   /** Optional playback progress (seconds elapsed, total duration). */
   onProgress?: (elapsedSec: number, totalSec: number) => void;
@@ -195,10 +196,22 @@ export function createPlayback(
     return Math.max(0, ctx.currentTime - origin);
   };
 
+  // Follow the existing audio clock without scheduling another render loop.
+  let keyIndex = 0;
+  let keyEnd = plain[0]!.ms;
+  let keyDown = false;
   const updateVisuals = () => {
     if (state !== 'playing' && state !== 'paused') return;
     const elapsed = elapsedSec();
     const ms = elapsed * 1000;
+    if (hooks.onKeyChange) {
+      while (keyIndex + 1 < plain.length && ms >= keyEnd) keyEnd += plain[++keyIndex]!.ms;
+      const down = state === 'playing' && ms < keyEnd && plain[keyIndex]!.on;
+      if (keyDown !== down) {
+        keyDown = down;
+        hooks.onKeyChange(down);
+      }
+    }
     const gIndex = groupAtTime(enriched.groupStartMs, enriched.groupDurationMs, ms);
     hooks.onGroup(gIndex, gIndex >= 0 ? enriched.groups[gIndex]! : null);
     if (settings.flash) hooks.onFlash(flashStateAt(plain, ms) === 'on');
@@ -259,6 +272,8 @@ export function createPlayback(
         timer = globalThis.setTimeout(() => {
           if (finished || state === 'paused') return;
           index = 0;
+          keyIndex = 0;
+          keyEnd = plain[0]!.ms;
           origin = ctx.currentTime;
           nextTime = ctx.currentTime;
           startVibration(0);
@@ -414,6 +429,7 @@ export type PlayerUi = {
   morseMirror?: HTMLElement | null;
   setState: (state: PlaybackState) => void;
   onFlash: (on: boolean) => void;
+  onKeyChange?: (down: boolean) => void;
   onProgress?: (elapsedSec: number, totalSec: number) => void;
 };
 
@@ -498,6 +514,7 @@ export function startPlayback(ctx: AudioContext | null) {
     },
     onGroup: (groupIndex) => applyHighlight(groupIndex),
     onFlash: uiBridge.onFlash,
+    onKeyChange: uiBridge.onKeyChange,
     onProgress: (elapsed, total) => uiBridge.onProgress?.(elapsed, total),
     vibrate: defaultVibrate,
   });

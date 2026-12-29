@@ -1,0 +1,17 @@
+<g>
+<path d="M95 211h356M124 217h271" stroke-width="4"/>
+<path d="M154 153v-47h123V60h103v112H147l-24 27h45Z" fill="url(#oak)"/>
+<path d="M151 100h134v51H151Z" fill="#515344"/><path d="M151 99h134v52H151Z" fill="url(#engrave)"/>
+<path d="M162 99v-26l-13-30h46l-12 30v26Z" fill="#513421"/>
+<path d="M150 43h45v10h-45ZM158 72h28v8h-28ZM208 99v-15a16 16 0 0 1 32 0v15Z" fill="url(#gold)"/>
+<path d="M270 58l14-18h95l17 18Z" fill="#883d22"/><path d="M278 58h110v7H278Z" fill="url(#gold)"/>
+<path d="M294 80h32v44h-32Zm44 0h30v44h-30Z" fill="#ffe0a0"/><path d="M310 80v44m42-44v44m-59-26h75"/>
+<path d="M190 102v46m15-46v46m49-46v46m-95-39h119m-119 30h119" stroke="#f4ba6f" stroke-width="4"/>
+<path d="M124 154h267v15H124Z" fill="url(#gold)"/>
+<path d="M138 160l-33 44h59l9-36m-31 4-14 26m24-26-10 26" fill="url(#oak)"/>
+<rect x="135" y="109" width="24" height="31" rx="4" fill="url(#gold)"/>
+<circle class="lit" cx="140" cy="124" r="11" fill="#fff3bd"/>
+<g transform="translate(199 183)"><g class="wheel"><g fill="url(#gold)"><circle r="27"/><circle r="21" fill="#56301e"/><g stroke="#e5a15a" stroke-width="4"><path d="M-19 0h38M0-19v38M-13-13l26 26m0-26-26 26"/></g><circle r="7"/></g></g></g><g transform="translate(260 183)"><g class="wheel"><g fill="url(#gold)"><circle r="27"/><circle r="21" fill="#56301e"/><g stroke="#e5a15a" stroke-width="4"><path d="M-19 0h38M0-19v38M-13-13l26 26m0-26-26 26"/></g><circle r="7"/></g></g></g><g transform="translate(321 183)"><g class="wheel"><g fill="url(#gold)"><circle r="27"/><circle r="21" fill="#56301e"/><g stroke="#e5a15a" stroke-width="4"><path d="M-19 0h38M0-19v38M-13-13l26 26m0-26-26 26"/></g><circle r="7"/></g></g></g><g transform="translate(377 183)"><g class="wheel"><g fill="url(#gold)"><circle r="27"/><circle r="21" fill="#56301e"/><g stroke="#e5a15a" stroke-width="4"><path d="M-19 0h38M0-19v38M-13-13l26 26m0-26-26 26"/></g><circle r="7"/></g></g></g>
+<path d="M201 184h120" stroke="#3a2017" stroke-width="10"/><path d="M201 184h120" stroke="#f5bb72" stroke-width="5"/>
+<path class="float" d="M165 31q-16-13 4-17 7-13 22-3 21-7 33 2 20-5 20 6t-24 6q-6 12-22 3-8 9-23-1" fill="#ffe7bd" stroke-width="1.6"/>
+</g>

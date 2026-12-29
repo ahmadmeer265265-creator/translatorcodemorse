@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import RelatedPages from '../components/RelatedPages.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -40,7 +41,9 @@ const speedRows = [
 >
   <article class="speed-study">
     <header class="speed-head">
-      <h1 class="speed-h1">How Fast Does the World Actually Send Morse Code?</h1>
+      <IllustratedHeading scene="speed" variant="guide" long>
+        <h1 class="speed-h1">How Fast Does the World Actually Send Morse Code?</h1>
+      </IllustratedHeading>
       <p class="speed-dek">
         We measured real Morse code recorded by the Reverse Beacon Network, across five weeks between December 2025 and November 2026.
         The answer is slower, and steadier, than most people guess.

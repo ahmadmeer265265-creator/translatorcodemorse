@@ -948,13 +948,16 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       if (wavButton instanceof HTMLButtonElement && !preparingWav) wavButton.disabled = buttons.wavDisabled;
     };
 
+    const keyArt = document.querySelector('.vt-hero .keyart');
     const playerUi = {
+      onKeyChange: keyArt ? (down: boolean) => keyArt.classList.toggle('vt-down', down) : undefined,
       text,
       morse,
       textMirror: textMirror instanceof HTMLElement ? textMirror : null,
       morseMirror: morseMirror instanceof HTMLElement ? morseMirror : null,
       setState(state: typeof playbackState) {
         playbackState = state;
+        if (state !== 'playing') keyArt?.classList.remove('vt-down');
         if (state === 'idle' || state === 'finished') {
           clearHighlight();
           if (state === 'idle') setPlayProgress(0, 0);

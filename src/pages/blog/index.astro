@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../../components/IllustratedHeading.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { absoluteUrl } from '../../config/site';
@@ -30,7 +31,9 @@ const published = posts.length > 0;
       : undefined
   }
 >
-  <h1 class="text-3xl font-semibold tracking-tight">Blog</h1>
+  <IllustratedHeading scene="journal" variant="info">
+    <h1 class="text-3xl font-semibold tracking-tight">Blog</h1>
+  </IllustratedHeading>
   <p class="mt-4 max-w-2xl text-lg text-muted">
     Guides and notes will be published here.
   </p>

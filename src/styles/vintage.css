@@ -235,3 +235,9 @@ body.flex { display: block; }
   #vt-marks i { width: 7px; height: 7px; }
   #vt-marks i.dah { width: 17px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .keyart .vt-arm { transform-origin: 238px 72px; transition: transform 38ms ease; }
+  .keyart.vt-down .vt-arm,
+  .vt-home:has([data-tap-pad]:active) .vt-arm { transform: rotate(-4deg); }
+}

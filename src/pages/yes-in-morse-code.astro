@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import featuredDark from '../assets/brand/yes-in-morse-code-featured-dark.webp';
 import featuredLight from '../assets/brand/yes-in-morse-code-featured.webp';
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -103,7 +104,9 @@ if (webPage) webPage.image = imageUrl;
   <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Yes in Morse Code' }]} />
     <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Yes in Morse Code</h1>
+      <IllustratedHeading scene="flag" variant="guide">
+        <h1 class="text-3xl font-semibold tracking-tight">Yes in Morse Code</h1>
+      </IllustratedHeading>
       <div class="rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8">
         <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
       </div>

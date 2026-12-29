@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import RelatedPages from '../components/RelatedPages.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -58,7 +59,9 @@ const jsonLd = supportingJsonLd({
   <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'SOS in Morse Code' }]} />
     <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">SOS in Morse Code</h1>
+      <IllustratedHeading scene="beacon" variant="guide">
+        <h1 class="text-3xl font-semibold tracking-tight">SOS in Morse Code</h1>
+      </IllustratedHeading>
       <p>
         SOS is the distress signal in Morse code. The pattern is three dots, three dashes, and three dots: <span class="font-mono">... --- ...</span>. It is sent as one signal, in a single run. It is not three words, and it is not three separate transmissions.
       </p>

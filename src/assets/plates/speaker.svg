@@ -1,0 +1,13 @@
+<g>
+<path d="M205 211l11-18h125l12 18Z" fill="url(#oak)"/>
+<path d="M232 191q45-18 29-71l35-4q-10 59 21 75Z" fill="url(#gold)"/>
+<g class="swing"><path d="M155 109q72 7 172-78v142q-76-40-172-19Z" fill="url(#gold)"/>
+<path d="M158 119q84-5 166-63m-155 93q67-20 148-3" stroke-width="1.5"/>
+<ellipse cx="327" cy="102" rx="42" ry="73" fill="url(#gold)"/>
+<ellipse cx="328" cy="102" rx="35" ry="65" fill="url(#oak)"/>
+<ellipse cx="331" cy="103" rx="29" ry="56" fill="url(#engrave)"/>
+<ellipse cx="317" cy="109" rx="16" ry="29" fill="#412822"/>
+<rect x="136" y="102" width="55" height="63" rx="14" fill="url(#oak)"/>
+<path d="M149 108v48m10-48v48m10-48v48m10-48v48" stroke="#f2bb6d" stroke-width="3"/></g>
+<path class="waves" d="M381 72q19 26 0 51m12-62q30 38 0 74m16-83q35 46 0 91" stroke="var(--etch)" stroke-width="4"/>
+</g>

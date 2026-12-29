@@ -1,0 +1,11 @@
+<g>
+<path d="M155 205l23-12h60l26 12v8H155Z" fill="url(#oak)"/>
+<path d="M183 193l6-14h39l7 14Z" fill="url(#gold)"/>
+<rect x="202" y="42" width="11" height="145" fill="url(#gold)"/>
+<circle cx="207" cy="36" r="12" fill="url(#gold)"/><path d="M198 55h18m-18 89h19m-19 28h19" stroke-width="5"/>
+<g class="swing"><path d="M212 58q44-35 94-9t90-2l-1 104q-53 26-96 1t-87 0Z" fill="#b34520"/>
+<path d="M218 65q45-32 87-8t84 1v86q-43 24-86 2t-85-4Z" stroke="#ffca7c" stroke-width="1.6"/>
+<path d="M323 56q-23 18-13 52t-4 46l-19-8q11-26 2-54t11-46Z" fill="url(#engrave)" stroke="none"/>
+<path d="M248 96l24 24 64-42" stroke="#522512" stroke-width="19"/><path d="M248 96l24 24 64-42" stroke="#fff2ca" stroke-width="13"/></g>
+<path d="M193 50q-15 37-7 92t-6 34" stroke-width="2" stroke-dasharray="4 3"/>
+</g>

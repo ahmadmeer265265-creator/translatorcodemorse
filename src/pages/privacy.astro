@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -42,7 +43,9 @@ const link = 'text-accent underline underline-offset-4';
   <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Privacy' }]} />
     <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
+      <IllustratedHeading scene="lock" variant="info">
+        <h1 class="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
+      </IllustratedHeading>
       <p class="text-sm text-muted">Last updated: {lastUpdated}</p>
     </header>
 

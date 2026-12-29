@@ -167,12 +167,15 @@ const fieldClass =
       status.textContent = 'Playing…';
       play.disabled = true;
       stop.disabled = false;
+      const radio = document.querySelector('[data-scene="radio"]');
       handle = playMorse(ctx, encode(current.text).output, genFormToAudioSettings(current), {
+        onKeyChange: (on) => radio?.classList.toggle('is-keyed', on),
         status: (message) => {
           status.textContent = message;
         },
         setState: (state) => {
           if (state === 'finished' || state === 'idle') {
+            radio?.classList.remove('is-keyed');
             play.disabled = false;
             stop.disabled = true;
             status.textContent = state === 'finished' ? 'Finished' : 'Stopped';

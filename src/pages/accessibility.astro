@@ -1,4 +1,5 @@
 ---
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedFor, lastUpdatedIso } from '../config/pages';
@@ -34,7 +35,9 @@ const jsonLd = supportingJsonLd({
   <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Accessibility' }]} />
     <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Accessibility</h1>
+      <IllustratedHeading scene="speaker" variant="info">
+        <h1 class="text-3xl font-semibold tracking-tight">Accessibility</h1>
+      </IllustratedHeading>
       <p class="text-sm text-muted">Last updated: {lastUpdated}</p>
       <p>
         This accessibility statement applies to translatorcodemorse.com, published by {PUBLISHER_NAME}. If you have trouble using any part of the site, email

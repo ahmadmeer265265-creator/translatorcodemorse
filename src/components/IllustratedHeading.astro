@@ -1,0 +1,83 @@
+---
+import PlateObject from './PlateObject.astro';
+import { encode, MORSE_ALPHABET } from '../lib/morse';
+import '../styles/folio.css';
+
+const plates = {
+  radio: ['Audio tool', 'shortwave radio'],
+  camera: ['Image tool', 'vintage camera'],
+  rail: ['American Morse', 'railway engine'],
+  sounder: ['Practice tool', 'telegraph sounder'],
+  clock: ['Field guide', 'pocket watch'],
+  speed: ['Field study', 'speed dial'],
+  beacon: ['Field guide', 'lighthouse'],
+  love: ['Morse phrases', 'love letter'],
+  flag: ['Morse phrases', 'signal flag'],
+  cards: ['Quick reference', 'alphabet cards'],
+  abacus: ['Quick reference', 'abacus'],
+  panels: ['Developer tools', 'widget panels'],
+  scroll: ['Site information', 'quill'],
+  speaker: ['Site information', 'speaker'],
+  compass: ['Mir Labs', 'compass'],
+  mail: ['Mir Labs', 'postcard'],
+  journal: ['Mir Labs', 'notebook'],
+  lock: ['Site information', 'padlock'],
+  lost: ['404', 'signpost'],
+} as const;
+type Scene = keyof typeof plates;
+interface Props {
+  scene: Scene;
+  variant?: 'tool' | 'guide' | 'info';
+  long?: boolean;
+}
+const { scene, variant = 'guide', long } = Astro.props;
+const [caption, object] = plates[scene];
+const samples: Partial<Record<Scene, string>> = {
+  beacon: 'SOS', flag: 'YES', love: 'I love you', cards: 'A', abacus: '1',
+};
+const sample = samples[scene];
+const code = scene === 'beacon' ? '...---...' : encode(sample ?? '').output;
+const chart = scene === 'cards' || scene === 'abacus';
+---
+<div class="folio" data-scene={scene} data-variant={variant} data-long={long || undefined}>
+  <div class="folio-heading">
+    <div class="folio-title">
+      <span class="folio-kicker" aria-hidden="true">{caption}</span>
+      <slot />
+    </div>
+    <div class="folio-picture">
+      <PlateObject scene={scene} />
+      {!sample && <button type="button" class="folio-touch" aria-label={`Animate the ${object}`}></button>}
+    </div>
+  </div>
+  {sample && (
+    <div class="folio-sample" data-code={code}>
+      {chart ? (
+        <select aria-label="Morse character" data-character>
+          {MORSE_ALPHABET.filter((entry) => scene === 'cards' || entry.group === 'digit').map(({char, code}) =>
+            <option value={code} selected={char === sample}>{char}</option>
+          )}
+        </select>
+      ) : <strong>{sample}</strong>}
+      <span class="folio-marks" aria-label={code} role="img"></span>
+      <div class="folio-actions">
+        <button type="button" data-listen aria-label={`Play ${sample} in Morse code`}>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg>
+          <span>Play</span>
+        </button>
+        <select data-rate aria-label="Speed in words per minute">
+          {[5, 10, 12, 15, 20, 25, 30, 35, 40].map(rate => <option value={rate} selected={rate === 15}>{rate} WPM</option>)}
+        </select>
+        <button type="button" data-clip aria-label="Copy Morse code" title="Copy Morse code">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+      <output class="folio-message" hidden></output>
+    </div>
+  )}
+</div>
+<script>
+  import { mountIllustration } from '../lib/folio';
+  const plate = document.querySelector<HTMLElement>('.folio');
+  if (plate) mountIllustration(plate);
+</script>
