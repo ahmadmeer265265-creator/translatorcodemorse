@@ -16,6 +16,7 @@ import {
   SIDETONE_PITCH_MAX,
   SIDETONE_PITCH_MIN,
 } from '../../lib/morse-machine-sidetone';
+import Icon from '../DeskIcon.astro';
 import '../../styles/morse-machine.css';
 ---
 
@@ -24,130 +25,35 @@ import '../../styles/morse-machine.css';
     <div class="mm-tabs mm-tabs--activity" role="radiogroup" aria-label="Activity" data-activity-tabs>
       <label class="mm-tab">
         <input class="sr-only" type="radio" name="mm-activity" value="send" data-activity checked />
-        <span>Send</span>
+        <Icon name="translate" /><span>Send</span>
       </label>
       <label class="mm-tab">
         <input class="sr-only" type="radio" name="mm-activity" value="listen" data-activity />
-        <span>{MACHINE_ACTIVITY_LABEL.listen}</span>
+        <Icon name="headphones" /><span>{MACHINE_ACTIVITY_LABEL.listen}</span>
       </label>
       <label class="mm-tab">
         <input class="sr-only" type="radio" name="mm-activity" value="letter" data-activity />
-        <span>{MACHINE_ACTIVITY_LABEL.letter}</span>
+        <Icon name="message" /><span>{MACHINE_ACTIVITY_LABEL.letter}</span>
       </label>
     </div>
 
     <div class="mm-tabs mm-tabs--mode" role="radiogroup" aria-label="Input mode" data-input-tabs>
       <label class="mm-tab">
         <input class="sr-only" type="radio" name="mm-mode" value="key" data-mode checked />
-        <span>Key</span>
+        <Icon name="tap" /><span>Key</span>
       </label>
       <label class="mm-tab">
         <input class="sr-only" type="radio" name="mm-mode" value="type" data-mode />
-        <span>Type</span>
+        <Icon name="keyboard" /><span>Type</span>
       </label>
       <label class="mm-tab">
         <input class="sr-only" type="radio" name="mm-mode" value="paddle" data-mode />
-        <span>Paddle</span>
+        <Icon name="translate" /><span>Paddle</span>
       </label>
     </div>
 
-    <div class="mm-practice" data-practice>
-      <div class="mm-diff" role="radiogroup" aria-label="Difficulty">
-        <label>
-          <input class="sr-only" type="radio" name="mm-diff" value="character" data-diff checked />
-          <span>Character</span>
-        </label>
-        <label>
-          <input class="sr-only" type="radio" name="mm-diff" value="word" data-diff />
-          <span>Word</span>
-        </label>
-      </div>
-      <p class="mm-listen-hint" data-listen-hint>Listen, then send what you heard.</p>
-      <p class="mm-target" data-target aria-live="polite"></p>
-      <p class="mm-feedback" data-feedback aria-live="polite"></p>
-      <div class="mm-actions">
-        <button class="mm-btn" type="button" data-play>Play</button>
-        <button class="mm-btn" type="button" data-replay>Play again</button>
-        <button class="mm-btn" type="button" data-check>Check</button>
-        <button class="mm-btn" type="button" data-next>Next</button>
-      </div>
-    </div>
-
-    <div class="mm-live">
-      <span class="mm-label" id="mm-morse-label">Morse</span>
-      <p class="mm-out" data-morse-out aria-labelledby="mm-morse-label"></p>
-      <p class="mm-pending-prompt" data-pending-prompt></p>
-      <span class="mm-label" id="mm-text-label">Decoded text</span>
-      <p class="mm-out mm-out--text" data-text-out aria-labelledby="mm-text-label"></p>
-      <p class="sr-only" data-live-delta aria-live="polite"></p>
-      <p class="mm-hint" data-hint>{MACHINE_MODE_HINT.key}</p>
-    </div>
-
-    <div class="mm-key">
-      <button
-        class="mm-pad"
-        type="button"
-        data-pad
-        data-pressed="false"
-        aria-label="Morse key. Tap or hold. Short is a dot, longer is a dash. Spacebar does the same. Enter is Next letter."
-      >
-        <span class="mm-pad-idle" data-pad-idle>Tap or hold · Space</span>
-        <span class="mm-pad-live" data-pad-live aria-hidden="true">
-          <span data-pad-kind>Dot</span>
-          <span class="mm-pad-meter">
-            <span class="mm-pad-meter-fill" data-pad-bar></span>
-            <span class="mm-pad-meter-mark"></span>
-          </span>
-        </span>
-      </button>
-      <button class="mm-btn mm-next-letter" type="button" data-next-letter>
-        {MACHINE_NEXT_LETTER_LABEL}
-      </button>
-      <p class="mm-learner-hint" data-learner-hint>{MACHINE_LEARNER_HINT}</p>
-      {
-        INCLUDE_TIMING_READOUT ? (
-          <aside class="mm-timing" data-timing-readout hidden>
-            <p class="mm-label">Timing (preview)</p>
-            <pre data-timing-log></pre>
-            <button class="mm-btn" type="button" data-timing-copy>
-              Copy timings
-            </button>
-          </aside>
-        ) : null
-      }
-    </div>
-
-    <div class="mm-type">
-      <label class="mm-label" for="mm-type">Type letters</label>
-      <textarea
-        id="mm-type"
-        class="mm-type-field"
-        data-type
-        rows="2"
-        autocomplete="off"
-        autocapitalize="characters"
-        spellcheck="false"
-        placeholder="Type here"
-      ></textarea>
-    </div>
-
-    <div class="mm-paddle">
-      <div class="mm-paddles" role="group" aria-label="Iambic paddles">
-        <button class="mm-paddle-btn" type="button" data-paddle="dot" data-pressed="false" aria-label="Dit paddle. Keyboard J or left arrow.">
-          Dit · J / ←
-        </button>
-        <button class="mm-paddle-btn" type="button" data-paddle="dash" data-pressed="false" aria-label="Dah paddle. Keyboard K or right arrow.">
-          Dah · K / →
-        </button>
-      </div>
-    </div>
-
-    <div class="mm-row">
-      <button class="mm-btn" type="button" data-clear>Clear</button>
-    </div>
-
     <details class="mm-settings" data-settings>
-      <summary>Settings</summary>
+      <summary><Icon name="settings" />Settings</summary>
       <div class="mm-settings__body">
         <label class="mm-speed" for="mm-speed">
           <span>Speed</span>
@@ -208,6 +114,107 @@ import '../../styles/morse-machine.css';
         </button>
       </div>
     </details>
+
+    <div class="mm-practice" data-practice>
+      <div class="mm-diff" role="radiogroup" aria-label="Difficulty">
+        <label>
+          <input class="sr-only" type="radio" name="mm-diff" value="character" data-diff checked />
+          <span>Character</span>
+        </label>
+        <label>
+          <input class="sr-only" type="radio" name="mm-diff" value="word" data-diff />
+          <span>Word</span>
+        </label>
+      </div>
+      <p class="mm-listen-hint" data-listen-hint>Listen, then send what you heard.</p>
+      <p class="mm-target" data-target aria-live="polite"></p>
+      <p class="mm-feedback" data-feedback aria-live="polite"></p>
+      <div class="mm-actions">
+        <button class="mm-btn" type="button" data-play>Play</button>
+        <button class="mm-btn" type="button" data-replay>Play again</button>
+        <button class="mm-btn" type="button" data-check>Check</button>
+        <button class="mm-btn" type="button" data-next>Next</button>
+      </div>
+    </div>
+
+    <div class="mm-live">
+      <div class="mm-readout">
+        <span class="mm-label" id="mm-morse-label">Morse</span>
+        <p class="mm-out" data-morse-out aria-labelledby="mm-morse-label"></p>
+        <p class="mm-pending-prompt" data-pending-prompt></p>
+      </div>
+      <div class="mm-readout">
+        <span class="mm-label" id="mm-text-label">Decoded text</span>
+        <p class="mm-out mm-out--text" data-text-out aria-labelledby="mm-text-label"></p>
+      </div>
+      <p class="sr-only" data-live-delta aria-live="polite"></p>
+      <p class="mm-hint" data-hint>{MACHINE_MODE_HINT.key}</p>
+    </div>
+
+    <div class="mm-key">
+      <button
+        class="mm-pad"
+        type="button"
+        data-pad
+        data-pressed="false"
+        aria-label="Morse key. Tap or hold. Short is a dot, longer is a dash. Spacebar does the same. Enter is Next letter."
+      >
+        <span class="mm-pad-idle" data-pad-idle><Icon name="tap" />Tap or hold · Space</span>
+        <span class="mm-pad-live" data-pad-live aria-hidden="true">
+          <span data-pad-kind>Dot</span>
+          <span class="mm-pad-meter">
+            <span class="mm-pad-meter-fill" data-pad-bar></span>
+            <span class="mm-pad-meter-mark"></span>
+          </span>
+        </span>
+      </button>
+      <button class="mm-btn mm-next-letter" type="button" data-next-letter>
+        {MACHINE_NEXT_LETTER_LABEL}
+      </button>
+      <p class="mm-learner-hint" data-learner-hint>{MACHINE_LEARNER_HINT}</p>
+      {
+        INCLUDE_TIMING_READOUT ? (
+          <aside class="mm-timing" data-timing-readout hidden>
+            <p class="mm-label">Timing (preview)</p>
+            <pre data-timing-log></pre>
+            <button class="mm-btn" type="button" data-timing-copy>
+              Copy timings
+            </button>
+          </aside>
+        ) : null
+      }
+    </div>
+
+    <div class="mm-type">
+      <label class="mm-label" for="mm-type">Type letters</label>
+      <textarea
+        id="mm-type"
+        class="mm-type-field"
+        data-type
+        rows="2"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        placeholder="Type here"
+      ></textarea>
+    </div>
+
+    <div class="mm-paddle">
+      <div class="mm-paddles" role="group" aria-label="Iambic paddles">
+        <button class="mm-paddle-btn" type="button" data-paddle="dot" data-pressed="false" aria-label="Dit paddle. Keyboard J or left arrow.">
+          Dit · J / ←
+        </button>
+        <button class="mm-paddle-btn" type="button" data-paddle="dash" data-pressed="false" aria-label="Dah paddle. Keyboard K or right arrow.">
+          Dah · K / →
+        </button>
+      </div>
+    </div>
+
+    <div class="mm-row">
+      <button class="mm-btn" type="button" data-clear>Clear</button>
+    </div>
+
+
 
     <details class="mm-ref">
       <summary>Characters and keybinds</summary>

@@ -1,8 +1,8 @@
-/* Homepage only. Layout dimensions stay fixed when a mode or the player changes state. */
+/* Shared by the homepage and the image translator. Layout dimensions stay fixed when a mode or the player changes state. */
 #main { width: min(1100px, 91%); max-width: 1100px; padding: 0 0 2rem; }
 /* Size the homepage in normal flow so the article does not participate
    in flex sizing while the translator is being laid out. */
-body.flex { display: block; }
+html[data-translator-home] body.flex { display: block; }
 .vt-field { contain: size layout; }
 .vt-chart { contain: layout; }
 /* Preserve the sum of the original section placeholders and grid gaps. */

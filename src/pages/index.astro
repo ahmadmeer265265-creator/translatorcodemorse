@@ -78,6 +78,6 @@ const jsonLd = [
 
 <script>
   import { mountDesk } from '../lib/vintage-desk';
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountDesk);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mountDesk());
   else mountDesk();
 </script>

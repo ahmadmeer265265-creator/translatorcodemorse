@@ -24,19 +24,24 @@ interface Props {
   imageHeight?: number;
 }
 
-const isEdition = ['/', '/morse-code-audio-translator/', '/morse-code-alphabet/', '/sos-in-morse-code/'].includes(Astro.url.pathname);
+const toolDesk = ({
+  '/morse-code-machine/': 'machine',
+  '/morse-code-image-translator/': 'image',
+  '/american-morse-code-translator/': 'american',
+} as Record<string, string>)[Astro.url.pathname];
+const isEdition = toolDesk === 'image' || toolDesk === 'american' || ['/', '/morse-code-audio-translator/', '/morse-code-alphabet/', '/sos-in-morse-code/'].includes(Astro.url.pathname);
 const siteJsonLdMarkup = JSON.stringify(siteJsonLd()).replaceAll('<', '\\u003c');
 const themeBoot = `(function(){var key="theme";var root=document.documentElement;var light=${JSON.stringify(THEME_COLOR.light)};var dark=${JSON.stringify(THEME_COLOR.dark)};root.classList.add("js");function system(){return window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}function stored(){try{var value=localStorage.getItem(key);return value==="light"||value==="dark"?value:null}catch(e){return null}}function apply(theme){root.setAttribute("data-theme",theme);var button=document.querySelector("[data-theme-toggle]");if(button){var isDark=theme==="dark";button.setAttribute("aria-pressed",isDark?"true":"false");button.setAttribute("aria-label",isDark?"Switch to light theme":"Switch to dark theme")}var color=theme==="dark"?dark:light;var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",color)}}function current(){return stored()||system()}apply(current());window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(!stored())apply(system())});document.addEventListener("click",function(event){var node=event.target;var element=node&&node.nodeType===1?node:node&&node.parentElement;if(!element||!element.closest)return;if(!element.closest("[data-theme-toggle]"))return;var next=root.getAttribute("data-theme")==="dark"?"light":"dark";try{localStorage.setItem(key,next)}catch(e){}apply(next)});if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){apply(current())})}})();`;
 ---
 
 <!doctype html>
-<html lang="en" data-edition={isEdition || undefined} data-translator-home={Astro.url.pathname === '/' || undefined}>
+<html lang="en" data-tool-desk={toolDesk} data-edition={isEdition || undefined} data-translator-home={Astro.url.pathname === '/' || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={themeBoot}></script>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans.woff2" crossorigin="anonymous" />
-    {isEdition && <link rel="preload" as="font" type="font/woff2" href="/fonts/newsreader.woff2" crossorigin="anonymous" />}
+    {(isEdition || toolDesk) && <link rel="preload" as="font" type="font/woff2" href="/fonts/newsreader.woff2" crossorigin="anonymous" />}
     <Seo {...Astro.props} />
     <script type="application/ld+json" is:inline set:html={siteJsonLdMarkup} />
     <meta name="theme-color" content={THEME_COLOR.light} media="(prefers-color-scheme: light)" />

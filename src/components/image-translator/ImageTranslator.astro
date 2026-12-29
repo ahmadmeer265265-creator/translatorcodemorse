@@ -4,8 +4,10 @@
  * No article yet.
  */
 import Translator from '../Translator.astro';
+import VintageDesk from '../VintageDesk.astro';
+import Icon from '../DeskIcon.astro';
+import '../../styles/vintage.css';
 import { IMAGE_FILE_ACCEPT } from '../../lib/image-translator-ui';
-import '../../styles/translator.css';
 import '../../styles/image-translator.css';
 ---
 
@@ -22,82 +24,91 @@ import '../../styles/image-translator.css';
       document.documentElement.setAttribute('data-camera', ok ? 'yes' : 'no');
     })();
   </script>
-  <button
-    class="it-drop"
-    type="button"
-    data-drop
-    aria-label="Upload a photo of Morse code"
-    aria-describedby="image-translator-hint"
-  >
-    <span class="font-semibold" data-drop-label>Drop an image here, or click to browse</span>
-    <span id="image-translator-hint" class="text-sm text-muted">
-      PNG, JPEG, WEBP, GIF, or BMP. The picture stays on this device.
-    </span>
-  </button>
-  <input
-    id="image-translator-file"
-    class="sr-only"
-    type="file"
-    accept={IMAGE_FILE_ACCEPT}
-    data-file
-    tabindex="-1"
-    aria-hidden="true"
-  />
-
-  <div class="it-actions">
-    <button class="it-action" type="button" data-camera>Use camera</button>
-    <button class="it-action" type="button" data-sample="sos">Try sample: SOS</button>
-    <button class="it-action" type="button" data-sample="hello">Try sample: HELLO</button>
-  </div>
-
-  <div class="it-camera" data-camera-panel hidden>
-    <video data-camera-video autoplay playsinline muted aria-label="Camera preview"></video>
-    <div class="it-camera__row">
-      <button type="button" data-camera-shutter>Take photo</button>
-      <button type="button" data-camera-cancel>Cancel</button>
+  <div class="it-source">
+    <div class="it-actions">
+      <button class="it-action" type="button" data-upload><Icon name="upload" />Upload image</button>
+      <button class="it-action" type="button" data-camera><Icon name="camera" />Use camera</button>
+      <span class="it-local"><Icon name="shield" />Runs on your device</span>
     </div>
-  </div>
+    <button
+      class="it-drop"
+      type="button"
+      data-drop
+      aria-label="Upload a photo of Morse code"
+      aria-describedby="image-translator-hint"
+    >
+      <Icon name="photo" />
+      <span class="font-semibold" data-drop-label>Drop an image here, or click to browse</span>
+      <span id="image-translator-hint" class="text-sm text-muted">
+        PNG, JPEG, WEBP, GIF, or BMP. The picture stays on this device.
+      </span>
+    </button>
+    <input
+      id="image-translator-file"
+      class="sr-only"
+      type="file"
+      accept={IMAGE_FILE_ACCEPT}
+      data-file
+      tabindex="-1"
+      aria-hidden="true"
+    />
 
-  <div class="it-preview" data-preview hidden>
-    <div class="it-preview__frame">
-      <canvas data-preview-canvas aria-label="Your image"></canvas>
-      <div class="it-preview__layer" data-preview-layer aria-hidden="true"></div>
+    <div class="it-examples">
+      <button class="it-action" type="button" data-sample="sos">Try sample: SOS</button>
+      <button class="it-action" type="button" data-sample="hello">Try sample: HELLO</button>
     </div>
-    <label class="it-preview__toggle">
-      <input type="checkbox" data-overlay-toggle checked />
-      Show marks on the photo
-    </label>
-    <p class="it-preview__key" data-preview-key hidden>
-      <span><i class="it-swatch it-swatch--dot" aria-hidden="true"></i>Dot</span>
-      <span><i class="it-swatch it-swatch--dash" aria-hidden="true"></i>Dash</span>
-      <span><i class="it-swatch it-swatch--uncertain" aria-hidden="true"></i>Uncertain</span>
-    </p>
-  </div>
 
-  <p class="min-h-6 text-sm text-muted" data-status aria-live="polite"></p>
-
-  <fieldset class="it-marks" data-marks-look hidden>
-    <legend>Marks look</legend>
-    <div class="it-marks__row" role="radiogroup" aria-label="Marks look">
-      <label>
-        <input type="radio" name="image-marks" value="auto" checked data-polarity />
-        Auto
-      </label>
-      <label>
-        <input type="radio" name="image-marks" value="dark-on-light" data-polarity />
-        Dark on light
-      </label>
-      <label>
-        <input type="radio" name="image-marks" value="light-on-dark" data-polarity />
-        Light on dark
-      </label>
+    <div class="it-camera" data-camera-panel hidden>
+      <video data-camera-video autoplay playsinline muted aria-label="Camera preview"></video>
+      <div class="it-camera__row">
+        <button type="button" data-camera-shutter>Take photo</button>
+        <button type="button" data-camera-cancel>Cancel</button>
+      </div>
     </div>
-  </fieldset>
 
-  <Translator />
+    <div class="it-preview" data-preview hidden>
+      <div class="it-preview__frame">
+        <canvas data-preview-canvas aria-label="Your image"></canvas>
+        <div class="it-preview__layer" data-preview-layer aria-hidden="true"></div>
+      </div>
+      <label class="it-preview__toggle">
+        <input type="checkbox" data-overlay-toggle checked />
+        Show marks on the photo
+      </label>
+      <p class="it-preview__key" data-preview-key hidden>
+        <span><i class="it-swatch it-swatch--dot" aria-hidden="true"></i>Dot</span>
+        <span><i class="it-swatch it-swatch--dash" aria-hidden="true"></i>Dash</span>
+        <span><i class="it-swatch it-swatch--uncertain" aria-hidden="true"></i>Uncertain</span>
+      </p>
+    </div>
+
+    <p class="min-h-6 text-sm text-muted" data-status aria-live="polite"></p>
+
+    <fieldset class="it-marks" data-marks-look hidden>
+      <legend>Marks look</legend>
+      <div class="it-marks__row" role="radiogroup" aria-label="Marks look">
+        <label>
+          <input type="radio" name="image-marks" value="auto" checked data-polarity />
+          Auto
+        </label>
+        <label>
+          <input type="radio" name="image-marks" value="dark-on-light" data-polarity />
+          Dark on light
+        </label>
+        <label>
+          <input type="radio" name="image-marks" value="light-on-dark" data-polarity />
+          Light on dark
+        </label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="vt-home">
+    <Translator><VintageDesk /></Translator>
+  </div>
 </section>
 
 <script>
+  import { mountDesk } from '../../lib/vintage-desk';
   import { decodeImage } from '../../lib/image-morse?at';
   import { imageFileToPixels } from '../../lib/image-morse-file?at';
   import { sampleFile } from '../../lib/image-translator-samples?at';
@@ -116,6 +127,10 @@ import '../../styles/image-translator.css';
     prefillTranslatorMorse,
   } from '../../lib/image-translator-ui?at';
   import type { ImageMorseResult, ImagePixels, ImagePolarityMode } from '../../lib/image-morse';
+
+  const initDesk = () => mountDesk({ empty: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDesk);
+  else initDesk();
 
   const root = document.querySelector('[data-image-translator]');
   if (root instanceof HTMLElement) {
@@ -229,6 +244,7 @@ import '../../styles/image-translator.css';
     };
 
     if (drop instanceof HTMLButtonElement && fileInput instanceof HTMLInputElement) {
+      root.querySelector('[data-upload]')?.addEventListener('click', () => fileInput.click());
       drop.addEventListener('click', () => fileInput.click());
       drop.addEventListener('dragover', (event) => {
         event.preventDefault();
