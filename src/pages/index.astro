@@ -72,10 +72,10 @@ const jsonLd = [
   <div class="vt-reading">
     <HomeArticle />
   </div>
+  {/* Inside the layout, so it runs before the script that switches the buttons on. */}
+  <script>
+    import { mountDesk } from '../lib/vintage-desk';
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mountDesk());
+    else mountDesk();
+  </script>
 </BaseLayout>
-
-<script>
-  import { mountDesk } from '../lib/vintage-desk';
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mountDesk());
-  else mountDesk();
-</script>

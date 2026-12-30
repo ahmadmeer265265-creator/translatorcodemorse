@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'astro/config';
 import { keepMorse } from './scripts/keep-morse-together';
 import { preloadModules } from './scripts/preload-modules';
+import { waitingButtons } from './scripts/waiting-buttons';
 import { lastUpdatedIso, pageMeta } from './src/config/pages';
 import { SITE_URL } from './src/config/site';
 import { hasPublishedBlogPosts } from './src/lib/published-blog';
@@ -121,6 +122,7 @@ export default defineConfig({
     }),
     preloadModules,
     keepMorse,
+    waitingButtons,
   ],
   vite: {
     define: {
