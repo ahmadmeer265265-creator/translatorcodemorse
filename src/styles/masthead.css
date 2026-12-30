@@ -439,9 +439,12 @@ html[data-edition] body.font-sans {
 .morse-letter {
   white-space: nowrap;
 }
-/* Drawn small, touched large: compact controls answer to at least 44px without changing their look. */
-#main
-  :is(
+/*
+ * Drawn small, touched large: compact controls answer to at least 44px without changing their look.
+ * :where() keeps this rule weak, so a control with a place of its own (such as Swap) stays there.
+ */
+:where(#main)
+  :where(
     .copy,
     .next,
     .clear,

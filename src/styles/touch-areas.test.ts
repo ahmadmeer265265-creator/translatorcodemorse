@@ -12,7 +12,7 @@ describe('touch areas', () => {
     await site?.close();
   });
 
-  it('leave the copy icon of the American translator small and make its button easy to hit', async () => {
+  it('leave the buttons of the American translator as drawn and make them easy to hit', async () => {
     const page = await site.browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(site.url('/american-morse-code-translator/'), { waitUntil: 'networkidle' });
     for (const target of ['text', 'morse']) {
@@ -28,6 +28,17 @@ describe('touch areas', () => {
       });
       expect(found).toEqual({ icon: '11px', drawn: 36, above: true, below: true });
     }
+    // Swap sits on the line between the two panels, and the player follows without a gap.
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+    const [text, morse, swap, player] = [
+      await box('.am-col--text'),
+      await box('.am-col--morse'),
+      await box('.am-swap'),
+      await box('.am-playbar'),
+    ];
+    expect(Math.abs(swap.y + swap.height / 2 - morse.y)).toBeLessThan(3);
+    expect(Math.abs(swap.x + swap.width / 2 - (text.x + text.width / 2))).toBeLessThan(3);
+    expect(Math.abs(player.y - (morse.y + morse.height))).toBeLessThan(3);
     await page.close();
   });
 });

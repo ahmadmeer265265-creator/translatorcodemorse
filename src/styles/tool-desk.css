@@ -499,7 +499,8 @@ html[data-camera='no'] #main .it-source [data-camera] {
   border-radius: 6px;
 }
 #main .am-card .am-in-copy {
-  position: static;
+  position: relative;
+  inset: auto;
   font-size: 13px;
   display: flex;
   align-items: center;
