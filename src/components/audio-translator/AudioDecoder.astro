@@ -219,7 +219,7 @@ const D = DECODER_CONFIG_DEFAULTS;
     });
 
     root.querySelectorAll<HTMLInputElement>('[data-source]').forEach((radio) => {
-      radio.addEventListener('change', () => {
+      const show = () => {
         if (!radio.checked) return;
         source = radio.value === 'file' ? 'file' : 'mic';
         for (const key of ['mic', 'file'] as const) {
@@ -229,7 +229,10 @@ const D = DECODER_CONFIG_DEFAULTS;
           panels[key].setAttribute('aria-hidden', on ? 'false' : 'true');
         }
         stopAll();
-      });
+      };
+      radio.addEventListener('change', show);
+      // Picked before this script arrived, or put back by the browser.
+      if (radio.value === 'file') show();
     });
 
     function spectrogram() {

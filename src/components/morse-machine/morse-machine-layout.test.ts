@@ -30,4 +30,19 @@ describe('Morse Code Machine layout', () => {
       await page.close();
     });
   }
+
+  it('opens the tabs that were picked before the script arrived', async () => {
+    const page = await site.browser.newPage({ viewport: { width: 390, height: 664 } });
+    await page.route('**/_astro/*.js', async (request) => {
+      await new Promise((done) => setTimeout(done, 700));
+      await request.continue();
+    });
+    await page.goto(site.url(MACHINE_PAGE_PATH), { waitUntil: 'commit' });
+    await page.locator('input[data-activity][value="listen"]').check({ force: true });
+    await page.locator('input[data-mode][value="type"]').check({ force: true });
+    await page.waitForLoadState('networkidle');
+    expect(await page.getAttribute('[data-card]', 'data-activity')).toBe('listen');
+    expect(await page.getAttribute('[data-card]', 'data-mode')).toBe('type');
+    await page.close();
+  });
 });

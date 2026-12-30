@@ -79,4 +79,20 @@ describe('audio translator page', () => {
     expect(await page.isVisible('[data-gen-play]')).toBe(true);
     expect(await page.isVisible('[data-gen-stop]')).toBe(false);
   });
+
+  it.each([
+    ['.modes [data-mode="generate"]', '[data-gen-text]'],
+    ['label:has([data-source][value="file"])', '[data-drop]'],
+  ])('keeps a tap on %s that comes before the scripts', async (tab, target) => {
+    page = await site.browser.newPage({ viewport: { width: 390, height: 664 } });
+    await page.route('**/_astro/*.js', async (request) => {
+      await new Promise((done) => setTimeout(done, 700));
+      await request.continue();
+    });
+    await page.goto(site.url(ROUTE), { waitUntil: 'commit' });
+    await page.click(tab);
+    await page.waitForLoadState('networkidle');
+    expect(await page.isVisible(target)).toBe(true);
+    expect(await page.locator(target).evaluate((element) => element.closest('[inert], [hidden]') === null)).toBe(true);
+  });
 });

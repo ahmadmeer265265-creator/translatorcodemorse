@@ -27,7 +27,7 @@ import EditionTiming from '../EditionTiming.astro';
         </svg>{' '}
         Decode<span> audio</span>
       </button>
-      <button data-mode="generate" aria-pressed="false">
+      <button data-mode="generate" aria-pressed="false" onclick="this.dataset.tapped = ''">
         <svg
           viewBox="0 0 24 24"
           width="19"
@@ -176,5 +176,7 @@ import EditionTiming from '../EditionTiming.astro';
     settings.addEventListener('toggle', sync);
     decoderSettings.addEventListener('toggle', sync);
     sync();
+    // On a slow phone the tab can be tapped before this script arrives.
+    modes.find((tab) => 'tapped' in tab.dataset)?.click();
   }
 </script>

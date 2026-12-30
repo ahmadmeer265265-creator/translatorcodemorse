@@ -883,6 +883,12 @@ import '../../styles/morse-machine.css';
 
     setMode('key');
     setActivity('send');
+    // A tab picked before this script arrived, or put back by the browser, is already checked.
+    const picked = (inputs: HTMLInputElement[]) => inputs.find((input) => input.checked)?.value ?? '';
+    const firstMode = picked(modeInputs);
+    const firstActivity = picked(activityInputs);
+    if (firstMode !== mode && isMachineMode(firstMode)) setMode(firstMode);
+    if (firstActivity !== activity && isMachineActivity(firstActivity)) setActivity(firstActivity);
     render();
     releaseBootFocus();
     window.addEventListener('pageshow', releaseBootFocus, { once: true });
