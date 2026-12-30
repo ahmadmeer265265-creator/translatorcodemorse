@@ -160,12 +160,12 @@ describe.each(PAGES)('microphone on $route', ({ route, button, enter, leave, hea
   });
 
   it('reads Morse sent at 20 WPM', async () => {
-    const morse = timeline('PARIS SOS', 20).map(({ on, ms }) => ({ on, ms }));
+    const morse = timeline('CQ SOS', 20).map(({ on, ms }) => ({ on, ms }));
     await open({ morse });
     await page.click(button);
     await page.waitForTimeout(morse.reduce((total, { ms }) => total + ms, 1500));
     await page.click(button);
-    expect((await page.inputValue(heard)).trim()).toBe('PARIS SOS');
+    expect((await page.inputValue(heard)).trim()).toBe('CQ SOS');
   }, 20_000);
 
   it('explains a refused permission and can try again', async () => {

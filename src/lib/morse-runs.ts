@@ -23,6 +23,9 @@ export const UNIT_WINDOW = 12;
  */
 export const DASH_RATIO = 2;
 
+/** Marks at least this much longer than the shortest gap are dashes (dash : gap = 3, dot : gap = 1). */
+export const DASH_TO_GAP = 2.5;
+
 export type GapClass = 'intra' | 'letter' | 'word';
 
 export type RunKind = 'mark' | 'space';
@@ -42,13 +45,15 @@ export type LengthRun = {
  */
 export function createLengthTracker(initial: number, locked = false) {
   const marks: number[] = [];
+  const gaps: number[] = [];
   let markUnit = initial;
+  let fixed = locked;
 
   const min = (list: readonly number[]) => (list.length === 0 ? 0 : Math.min(...list));
 
   const learnMark = (length: number): number => {
     // Locked unit (manual override): never adapt to observed marks.
-    if (locked) return markUnit;
+    if (fixed) return markUnit;
     if (marks.length === 0) {
       // Bootstrap: relate the first mark to the seed before deciding.
       if (length >= markUnit * DASH_RATIO) markUnit = length / 3;
@@ -57,16 +62,35 @@ export function createLengthTracker(initial: number, locked = false) {
     marks.push(length);
     if (marks.length > UNIT_WINDOW) marks.shift();
     // Dot unit tracks the shortest recent mark (dashes only inflate).
-    markUnit = min(marks);
+    // 100 or 2000 fills the window with dashes: they are far longer than the
+    // gaps between them, while the dots of a slower sender are not.
+    const shortest = min(marks);
+    const onlyDashes = shortest >= markUnit * DASH_RATIO && shortest > min(gaps) * DASH_TO_GAP;
+    if (marks.length === 1 || !onlyDashes) markUnit = shortest;
     return markUnit;
+  };
+
+  const learnGap = (length: number) => {
+    gaps.push(length);
+    if (gaps.length > UNIT_WINDOW) gaps.shift();
   };
 
   return {
     learnMark,
+    learnGap,
     mark: () => markUnit,
     reset: () => {
       marks.length = 0;
+      gaps.length = 0;
       markUnit = initial;
+      fixed = locked;
+    },
+    /** Starts over from a dot that is known. `fix` keeps it, for a message without a single dot. */
+    restart: (dot: number, fix = false) => {
+      marks.splice(0, marks.length, dot);
+      gaps.length = 0;
+      markUnit = dot;
+      fixed = locked || fix;
     },
   };
 }
