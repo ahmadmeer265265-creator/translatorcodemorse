@@ -86,4 +86,85 @@ describe('homepage desk', () => {
     await page.waitForSelector('[data-tap-pad]');
     expect(await fields()).toEqual(['SOS', '... --- ...']);
   });
+
+  describe('tools', () => {
+    const type = async (value: string) => {
+      await page.tap('#translator-text');
+      await page.keyboard.type(value);
+    };
+    const mode = (value: string) => page.locator(`input[name="translator-mode"][value="${value}"]`).check({ force: true });
+
+    it('plays, pauses, resumes and stops', async () => {
+      await open();
+      await page.tap('#translator-play');
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('#translator-play')!.dataset.playing === 'true');
+      expect(await page.getAttribute('#translator-play', 'aria-label')).toBe('Stop');
+      await page.tap('#translator-pause');
+      expect(await page.getAttribute('#translator-pause', 'aria-label')).toBe('Resume');
+      await page.tap('#translator-pause');
+      await page.tap('#translator-play');
+      expect(await page.getAttribute('#translator-play', 'aria-label')).toBe('Play');
+    });
+
+    it('switches direction and reads Morse typed on the first side', async () => {
+      await open();
+      await page.tap('[data-swap]');
+      expect(await page.locator('[data-panels] > [data-panel]').first().getAttribute('data-panel')).toBe('morse');
+      await page.keyboard.type('-.-- . ...');
+      expect(await fields()).toEqual(['YES', '-.-- . ...']);
+    });
+
+    it('keys a dot and a dash with the shipped 400 ms limit', async () => {
+      await open();
+      await mode('tap-input');
+      const pad = page.locator('[data-tap-pad]');
+      await pad.click({ delay: 80 });
+      await pad.click({ delay: 480 });
+      await page.tap('[data-tap-next]');
+      expect(await fields()).toEqual(['A', '.-']);
+    });
+
+    it('downloads WAV and TXT', async () => {
+      await open();
+      await type('SOS');
+      const [wav] = await Promise.all([page.waitForEvent('download'), page.tap('#translator-wav')]);
+      expect(wav.suggestedFilename()).toMatch(/\.wav$/);
+      await page.tap('.vt-tools summary[aria-label="More actions"]');
+      const [txt] = await Promise.all([page.waitForEvent('download'), page.tap('[data-export-txt]')]);
+      expect(txt.suggestedFilename()).toMatch(/\.txt$/);
+    });
+
+    it('opens a puzzle link with the answer hidden until Show text', async () => {
+      await open('/#morse=...%20---%20...&hide=1');
+      expect((await fields())[0]).toBe('SOS');
+      expect(await page.isVisible('[data-text-mask]')).toBe(true);
+      await page.tap('[data-show-text]');
+      expect(await page.isVisible('[data-text-mask]')).toBe(false);
+    });
+
+    it('keeps a speed picked on the player and restores defaults from Settings', async () => {
+      await open();
+      await page.tap('.vt-tools summary[title="Change speed"]');
+      await page.tap('[data-speed="10"]');
+      expect(await page.textContent('#vt-speed')).toBe('10 WPM');
+      await page.tap('[data-dialog="vt-settings"]');
+      await page.tap('#vt-settings [data-reset]');
+      expect(await page.textContent('#vt-speed')).toBe('20 WPM');
+      await page.keyboard.press('Escape');
+      expect(await page.isVisible('#vt-settings')).toBe(false);
+    });
+
+    it('plays a character from the quick reference without touching the message', async () => {
+      await open();
+      await type('SOS');
+      await page.tap('.vt-chart:not([hidden]) [data-signal]');
+      expect(await fields()).toEqual(['SOS', '... --- ...']);
+    });
+
+    it('switches flashing off for visitors who ask for less motion', async () => {
+      page = await site.browser.newPage({ reducedMotion: 'reduce' });
+      await page.goto(site.url('/'), { waitUntil: 'networkidle' });
+      expect(await page.isDisabled('[data-flash-toggle]')).toBe(true);
+    });
+  });
 });
