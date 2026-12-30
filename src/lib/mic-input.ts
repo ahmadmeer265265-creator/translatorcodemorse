@@ -4,6 +4,7 @@ import {
   type MicDecoder,
   type MicDecoderState,
 } from './mic-decode';
+import { createToneReader } from './tone-reader';
 
 export type MicMountOptions = {
   root: HTMLElement;
@@ -43,15 +44,11 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
   let source: MediaStreamAudioSourceNode | null = null;
   let rafId = 0;
   let running = false;
-  // One clock for both input samples and decoder gaps, independent of display FPS.
-  let markStart: number | null = null;
-  let spaceStart: number | null = null;
-  let lastSample = 0;
+  let reader: ReturnType<typeof createToneReader> | null = null;
   /** Announce throttle: avoid spamming the live region on every frame. */
   let lastAnnounce = 0;
   /** Recent letter count for "still listening" heartbeat announcements. */
   let lettersSinceHeartbeat = 0;
-  let sampleBuf: Float32Array<ArrayBuffer> | null = null;
 
   const shell = document.createElement('div');
   shell.dataset.micShell = '';
@@ -123,12 +120,11 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
     running = false;
-    markStart = spaceStart = null;
     source?.disconnect();
     analyser?.disconnect();
     source = null;
     analyser = null;
-    sampleBuf = null;
+    reader = null;
     bar.style.width = '0%';
     meter.setAttribute('aria-valuenow', '0');
   };
@@ -174,46 +170,15 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     }
   };
 
-  // A single reading per animation frame loses short gaps when mobile rendering
-  // stalls. Consume only the new part of the analyser history in 5 ms windows.
   const readInput = () => {
-    if (!analyser || !sampleBuf) return;
-    const { sampleRate, currentTime } = analyser.context;
-    const end = Math.round(currentTime * sampleRate);
-    const windowSize = Math.round(sampleRate / 200);
-    if (end - lastSample < windowSize) return;
-    analyser.getFloatTimeDomainData(sampleBuf);
-    const first = end - sampleBuf.length;
-    lastSample = Math.max(lastSample, first);
-    const threshold = thresholdFor(Number(sens.value));
-    let peak = 0;
-    while (lastSample + windowSize <= end) {
-      const start = lastSample - first;
-      let sum = 0;
-      for (let i = start; i < start + windowSize; i += 1) {
-        const value = sampleBuf[i]!;
-        sum += value * value;
-      }
-      const level = Math.sqrt(sum / windowSize);
-      peak = Math.max(peak, level);
-      const now = (lastSample * 1000) / sampleRate;
-      lastSample += windowSize;
-      if (level >= threshold && markStart === null) {
-        if (spaceStart !== null) feedSpace(now - spaceStart);
-        spaceStart = null;
-        markStart = now;
-      } else if (level < threshold && markStart !== null) {
-        feedMark(now - markStart);
-        markStart = null;
-        spaceStart = now;
-      }
-    }
-    if (spaceStart !== null) {
+    const heard = reader?.read(thresholdFor(Number(sens.value)));
+    if (!heard) return;
+    if (heard.silenceMs > 0) {
       const before = decoder.snapshot();
-      const after = decoder.silence((lastSample * 1000) / sampleRate - spaceStart);
+      const after = decoder.silence(heard.silenceMs);
       if (after.text !== before.text || after.marks !== before.marks) applyState(after);
     }
-    const pct = Math.min(100, Math.round(peak * 400));
+    const pct = Math.min(100, Math.round(heard.peak * 400));
     bar.style.width = `${pct}%`;
     meter.setAttribute('aria-valuenow', String(pct));
   };
@@ -246,9 +211,7 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
       if (current.signal.aborted) return;
       source = ctx.createMediaStreamSource(stream);
       analyser = ctx.createAnalyser();
-      analyser.fftSize = 16384;
-      sampleBuf = new Float32Array(analyser.fftSize);
-      lastSample = Math.round(ctx.currentTime * ctx.sampleRate);
+      reader = createToneReader(analyser, ({ type, durationMs }) => (type === 'mark' ? feedMark : feedSpace)(durationMs));
       source.connect(analyser);
       stream.getAudioTracks()[0]?.addEventListener('ended', () => {
         if (current.signal.aborted) return;
@@ -277,8 +240,6 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     applyState(decoder.snapshot());
     marksEl.textContent = ' ';
     running = true;
-    markStart = null;
-    spaceStart = null;
     setListeningUi(true);
     announceNow('Listening. Send Morse code near the microphone.');
     rafId = requestAnimationFrame(tick);
@@ -286,12 +247,10 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
 
   const stop = (silent = false, flush = true) => {
     if (!session) return;
-    if (running && analyser && flush) {
+    if (running && reader && flush) {
       // Flush the last signal only when capture actually started.
       readInput();
-      const now = (lastSample * 1000) / analyser.context.sampleRate;
-      if (markStart !== null) feedMark(now - markStart);
-      if (spaceStart !== null) feedSpace(now - spaceStart);
+      reader.finish();
       decoder.flush();
       applyState(decoder.snapshot());
     }
