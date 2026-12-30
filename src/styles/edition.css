@@ -668,7 +668,7 @@
   border: 0;
   border-radius: 0;
 }
-#main .edition.sos h3 {
+#main .edition.sos :is(h3, h2.learn) {
   padding: 0 0 11px;
   border-bottom: 1px solid var(--rim);
   font: 700 12px/1.4 DM;
@@ -1985,4 +1985,9 @@
     font-size: 15px;
     text-align: left;
   }
+}
+
+/* A full stop right after a pattern must not read as one more dot. */
+#main .edition.sos .story .font-mono {
+  margin-right: 0.2em;
 }

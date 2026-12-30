@@ -239,16 +239,9 @@ const pairs = ['ET', 'AN', 'IM', 'SO'];
       <article>
         <div class="story">
           <div class="eyebrow">Signal notes</div>
-          <h2>What does SOS mean?</h2>
-          <p>
-            SOS is a call for immediate help. The nine marks run together as one signal. The spaces you see between the
-            groups simply make the pattern easier to read.
-          </p>
-          <p>
-            The international convention in Berlin adopted the signal in 1906. It took effect in 1908. “Save Our Souls”
-            came later as a way to remember it.
-          </p>
-          <h3 class="learn">How to send it</h3>
+          {/* The page passes its own introduction here, so the answer sits right under the player. */}
+          <slot />
+          <h2 class="learn">How to send it</h2>
           <p>
             Count one beat for each dot and three beats for each dash. Leave one quiet beat between every mark,
             including where the letter changes. Press Play SOS and tap along with the light.
