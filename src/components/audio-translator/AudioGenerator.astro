@@ -176,6 +176,7 @@ const L = GEN_LIMITS;
   import { playMorse, prepareWav, downloadWav } from '../../lib/morse-player?at';
   import { encode } from '../../lib/morse?at';
   import { buildTimeline } from '../../lib/morse-audio?at';
+  import { manageSample } from '../../lib/sample-text';
   import {
     canGenerate,
     genFormToAudioSettings,
@@ -340,6 +341,7 @@ const L = GEN_LIMITS;
       putText('');
       text.focus();
     });
+    manageSample({ phrase: text.defaultValue, source: text, fields: [text], clear: () => putText('') });
     for (const example of studio.querySelectorAll<HTMLButtonElement>('[data-input]')) {
       example.addEventListener('click', () => putText(example.dataset.input!));
     }

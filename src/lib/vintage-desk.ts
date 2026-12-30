@@ -1,6 +1,9 @@
 import { buildTimeline, timelineDuration } from './morse-audio';
 import { mountWave } from './desk-wave';
+import { manageSample } from './sample-text';
 import * as audio from './vintage-practice';
+
+const SAMPLE = 'Hello world';
 
 /** Extra controls for the vintage view. Translator.astro owns both fields,
  * the mode lifecycle, clipboard, audio, share links, counters and settings. */
@@ -191,6 +194,22 @@ export function mountDesk({ empty = false }: { empty?: boolean } = {}) {
       else audio.setup(practice);
     }
   });
-  if (!empty && !location.hash && !text.value && !morse.value) setValue(text, 'Hello world');
-  else refresh();
+  if (!empty && !location.hash && !text.value && !morse.value) {
+    setValue(text, SAMPLE);
+    manageSample({
+      phrase: SAMPLE,
+      source: text,
+      fields: [text, morse],
+      clear(field) {
+        text.value = '';
+        morse.value = '';
+        emit(field);
+      },
+    });
+  } else {
+    // On a slow connection the visitor can type before this script arrives.
+    if (text.value && !morse.value) emit(text);
+    else if (morse.value && !text.value) emit(morse);
+    refresh();
+  }
 }

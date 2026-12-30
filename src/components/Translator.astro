@@ -1272,6 +1272,10 @@ const iconCheckFace = `<svg data-i class="hidden size-4 shrink-0" aria-hidden="t
       }
       if (payload.hide) applyHide(true);
       refreshAudio();
+    } else {
+      // A mode picked before this script arrived is already checked. Open it now.
+      const picked = root.querySelector<HTMLInputElement>('input[data-mode]:checked')?.value as TranslatorMode | undefined;
+      if (picked && picked !== mode) applyMode(picked, true);
     }
   }
 </script>
