@@ -9,7 +9,11 @@ Vite adds a content hash to their URLs, so the one-year cache on `/_astro/*` is 
 | `newsreader.woff2` | Headings | Latin letters, digits and heading punctuation, weight 600 |
 
 They are not preloaded on purpose. On a slow phone the preload held back the first paint by about 0.19 s and brought
-the fonts forward by only 0.08 s. Text shows in the fallback font first and swaps without moving the page.
+the fonts forward by only 0.08 s. Text shows in a system font first and then swaps.
+
+The system font is scaled to the same width with `size-adjust` (`src/styles/masthead.css`), so the swap does not move
+the page. The percentages come from the text of all 18 pages: DM Sans is 105% as wide as Arial and 105.5% as wide as
+Roboto, bold 103% of Arial Bold, and Newsreader 88% of Georgia Bold. Measure again if either font file changes.
 
 If a heading needs a new character, or a rule needs a weight outside these ranges, build the file again from the
 original release:

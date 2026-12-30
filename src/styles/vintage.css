@@ -17,7 +17,7 @@ html[data-translator-home] body.flex { display: block; }
   --on-accent: var(--on);
   --bar: var(--player);
   --depth: 0 12px 32px -13px #65341022,0 2px 4px #64351108;
-  --face: News, Georgia, serif;
+  --face: News, 'News wait', Georgia, serif;
   font-size: 16px;
   line-height: 1.5;
 }

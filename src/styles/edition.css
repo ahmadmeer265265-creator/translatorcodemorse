@@ -672,7 +672,7 @@
 #main .edition.sos :is(h3, h2.learn) {
   padding: 0 0 11px;
   border-bottom: 1px solid var(--rim);
-  font: 700 12px/1.4 DM;
+  font: 700 12px/1.4 DM, Arial, sans-serif;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -1462,6 +1462,7 @@
 #main .edition .notation strong {
   font:
     600 38px/1 News,
+    'News wait',
     Georgia,
     serif;
   min-width: 32px;
@@ -1784,6 +1785,8 @@
   margin-top: 23px;
   font:
     600 28px/1.2 News,
+    'News wait',
+    Georgia,
     serif;
   text-transform: none;
   border: 0;
@@ -1886,7 +1889,7 @@
   border-top: 1px solid var(--edge);
 }
 #main:has(.edition) > article :is(h2, h3) {
-  font-family: News, Georgia, serif;
+  font-family: News, 'News wait', Georgia, serif;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }

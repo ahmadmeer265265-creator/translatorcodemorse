@@ -120,7 +120,7 @@ html:not(.js) #main .reading-head .folio-touch {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font: 600 15px DM;
+  font: 600 15px DM, Arial, sans-serif;
   color: var(--sub);
 }
 #main .reading-head .refHead select {
@@ -224,7 +224,7 @@ html:not(.js) #main .reading-head .folio-touch {
   width: 100%;
 }
 #main .reading .reading-rail .edition h3 {
-  font: 700 12px/1.4 DM;
+  font: 700 12px/1.4 DM, Arial, sans-serif;
   letter-spacing: 0.16em;
 }
 #main .reading .reading-label,
@@ -265,7 +265,7 @@ html:not(.js) #main .reading-head .folio-touch {
 }
 .reading-index a::before {
   content: counter(chapter, decimal-leading-zero);
-  font: 640 12px/1 DM;
+  font: 640 12px/1 DM, Arial, sans-serif;
   letter-spacing: 0.08em;
   color: var(--accent);
 }
@@ -357,7 +357,7 @@ html:not(.js) #main .reading-head .folio-touch {
 }
 #main .reading summary::after {
   content: '+';
-  font: 500 22px/1 DM;
+  font: 500 22px/1 DM, Arial, sans-serif;
   color: var(--accent);
   margin-left: auto;
 }
@@ -368,7 +368,7 @@ html:not(.js) #main .reading-head .folio-touch {
   gap: 9px;
 }
 #main .reading > nav[aria-label='Breadcrumb'] {
-  font: 500 14px DM;
+  font: 500 14px DM, Arial, sans-serif;
   color: var(--sub);
   border-top: 1px solid var(--line);
   margin-top: 16px;
@@ -415,7 +415,7 @@ html:not(.js) #main .reading-head .folio-touch {
   letter-spacing: -0.03em;
 }
 #main .reading-head[data-scene='lost'] + p a {
-  font: 650 16px DM;
+  font: 650 16px DM, Arial, sans-serif;
   color: var(--on);
   background: var(--btn);
   padding: 3px 24px;

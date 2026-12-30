@@ -11,6 +11,30 @@
   font-display: swap;
 }
 
+/*
+ * Text shows in a system font until these two arrive. The stand-ins are scaled
+ * to the same width, measured on the text of all 18 pages, so lines break in the
+ * same places and nothing moves. Arial covers Windows, Mac and iPhone, Roboto
+ * and Noto Serif cover Android, Liberation Sans covers Linux.
+ */
+@font-face {
+  font-family: Arial;
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  font-weight: 400 500;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: Arial;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600 800;
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: 'News wait';
+  src: local('Georgia Bold'), local('Georgia-Bold'), local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 88%;
+}
+
 html:root[data-edition],
 #trip {
   --canvas: var(--paper);
@@ -30,7 +54,7 @@ html:root[data-edition],
   --on: #fff;
   --lineart: #593220;
   --etch: #d58248;
-  --serif: News, Georgia, serif;
+  --serif: News, 'News wait', Georgia, serif;
   color-scheme: light;
 }
 html:root[data-edition][data-theme='dark'],
@@ -145,6 +169,7 @@ html[data-edition] body.font-sans {
   content: attr(data-label);
   font:
     680 15px/1.25 DM,
+    Arial,
     sans-serif;
 }
 #trip .more summary::after {
@@ -181,6 +206,7 @@ html[data-edition] body.font-sans {
   justify-content: start;
   font:
     600 14px/1.3 DM,
+    Arial,
     sans-serif;
   padding: 12px;
   border-radius: 8px;
@@ -229,6 +255,7 @@ html[data-edition] body.font-sans {
 #trip .logo {
   font:
     800 20px/1.2 DM,
+    Arial,
     sans-serif;
   letter-spacing: -0.05em;
   gap: 9px;
@@ -250,6 +277,7 @@ html[data-edition] body.font-sans {
   border-bottom: 2px solid transparent;
   font:
     680 15px/1.25 DM,
+    Arial,
     sans-serif;
 }
 #trip .links > a:hover,

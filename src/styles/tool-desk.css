@@ -4,7 +4,7 @@ html[data-tool-desk] body.font-sans {
   -webkit-font-smoothing: antialiased;
 }
 html[data-tool-desk] #main {
-  --serif: News, Georgia, serif;
+  --serif: News, 'News wait', Georgia, serif;
   --tab: 66px;
   --gutter: 30px;
   --radius: 22px;
@@ -453,6 +453,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
 #main .am-label {
   font:
     710 16px/1.4 DM,
+    Arial,
     sans-serif;
   letter-spacing: -0.02em;
 }
@@ -472,6 +473,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   resize: vertical;
   font:
     450 25px/1.38 DM,
+    Arial,
     sans-serif;
   letter-spacing: -0.035em;
 }
@@ -485,6 +487,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
 #main .am-col .am-field::placeholder {
   font:
     400 18px/1.45 DM,
+    Arial,
     sans-serif;
   letter-spacing: -0.01em;
   color: var(--muted);
@@ -559,6 +562,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   color: var(--muted);
   font:
     500 13px/1.35 DM,
+    Arial,
     sans-serif;
 }
 #main .am-card .am-keyrow {
@@ -618,6 +622,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
 #main .am-sound .am-tab {
   font:
     620 13px/1.25 DM,
+    Arial,
     sans-serif;
   border-radius: 9px;
 }
@@ -706,6 +711,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   margin-left: auto;
   font:
     600 14px/1.3 DM,
+    Arial,
     sans-serif;
 }
 #main .am-settings > summary::before {
@@ -733,6 +739,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   background: var(--surface);
   font:
     500 21px/1.4 DM,
+    Arial,
     sans-serif;
 }
 #main .am-audio-row [data-mic] {
@@ -866,6 +873,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
 #main .mm-tabs .mm-tab {
   font:
     640 16px/1.2 DM,
+    Arial,
     sans-serif;
   gap: 8px;
   color: var(--muted);
@@ -936,6 +944,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
 #main .mm-readout .mm-label {
   font:
     700 16px/1.45 DM,
+    Arial,
     sans-serif;
   color: var(--ink);
 }
@@ -948,6 +957,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   padding: 0;
   font:
     500 26px/1.4 DM,
+    Arial,
     sans-serif;
 }
 #main .mm-readout [data-morse-out] {
@@ -991,6 +1001,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   min-height: 78px;
   font:
     720 20px/1.2 DM,
+    Arial,
     sans-serif;
 }
 #main .mm-pad:not([data-pressed='true']) .mm-pad-idle {
@@ -1009,6 +1020,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   color: var(--on-accent);
   font:
     700 16px DM,
+    Arial,
     sans-serif;
   border-color: transparent;
   border-radius: 14px;
@@ -1026,6 +1038,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
 #main .mm-card .mm-type-field {
   font:
     450 21px/1.45 DM,
+    Arial,
     sans-serif;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1040,6 +1053,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   min-height: 80px;
   font:
     700 18px DM,
+    Arial,
     sans-serif;
 }
 #main .mm-card .mm-ref {
@@ -1053,6 +1067,7 @@ html[data-camera='no'] #main .it-source [data-camera] {
   padding: 18px 0;
   font:
     630 15px DM,
+    Arial,
     sans-serif;
 }
 #main .mm-ref__body {
