@@ -156,6 +156,7 @@
   white-space: pre;
 }
 #main .edition #prefs {
+  min-width: 44px;
   margin-left: auto;
   font-size: 14px;
 }
@@ -1194,7 +1195,7 @@
   #main .edition .controls select {
     flex: 1;
     min-width: 105px;
-    height: 42px;
+    height: 44px;
     max-width: 48%;
     text-align: center;
   }

@@ -408,6 +408,52 @@ html[data-edition] body.font-sans {
     padding-inline: 0;
   }
 }
+/* Drawn small, touched large: compact controls answer to at least 44px without changing their look. */
+#main
+  :is(
+    .copy,
+    .next,
+    .clear,
+    .examples button,
+    .refTabs button,
+    .pairs button,
+    .at-seg__opt,
+    .vt-examples button,
+    .vt-reference > a,
+    .vt .vt-row button,
+    .vt .vt-tools summary,
+    .am-card :is(button, label, a),
+    .it-source button,
+    nav[aria-label='Breadcrumb'] a
+  ) {
+  position: relative;
+}
+#main
+  :is(
+    .copy,
+    .next,
+    .clear,
+    .examples button,
+    .refTabs button,
+    .pairs button,
+    .at-seg__opt,
+    .vt-examples button,
+    .vt-reference > a,
+    .vt .vt-row button,
+    .vt [data-swap],
+    .vt .vt-tools summary,
+    .am-card :is(button, label, a),
+    .it-source button,
+    nav[aria-label='Breadcrumb'] a
+  )::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
 @media print {
   #trip {
     display: none;

@@ -124,7 +124,7 @@ html:not(.js) #main .reading-head .folio-touch {
   color: var(--sub);
 }
 #main .reading-head .refHead select {
-  min-height: 42px;
+  min-height: 44px;
   min-width: 74px;
 }
 #main .reading-head .notation .marks {
