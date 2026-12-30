@@ -160,8 +160,7 @@ const pickTab = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'
       button.addEventListener('click', () => {
         const generating = button.dataset.mode === 'generate';
         if (generating === decode.hidden) return;
-        if (generating) find('[data-audio-decoder]').dispatchEvent(new Event('studio-leave'));
-        else find<HTMLButtonElement>('[data-gen-stop]').click();
+        if (!generating) find<HTMLButtonElement>('[data-gen-stop]').click();
         for (const tab of modes) tab.setAttribute('aria-pressed', String(tab === button));
         generator.hidden = !generating;
         find('.examples').hidden = !generating;

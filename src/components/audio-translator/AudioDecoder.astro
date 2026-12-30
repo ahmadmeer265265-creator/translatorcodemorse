@@ -453,7 +453,8 @@ const D = DECODER_CONFIG_DEFAULTS;
     }
 
     // Release pending requests too, including when a permission prompt resolves late.
-    root.addEventListener('studio-leave', stopAll);
+    // The way out is wired here with the way in, so it never waits for the script that shows the other tab.
+    root.closest('[data-audio-translator]')?.querySelector('[data-mode="generate"]')?.addEventListener('click', stopAll);
     window.addEventListener('pagehide', stopAll);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') stopMic?.();

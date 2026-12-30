@@ -13,6 +13,8 @@ declare global {
   interface Window {
     sounds: number[];
     touched: number;
+    asked: number;
+    tracks: MediaStreamTrack[];
   }
 }
 
@@ -73,6 +75,166 @@ describe('the script that switches the buttons on', () => {
     const file = path.join(process.cwd(), 'dist', route.endsWith('.html') ? route : `${route}index.html`);
     const scripts = [...readFileSync(file, 'utf8').matchAll(/<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/g)];
     expect(scripts.findIndex(([, code]) => code!.includes('removeAttribute("aria-disabled")'))).toBe(scripts.length - 1);
+  });
+});
+
+/** Scripts arrive one by one, and one can be lost. A button that says it is off is off then too. */
+describe('tools while one of their scripts is late or missing', () => {
+  let site: DistBrowser;
+  let page: Page;
+  let arrive: () => void;
+
+  beforeAll(async () => {
+    site = await openDist();
+  }, 60_000);
+  afterAll(async () => {
+    await site?.close();
+  });
+  afterEach(async () => {
+    arrive?.();
+    await page?.close();
+  });
+
+  const scriptsOf = (route: string) =>
+    [...readFileSync(path.join(process.cwd(), 'dist', `${route}index.html`), 'utf8').matchAll(/<script type="module" src="([^"]+)"/g)].map(
+      ([, src]) => src!,
+    );
+  const CASES = TOOL_PAGES.filter((route) => scriptsOf(route).length > 1).flatMap((route) =>
+    scriptsOf(route).flatMap((src) => (['late', 'missing'] as const).map((how) => [route, path.basename(src).split('.')[0]!, how, src] as const)),
+  );
+
+  /** The microphone is a silent stand-in. No device is opened. */
+  const openWithout = async (route: string, src: string, how: 'late' | 'missing') => {
+    page = await site.browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.addInitScript(() => {
+      window.asked = 0;
+      window.tracks = [];
+      window.sounds = [];
+      const start = AudioScheduledSourceNode.prototype.start;
+      AudioScheduledSourceNode.prototype.start = function (when) {
+        window.sounds.push(performance.now());
+        start.call(this, when);
+      };
+      navigator.mediaDevices.getUserMedia = async () => {
+        window.asked += 1;
+        const { stream } = new AudioContext().createMediaStreamDestination();
+        window.tracks.push(...stream.getTracks());
+        return stream;
+      };
+    });
+    const gate = new Promise<void>((done) => (arrive = done));
+    await page.route(`**${src}`, async (request) => {
+      if (how === 'missing') return request.abort();
+      await gate;
+      return request.continue();
+    });
+    await page.goto(site.url(route), { waitUntil: 'commit' });
+    if (how === 'missing') await page.waitForSelector('#tool-note');
+    else await page.waitForFunction(() => document.readyState === 'interactive' && document.querySelector('footer'));
+    // Time for the scripts that did arrive.
+    await page.waitForTimeout(300);
+  };
+  const touch = async (selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const mic = () =>
+    page.evaluate(() => {
+      const button = document.querySelector('[data-mic-toggle]')!;
+      return {
+        label: button.textContent!.trim(),
+        off: button.getAttribute('aria-disabled') === 'true',
+        asked: window.asked,
+        live: window.tracks.filter((track) => track.readyState === 'live').length,
+      };
+    });
+  const AUDIO = '/morse-code-audio-translator/';
+  const generator = () => scriptsOf(AUDIO).find((src) => src.includes('AudioGenerator'))!;
+  const OFF = { label: 'Start listening', off: true, asked: 0, live: 0 };
+
+  it.each(CASES)('%s without %s (%s): no press on a waiting button does anything', async (route, _name, how, src) => {
+    await openWithout(route, src, how);
+    const pressed = await page.evaluate(async () => {
+      const main = document.querySelector('main')!;
+      const changes: string[] = [];
+      const watch = new MutationObserver((records) => {
+        for (const { target, type } of records) changes.push(`${type} ${(target as Element).tagName ?? target.nodeName}`);
+      });
+      watch.observe(main, { childList: true, attributes: true, characterData: true, subtree: true });
+      const waiting = [...main.querySelectorAll<HTMLButtonElement>('button[aria-disabled="true"]')];
+      for (const button of waiting) {
+        button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1 }));
+        button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 1 }));
+        for (const [key, code] of [['Enter', 'Enter'], [' ', 'Space']] as const) {
+          button.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
+          button.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true }));
+        }
+        button.click();
+      }
+      await new Promise((done) => setTimeout(done, 100));
+      watch.disconnect();
+      return { buttons: waiting.length, changes, sounds: window.sounds.length, asked: window.asked };
+    });
+    expect(pressed.buttons).toBeGreaterThan(2);
+    expect(pressed).toEqual({ buttons: pressed.buttons, changes: [], sounds: 0, asked: 0 });
+  });
+
+  it.each(['late', 'missing'] as const)('Start listening is really off while the generator script is %s', async (how) => {
+    await openWithout(AUDIO, generator(), how);
+    expect(await mic()).toEqual(OFF);
+    for (let tap = 0; tap < 4; tap += 1) await touch('[data-mic-toggle]');
+    await page.focus('[data-mic-toggle]');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await touch('.modes [data-mode="generate"]');
+    await touch('.modes [data-mode="decode"]');
+    await page.waitForTimeout(150);
+    expect(await mic()).toEqual(OFF);
+  });
+
+  it('Start listening works at the first touch after the wait, and Generate lets go of it at once', async () => {
+    await openWithout(AUDIO, generator(), 'late');
+    await touch('[data-mic-toggle]');
+    arrive();
+    await page.waitForFunction(() => !document.querySelector('main [aria-disabled]'));
+    // The early touch is not kept for later.
+    await page.waitForTimeout(200);
+    expect(await mic()).toEqual({ ...OFF, off: false });
+    for (const asked of [1, 2]) {
+      await touch('[data-mic-toggle]');
+      await expect.poll(mic).toEqual({ label: 'Stop listening', off: false, asked, live: 1 });
+      const live = await page.evaluate(() => {
+        document.querySelector<HTMLButtonElement>('.modes [data-mode="generate"]')!.click();
+        return window.tracks.filter((track) => track.readyState === 'live').length;
+      });
+      expect(live).toBe(0);
+      await touch('.modes [data-mode="decode"]');
+    }
+  });
+
+  it('the decoder lets go of the microphone without the script of the tabs', async () => {
+    page = await site.browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(() => {
+      window.tracks = [];
+      navigator.mediaDevices.getUserMedia = async () => {
+        const { stream } = new AudioContext().createMediaStreamDestination();
+        window.tracks.push(...stream.getTracks());
+        return stream;
+      };
+    });
+    await page.route(site.url(AUDIO), async (request) => {
+      const response = await request.fetch();
+      const html = await response.text();
+      const tabs = html.match(/<script type="module">(?:(?!<\/script>)[\s\S])*data-audio-translator[\s\S]*?<\/script>/)![0];
+      await request.fulfill({ response, body: html.replace(tabs, '') });
+    });
+    await page.goto(site.url(AUDIO), { waitUntil: 'networkidle' });
+    await page.click('[data-mic-toggle]');
+    await expect.poll(async () => (await page.evaluate(() => window.tracks.map((track) => track.readyState)))).toEqual(['live']);
+    await page.click('.modes [data-mode="generate"]');
+    expect(await page.evaluate(() => window.tracks.map((track) => track.readyState))).toEqual(['ended']);
+    // The tab did not open, so the script of the tabs was really absent.
+    expect(await page.isVisible('[data-gen-text]')).toBe(false);
   });
 });
 
