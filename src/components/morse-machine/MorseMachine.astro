@@ -137,20 +137,7 @@ import '../../styles/morse-machine.css';
       </div>
     </div>
 
-    <div class="mm-live">
-      <div class="mm-readout">
-        <span class="mm-label" id="mm-morse-label">Morse</span>
-        <p class="mm-out" data-morse-out aria-labelledby="mm-morse-label"></p>
-        <p class="mm-pending-prompt" data-pending-prompt></p>
-      </div>
-      <div class="mm-readout">
-        <span class="mm-label" id="mm-text-label">Decoded text</span>
-        <p class="mm-out mm-out--text" data-text-out aria-labelledby="mm-text-label"></p>
-      </div>
-      <p class="sr-only" data-live-delta aria-live="polite"></p>
-      <p class="mm-hint" data-hint>{MACHINE_MODE_HINT.key}</p>
-    </div>
-
+    {/* The key follows the practice target, so both fit on one screen. The readouts come after it. */}
     <div class="mm-key">
       <button
         class="mm-pad"
@@ -208,6 +195,20 @@ import '../../styles/morse-machine.css';
           Dah · K / →
         </button>
       </div>
+    </div>
+
+    <div class="mm-live">
+      <div class="mm-readout">
+        <span class="mm-label" id="mm-morse-label">Morse</span>
+        <p class="mm-out" data-morse-out aria-labelledby="mm-morse-label"></p>
+        <p class="mm-pending-prompt" data-pending-prompt></p>
+      </div>
+      <div class="mm-readout">
+        <span class="mm-label" id="mm-text-label">Decoded text</span>
+        <p class="mm-out mm-out--text" data-text-out aria-labelledby="mm-text-label"></p>
+      </div>
+      <p class="sr-only" data-live-delta aria-live="polite"></p>
+      <p class="mm-hint" data-hint>{MACHINE_MODE_HINT.key}</p>
     </div>
 
     <div class="mm-row">
