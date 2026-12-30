@@ -106,9 +106,25 @@ describe('homepage desk', () => {
       expect(await page.getAttribute('#translator-play', 'aria-label')).toBe('Play');
     });
 
+    it('writes the clock when a second has passed, not every time the bar moves', async () => {
+      await open();
+      const writes = await page.evaluateHandle(() => {
+        const count = { clock: 0, bar: 0 };
+        new MutationObserver(() => (count.clock += 1)).observe(document.querySelector('[data-play-time]')!, { childList: true });
+        new MutationObserver(() => (count.bar += 1)).observe(document.querySelector('[data-play-progress-fill]')!, { attributes: true });
+        return count;
+      });
+      await page.tap('#translator-play');
+      await page.waitForFunction(() => document.querySelector('[data-play-time]')!.textContent!.startsWith('0:02'));
+      const { clock, bar } = await writes.jsonValue();
+      expect(clock).toBeLessThanOrEqual(3);
+      expect(bar).toBeGreaterThan(clock);
+    });
+
     it('marks the letter that sounds, also in a long message that was scrolled', async () => {
       await open();
-      await type('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG '.repeat(6));
+      // In one go: key by key takes a slow computer longer than the test may last.
+      await page.fill('#translator-text', 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG '.repeat(6));
       await page.locator('#translator-morse').evaluate((field) => (field.scrollTop = 40));
       await page.tap('#translator-play');
       await page.waitForFunction(() => document.querySelector('[data-morse-mirror]')!.textContent!.length > 100);

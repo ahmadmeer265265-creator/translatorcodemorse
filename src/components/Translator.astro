@@ -330,16 +330,20 @@
       return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
-    let shownProgress = '';
+    let shownPct = -1;
+    let shownClock = '';
     const setPlayProgress = (elapsed: number, total: number) => {
       const pct = total > 0 ? Math.min(100, Math.round((elapsed / total) * 100)) : 0;
       const clock = total > 0 ? `${formatPlayTime(elapsed)} / ${formatPlayTime(total)}` : '0:00';
-      // This runs on every frame. Write only when the bar or the clock has moved.
-      if (shownProgress === `${pct} ${clock}`) return;
-      shownProgress = `${pct} ${clock}`;
-      if (playProgressFill instanceof HTMLElement) playProgressFill.style.width = `${pct}%`;
-      if (playProgress instanceof HTMLElement) playProgress.setAttribute('aria-valuenow', String(pct));
-      if (playTime) {
+      // This runs on every frame. Write the bar and the clock only when each of them has moved: new text in the
+      // clock makes the browser check the styles of the whole desk again, and a tap on Stop waits for that.
+      if (shownPct !== pct) {
+        shownPct = pct;
+        if (playProgressFill instanceof HTMLElement) playProgressFill.style.width = `${pct}%`;
+        if (playProgress instanceof HTMLElement) playProgress.setAttribute('aria-valuenow', String(pct));
+      }
+      if (shownClock !== clock && playTime) {
+        shownClock = clock;
         playTime.toggleAttribute('data-running', total > 0);
         playTime.textContent = clock;
       }
