@@ -431,7 +431,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     <h3 class={h3}>Hear It, See It or Feel It</h3>
     <p>
       Use the Morse code player: press Play to hear your message as beeps, with short beeps for dots and longer ones for
-      dashes. You can use the Pause, Stop, and Repeat button to control it. You can also choose how you want to receive
+      dashes. You can use the Pause, Stop, and Loop buttons to control it. You can also choose how you want to receive
       the code:
     </p>
     <ul class="grid list-disc gap-1 pl-5">
@@ -444,7 +444,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     <figure class={figure}>
       <Image
         src={audioControls}
-        alt="Playback dock with Play, Repeat, and Download WAV marked, plus Pause, Stop, and Flash beside the progress bar"
+        alt="Morse player with Play, Loop, and Download WAV marked, plus Pause, the speed menu, Flash, Share, and More beside the progress bar"
         widths={[480, 768, 1200, 1500]}
         sizes="(max-width: 640px) 100vw, 928px"
         loading="lazy"
@@ -452,7 +452,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
         class={imgClass}
       />
       <figcaption class={caption}>
-        Press 1 Play to hear it, loop it with 2 Repeat, or grab the file with 3 Download WAV.
+        Press 1 Play to hear it, repeat it with 2 Loop, or grab the file with 3 Download WAV.
       </figcaption>
     </figure>
     <h3 class={h3}>Highlight Feature</h3>
@@ -480,7 +480,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     <figure class={figure}>
       <Image
         src={settingsPanel}
-        alt="Settings disclosure open, showing the word-separator, Hide text, Autoplay, and Vibration toggles marked"
+        alt="Settings open on Preferences, with the word separator, Hide text, Autoplay, and Vibration switches marked"
         widths={[480, 768, 1200, 1500]}
         sizes="(max-width: 640px) 100vw, 928px"
         loading="lazy"
@@ -488,7 +488,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
         class={imgClass}
       />
       <figcaption class={caption}>
-        Open Settings to switch on the word separator, Hide text, Autoplay, or Vibration exactly as marked. Flash lives on the playback dock.
+        Open Settings, then Preferences, to switch on the word separator, Hide text, Autoplay, or Vibration exactly as marked. Flash also has its own button on the player.
       </figcaption>
     </figure>
     <h3 class={h3}>Copy and Share in One Click</h3>
@@ -503,7 +503,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     </p>
     <h3 class={h3}>Look Up a Letter</h3>
     <p>
-      If you want to check a letter or a number while translating, just open Reference — a built-in Morse code dictionary.
+      If you want to check a letter or a number while translating, just use the Quick reference below the translator — a built-in Morse code dictionary.
       For a printable Morse code chart of the full alphabet, see the{' '}
       <a class={link} href="/morse-code-alphabet/">alphabet page</a>.
     </p>
@@ -520,7 +520,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       share anywhere.
     </p>
     <h3 class={h3}>Export TXT</h3>
-    <p>If you want to save your Morse code as a text file, then tap on the Export TXT option.</p>
+    <p>If you want to save your Morse code as a text file, then open the More menu (the three dots) on the player and choose Save Morse as TXT.</p>
     <h3 class={h3}>Live Counters</h3>
     <p>
       Below each box, you can see how many characters you typed and how many signals it makes, updated as you type. This
@@ -758,7 +758,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       keyboard.
     </p>
     <p>The rhythm is close to sending on a straight key, so it is good practice for your timing.</p>
-    <p>On mobile, you get a small vibration with every tap.</p>
+    <p>On phones that support vibration, you can turn it on in Settings and feel every tap.</p>
     <p>Each decoded letter is added to the output box below the tap pad.</p>
     <p>
       From there, you can play your message as sound, flash it as light, or download it as a WAV file.
@@ -798,11 +798,11 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     <h2 class={h2}>Tips to Get More Out of the Translator</h2>
     <ul class="grid list-disc gap-2 pl-5">
       <li>
-        During learning, set your speed to 5 (WPM); when you become familiar with letters then increase to 15–20 by just
-        dragging the Speed slider.
+        During learning, set your speed to 5 (WPM); when you become familiar with letters then increase to 15–20 from
+        the speed menu on the player.
       </li>
       <li>
-        For an authentic CW radio, go to the setting and change Waveform to Square and tone (Hz) to 700.
+        For an authentic CW radio, go to the setting and change Waveform to Square and Pitch to 700 Hz.
       </li>
       <li>
         If you want to hide input text and just want to read Morse code, just go to the setting and use the Hide Text
