@@ -1,5 +1,6 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingAside from '../components/ReadingAside.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -33,18 +34,19 @@ const link = 'text-accent underline underline-offset-4';
   image="/og/contact.jpg"
   imageAlt="Contact"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Contact' }]} />
-    <header class="grid gap-3">
-      <IllustratedHeading scene="mail" variant="info">
-        <h1 class="text-3xl font-semibold tracking-tight">Contact</h1>
-      </IllustratedHeading>
+  <ReadingHeader scene="mail">
+    <h1 class="text-3xl font-semibold tracking-tight">Contact</h1>
+  </ReadingHeader>
+  <article class="reading grid" data-section="mail">
+    <div class="reading-label">Get in touch</div>
+    <header class="reading-intro grid gap-3">
       <p>
         You can reach {PUBLISHER_NAME}, the publisher of this site, by email at
         <a class={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. There is no contact form and no chat widget
         on this site, so email is the only way to reach us. Replies depend on available time.
       </p>
     </header>
+    <ReadingAside />
 
     <section class="grid gap-3">
       <h2 class="text-2xl font-semibold tracking-tight">What to write to us about</h2>
@@ -66,5 +68,6 @@ const link = 'text-accent underline underline-offset-4';
       <h2 class="text-2xl font-semibold tracking-tight">Who runs this site</h2>
       <p>This site is published by {PUBLISHER_NAME}. The founder is {AUTHOR_NAME}.</p>
     </section>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Contact' }]} />
   </article>
 </BaseLayout>

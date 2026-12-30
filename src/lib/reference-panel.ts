@@ -12,9 +12,13 @@ export function mountReference(root: HTMLElement) {
   const entries = [...root.querySelectorAll<HTMLButtonElement>('[data-ch]')];
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
   const display = createSignalDisplay(root);
-  let char = 'SOS';
+  const sample = root.querySelector<HTMLElement>('[data-phrase]');
+  const picker = root.querySelector<HTMLSelectElement>('[data-character]');
+  const beads = root.querySelectorAll<SVGRectElement>('[data-counting-row] rect');
+  let char = sample?.dataset.phrase ?? 'SOS';
+  const playLabel = () => (char === 'I LOVE YOU' ? 'Play' : 'Play ' + char);
   // The distress signal is sent continuously, without letter gaps.
-  let code = '...---...';
+  let code = sample?.dataset.pattern ?? '...---...';
   let ctx: AudioContext | undefined;
   let handle: PlaybackHandle | undefined;
   let generation = 0;
@@ -34,7 +38,7 @@ export function mountReference(root: HTMLElement) {
     handle = undefined;
     display.reset();
     play.classList.remove('is-playing');
-    label.textContent = 'Play ' + char;
+    label.textContent = playLabel();
   }
   function stop() {
     generation++;
@@ -77,11 +81,18 @@ export function mountReference(root: HTMLElement) {
       button.hidden = button.dataset.set !== group;
       button.setAttribute('aria-pressed', String(button === entry));
     }
-    if (card && chosen) {
+    if (chosen) {
       chosen.textContent = char;
-      root.querySelector('#bigCharacter')!.textContent = char;
       result.replaceChildren(makeMarks(code));
       result.setAttribute('aria-label', code);
+    }
+    if (picker) {
+      picker.value = code;
+      // The first rail has ten beads and a 48-unit gap. Count from the left.
+      beads.forEach((bead, i) => bead.setAttribute('x', String(4 + 17 * i + (i < Number(char) ? 0 : 48))));
+    }
+    if (card) {
+      root.querySelector('#bigCharacter')!.textContent = char;
       let x = 0;
       card.replaceChildren();
       for (const mark of code) {
@@ -98,7 +109,7 @@ export function mountReference(root: HTMLElement) {
         'translate(107 113) scale(' + Math.min(1, 153 / width) + ') translate(' + -width / 2 + ' 0)',
       );
     }
-    label.textContent = 'Play ' + char;
+    label.textContent = playLabel();
     display.draw(buildTimeline(code, settings()));
     if (sound) void listen();
   }
@@ -110,10 +121,10 @@ export function mountReference(root: HTMLElement) {
   });
   root
     .querySelector('[data-copy="code"]')!
-    .addEventListener('click', () => void copySignal(root, chosen ? code : '... --- ...'));
+    .addEventListener('click', () => void copySignal(root, chosen || sample ? code : '... --- ...'));
   root.querySelector('#save')?.addEventListener('click', () => {
     const wav = prepareWav(code, settings());
-    if (wav && 'bytes' in wav) downloadWav(wav.bytes, 'sos.wav');
+    if (wav && 'bytes' in wav) downloadWav(wav.bytes, char.toLowerCase().replaceAll(' ', '-') + '.wav');
   });
   for (const tab of tabs)
     tab.addEventListener('click', () =>
@@ -130,6 +141,25 @@ export function mountReference(root: HTMLElement) {
         true,
       ),
     );
+  }
+  if (picker) {
+    picker.addEventListener('change', () => {
+      const digit = entries.find((entry) => entry.dataset.code === picker.value);
+      if (digit) choose(digit, false);
+    });
+    // Keep the printable chart and its fragment links. Both views share one player.
+    for (const row of document.querySelectorAll<HTMLTableRowElement>('.morse-chart tbody tr')) {
+      const entry = entries.find((button) => button.dataset.ch === row.id);
+      const cell = row.cells[1];
+      if (!entry || !cell) continue;
+      const button = document.createElement('button');
+      button.className = 'folio-row';
+      button.type = 'button';
+      button.textContent = cell.textContent;
+      button.setAttribute('aria-label', entry.getAttribute('aria-label')!);
+      button.addEventListener('click', () => choose(entry, true));
+      cell.replaceChildren(button);
+    }
   }
   window.addEventListener('pagehide', stop);
   if (entries[0]) choose(entries[0], false);

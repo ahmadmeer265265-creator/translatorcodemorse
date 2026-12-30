@@ -1,15 +1,16 @@
 ---
 interface Props {
+  sample?: string;
   mode: 'audio' | 'sos' | 'alphabet';
 }
-const { mode } = Astro.props;
+const { mode, sample } = Astro.props;
 const audio = mode === 'audio';
 const chart = mode === 'alphabet';
 ---
 
 {!chart && (
   <>
-    <button class="play" id="play" type="button" data-gen-play={audio || undefined} disabled={audio}>
+    <button data-listen={sample ? true : undefined} class="play" id="play" type="button" data-gen-play={audio || undefined} disabled={audio}>
       <svg
         viewBox="0 0 24 24"
         width="19"
@@ -23,7 +24,7 @@ const chart = mode === 'alphabet';
       >
         <path d="M6 4Q6 2 8 3l13 8q1 1 0 2L8 21q-2 1-2-1Z"></path>
       </svg>
-      <span>{audio ? 'Play' : 'Play SOS'}</span>
+      <span>{audio || sample === 'I LOVE YOU' ? 'Play' : 'Play ' + (sample ?? 'SOS')}</span>
     </button>
     {audio && (
       <button type="button" class="play" data-gen-stop disabled hidden>
@@ -36,7 +37,7 @@ const chart = mode === 'alphabet';
     </span>
   </>
 )}
-<select aria-label="Speed in words per minute" id="speed">
+<select data-rate={sample ? true : undefined} aria-label="Speed in words per minute" id="speed">
   {Array.from({ length: 36 }, (_, i) => i + 5).map((wpm) => (
     <option value={wpm} selected={wpm === 15}>
       {wpm} WPM
@@ -44,7 +45,7 @@ const chart = mode === 'alphabet';
   ))}
 </select>
 {chart ? (
-  <button type="button" class="play" id="play">
+  <button type="button" data-listen={sample ? true : undefined} class="play" id="play">
     <svg
       viewBox="0 0 24 24"
       width="19"
@@ -58,7 +59,7 @@ const chart = mode === 'alphabet';
     >
       <path d="M6 4Q6 2 8 3l13 8q1 1 0 2L8 21q-2 1-2-1Z"></path>
     </svg>
-    <span>Play A</span>
+    <span>Play {sample ?? 'A'}</span>
   </button>
 ) : (
   <button

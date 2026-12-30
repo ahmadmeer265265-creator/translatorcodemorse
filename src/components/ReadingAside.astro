@@ -1,0 +1,31 @@
+---
+import EditionTiming from './EditionTiming.astro';
+interface Props { timing?: boolean }
+const { timing } = Astro.props;
+---
+<aside class="reading-rail">
+  {timing && <div class="edition sos"><EditionTiming /></div>}
+  <slot />
+  <nav hidden class="reading-index" aria-label="On this page">
+    <strong>On this page</strong>
+    <ol></ol>
+  </nav>
+</aside>
+
+<script>
+  // Use the published headings verbatim. The full article works without this index.
+  const nav = document.querySelector<HTMLElement>('.reading-index');
+  const list = nav?.querySelector('ol');
+  if (nav && list) {
+    for (const h of document.querySelectorAll<HTMLHeadingElement>('.reading > section > h2')) {
+      if (!h.id) h.id = 'section-' + (list.children.length + 1);
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '#' + h.id;
+      link.textContent = h.textContent;
+      item.append(link);
+      list.append(item);
+    }
+    nav.hidden = !list.children.length;
+  }
+</script>

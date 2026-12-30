@@ -1,5 +1,6 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingAside from '../components/ReadingAside.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -40,14 +41,13 @@ const link = 'text-accent underline underline-offset-4';
   image="/og/privacy.jpg"
   imageAlt="Privacy"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Privacy' }]} />
-    <header class="grid gap-3">
-      <IllustratedHeading scene="lock" variant="info">
-        <h1 class="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-      </IllustratedHeading>
-      <p class="text-sm text-muted">Last updated: {lastUpdated}</p>
-    </header>
+  <ReadingHeader scene="lock">
+    <h1 class="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
+    <span slot="deck">Last updated: {lastUpdated}</span>
+  </ReadingHeader>
+  <article class="reading grid" data-section="lock">
+    <div class="reading-label">Your data</div>
+    <ReadingAside />
 
     <section class="grid gap-3">
       <h2 class="text-2xl font-semibold tracking-tight">Who runs this site</h2>
@@ -125,5 +125,6 @@ const link = 'text-accent underline underline-offset-4';
         last updated.
       </p>
     </section>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Privacy' }]} />
   </article>
 </BaseLayout>

@@ -1,6 +1,6 @@
 ---
-interface Props { scene: string }
-const { scene } = Astro.props;
+interface Props { scene: string; edition?: boolean }
+const { scene, edition } = Astro.props;
 // These static fragments share one palette, drawing scale and background.
 // Resolving them at build time keeps other pages' artwork out of the browser.
 const drawings = import.meta.glob<string>('../assets/plates/*.svg', {
@@ -10,7 +10,7 @@ const drawing = drawings[`../assets/plates/${scene}.svg`];
 if (!drawing) throw new Error(`Missing plate: ${scene}`);
 ---
 {['beacon', 'radio', 'cards'].includes(scene) ? <Fragment set:html={drawing.replace('class="folio-art"', 'class="folio-art art"')} /> : (
-  <svg class="folio-art" viewBox="0 0 520 248" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+  <svg class:list={['folio-art', { art: edition }]} viewBox="0 0 520 248" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
     <defs>
       <linearGradient id="dawn" x2=".2" y2="1"><stop stop-color="#f2a15e"/><stop offset="1" stop-color="#ffdf9f"/></linearGradient>
       <linearGradient id="gold" x2=".55" y2="1"><stop stop-color="#ffe9b2"/><stop offset=".33" stop-color="#fab867"/><stop offset=".64" stop-color="#b76c34"/><stop offset=".83" stop-color="#e6994d"/><stop offset="1" stop-color="#ffdf99"/></linearGradient>

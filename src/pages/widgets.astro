@@ -1,5 +1,6 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingAside from '../components/ReadingAside.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { absoluteUrl } from '../config/site';
@@ -41,12 +42,13 @@ const jsonLd = [
   image="/og/widgets.jpg"
   imageAlt="Free Morse Code Widgets for Your Website"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Widgets' }]} />
-    <header class="grid gap-3">
-      <IllustratedHeading scene="panels" variant="info" long>
-        <h1 class="text-3xl font-semibold tracking-tight">Free Morse Code Widgets for Your Website</h1>
-      </IllustratedHeading>
+  <ReadingHeader scene="panels" long>
+    <h1 class="text-3xl font-semibold tracking-tight">Free Morse Code Widgets for Your Website</h1>
+    <span slot="deck">Choose a widget, try it here, then copy the embed code.</span>
+  </ReadingHeader>
+  <article class="reading grid" data-section="panels">
+    <div class="reading-label">Embed guide</div>
+    <header class="reading-intro grid gap-3">
       <p>
         Run a class, a scout group, a museum page, a puzzle or geocaching site, or a blog about radio? You can put our
         Morse code tools on your own page, free. Pick a widget below, copy its code, and paste it into your page where
@@ -54,6 +56,7 @@ const jsonLd = [
         entirely in the visitor's browser.
       </p>
     </header>
+    <ReadingAside />
 
     <section class="grid gap-3">
       <h2 class={h2}>Interactive Morse Code Chart</h2>
@@ -145,6 +148,7 @@ const jsonLd = [
         </details>
       </div>
     </section>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Widgets' }]} />
   </article>
 </BaseLayout>
 

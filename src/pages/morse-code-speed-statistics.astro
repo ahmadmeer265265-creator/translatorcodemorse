@@ -1,5 +1,5 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import RelatedPages from '../components/RelatedPages.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -39,16 +39,11 @@ const speedRows = [
   image="/og/morse-code-speed-statistics.jpg"
   imageAlt="How Fast Does the World Actually Send Morse Code?"
 >
+  <ReadingHeader scene="speed" long>
+    <h1 class="speed-h1">How Fast Does the World Actually Send Morse Code?</h1>
+    <span slot="deck">We measured real Morse code recorded by the Reverse Beacon Network, across five weeks between December 2025 and November 2026. The answer is slower, and steadier, than most people guess.</span>
+  </ReadingHeader>
   <article class="speed-study">
-    <header class="speed-head">
-      <IllustratedHeading scene="speed" variant="guide" long>
-        <h1 class="speed-h1">How Fast Does the World Actually Send Morse Code?</h1>
-      </IllustratedHeading>
-      <p class="speed-dek">
-        We measured real Morse code recorded by the Reverse Beacon Network, across five weeks between December 2025 and November 2026.
-        The answer is slower, and steadier, than most people guess.
-      </p>
-    </header>
 
     <div class="speed-hero speed-reveal speed-reveal--hero">
       <div class="speed-hero__glow" aria-hidden="true"></div>

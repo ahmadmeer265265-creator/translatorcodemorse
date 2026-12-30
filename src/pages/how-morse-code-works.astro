@@ -1,5 +1,6 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingAside from '../components/ReadingAside.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/how-morse-code-works-featured-dark.webp';
 import featuredLight from '../assets/brand/how-morse-code-works-featured.webp';
 import Breadcrumb from '../components/Breadcrumb.astro';
@@ -109,16 +110,17 @@ if (webPage) webPage.image = imageUrl;
   image={imagePath}
   imageAlt={imageAlt}
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'How Morse Code Works' }]} />
-    <header class="grid gap-3">
-      <IllustratedHeading scene="clock" variant="guide" long>
-        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">How Morse Code Works (Timing, the Alphabet, and Why It Still Works)</h1>
-      </IllustratedHeading>
+  <ReadingHeader scene="clock" long>
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">How Morse Code Works (Timing, the Alphabet, and Why It Still Works)</h1>
+    <span slot="deck">Listen to E and T to hear the difference between a dot and a dash.</span>
+  </ReadingHeader>
+  <article class="reading grid" data-section="clock">
+    <div class="reading-label">Timing notes</div>
+    <ReadingAside timing>
       <div class="rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8">
         <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
       </div>
-    </header>
+    </ReadingAside>
 
     <section class="grid gap-3">
       <h2 class={h2}>What Morse Code Actually Is</h2>
@@ -558,5 +560,6 @@ if (webPage) webPage.image = imageUrl;
         </li>
       </ul>
     </section>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'How Morse Code Works' }]} />
   </article>
 </BaseLayout>

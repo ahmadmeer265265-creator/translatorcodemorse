@@ -1,5 +1,6 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingAside from '../components/ReadingAside.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import MorseChart from '../components/MorseChart.astro';
 import RelatedPages from '../components/RelatedPages.astro';
@@ -55,16 +56,18 @@ const jsonLd = supportingJsonLd({
   image="/og/morse-code-numbers.jpg"
   imageAlt="Morse Code Numbers"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Morse Code Numbers' }]} />
-    <header class="grid gap-3">
-      <IllustratedHeading scene="abacus" variant="guide">
-        <h1 class="text-3xl font-semibold tracking-tight">Morse Code Numbers</h1>
-      </IllustratedHeading>
+  <ReadingHeader scene="abacus">
+    <h1 class="text-3xl font-semibold tracking-tight">Morse Code <span>Numbers</span></h1>
+    <span slot="deck">Pick a digit to see its five marks and hear how it sounds.</span>
+  </ReadingHeader>
+  <article class="reading grid" data-section="abacus">
+    <div class="reading-label">Number patterns</div>
+    <header class="reading-intro grid gap-3">
       <p>
         Morse numbers are the ten digits, 0 through 9. Each one is a pattern of dots and dashes, and every pattern is the same length. That fixed length is what makes the set easy to remember once you see how the marks move from one digit to the next. The codes below are the ones this translator uses.
       </p>
     </header>
+    <ReadingAside />
 
     <section class="grid gap-3">
       <h2 class="text-2xl font-semibold tracking-tight">Numbers 0 to 9</h2>
@@ -134,5 +137,6 @@ const jsonLd = supportingJsonLd({
         { href: '/how-morse-code-works/', label: 'How Morse code works' },
       ]}
     />
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Morse Code Numbers' }]} />
   </article>
 </BaseLayout>

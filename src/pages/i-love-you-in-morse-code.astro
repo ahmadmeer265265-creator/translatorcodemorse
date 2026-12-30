@@ -1,5 +1,6 @@
 ---
-import IllustratedHeading from '../components/IllustratedHeading.astro';
+import ReadingAside from '../components/ReadingAside.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/i-love-you-in-morse-code-featured-dark.webp';
 import featuredLight from '../assets/brand/i-love-you-in-morse-code-featured.webp';
 import jewelryDark from '../assets/brand/i-love-you-in-morse-code-jewelry-dark.webp';
@@ -115,12 +116,13 @@ if (webPage) webPage.image = imageUrl;
   image={imagePath}
   imageAlt={imageAlt}
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'I Love You in Morse Code' }]} />
-    <header class="grid gap-3 text-center">
-      <IllustratedHeading scene="love" variant="guide" long>
-        <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">I Love You in Morse Code (The Exact Pattern, Plus How to Actually Send It)</h1>
-      </IllustratedHeading>
+  <ReadingHeader scene="love" long>
+    <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">I Love You in Morse Code (The Exact Pattern, Plus How to Actually Send It)</h1>
+    <span slot="deck">Follow the dots and dashes, one word at a time.</span>
+  </ReadingHeader>
+  <article class="reading grid" data-section="love">
+    <div class="reading-label">Signal notes</div>
+    <header class="reading-intro grid gap-3">
       <p>
         “I love you” in Morse code is <span class={codeClass}>{phrase}</span>, with a forward slash marking the space
         between words. It is one of the most searched Morse phrases online, usually for a bracelet, a tattoo, or a
@@ -128,10 +130,12 @@ if (webPage) webPage.image = imageUrl;
         interesting facts most sites skip, and real ways to send it yourself rather than just stare at dots and dashes
         on a screen.
       </p>
+    </header>
+    <ReadingAside timing>
       <div class="rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8">
         <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
       </div>
-    </header>
+    </ReadingAside>
 
     <section class="grid gap-3">
       <h2 class={h2}>What Is “I Love You” in Morse Code?</h2>
@@ -561,5 +565,6 @@ if (webPage) webPage.image = imageUrl;
         </li>
       </ul>
     </section>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'I Love You in Morse Code' }]} />
   </article>
 </BaseLayout>

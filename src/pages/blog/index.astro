@@ -1,5 +1,5 @@
 ---
-import IllustratedHeading from '../../components/IllustratedHeading.astro';
+import ReadingHeader from '../../components/ReadingHeader.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { absoluteUrl } from '../../config/site';
@@ -31,12 +31,10 @@ const published = posts.length > 0;
       : undefined
   }
 >
-  <IllustratedHeading scene="journal" variant="info">
+  <ReadingHeader scene="journal">
     <h1 class="text-3xl font-semibold tracking-tight">Blog</h1>
-  </IllustratedHeading>
-  <p class="mt-4 max-w-2xl text-lg text-muted">
-    Guides and notes will be published here.
-  </p>
+    <span slot="deck">Guides and notes will be published here.</span>
+  </ReadingHeader>
   {
     posts.length === 0 ? (
       <p class="mt-6">No posts yet.</p>
