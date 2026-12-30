@@ -1,6 +1,4 @@
 ---
-import dmSans from '../assets/fonts/dm-sans.woff2?url';
-import newsreader from '../assets/fonts/newsreader.woff2?url';
 import { THEME_COLOR } from '../config/site';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -43,8 +41,6 @@ const themeBoot = `(function(){var key="theme";var root=document.documentElement
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={themeBoot}></script>
-    <link rel="preload" as="font" type="font/woff2" href={dmSans} crossorigin="anonymous" />
-    {(isEdition || toolDesk) && <link rel="preload" as="font" type="font/woff2" href={newsreader} crossorigin="anonymous" />}
     <Seo {...Astro.props} />
     <script type="application/ld+json" is:inline set:html={siteJsonLdMarkup} />
     <meta name="theme-color" content={THEME_COLOR.light} media="(prefers-color-scheme: light)" />
