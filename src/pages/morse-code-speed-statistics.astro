@@ -7,7 +7,7 @@ import { supportingJsonLd } from '../lib/schema';
 
 const title = 'How Fast Does the World Actually Send Morse Code?';
 const description =
-  'We measured real Morse code recorded by the Reverse Beacon Network across five weeks between December 2025 and November 2026; median station 24 WPM.';
+  'The typical (median) station sends Morse code at 24 WPM, and half send between 19.5 and 28. Measured from 16.7 million spots across 110,003 stations.';
 const pageUrl = absoluteUrl('/morse-code-speed-statistics/');
 const jsonLd = supportingJsonLd({
   name: 'How Fast Does the World Actually Send Morse Code?',
@@ -321,6 +321,20 @@ const speedRows = [
       <p class="speed-note">
         These shares map the Reverse Beacon Network's receiver coverage as much as world activity: most skimmer
         receivers sit in Europe and North America, so stations there are heard far more often.
+      </p>
+    </section>
+
+    <section class="speed-section speed-reveal">
+      <h2 class={h2}>How fast can people send Morse code?</h2>
+      <p>
+        On the air, 40 WPM is already rare: fewer than 1 in 100 spots in this study reach it. That shows everyday sending,
+        not the limit of what people can do.
+      </p>
+      <p>
+        Records are measured another way and are not part of this data. Guinness World Records lists Andrei Bindasov of
+        Belarus for the <a class={link} href="https://www.guinnessworldrecords.com/world-records/fastest-speed-for-a-morse-code-transmission">fastest Morse code transmission</a>:
+        230 marks of mixed text in one minute, in June 2005. Marks per minute are not words per minute, so that number
+        does not compare directly with the WPM figures here.
       </p>
     </section>
 

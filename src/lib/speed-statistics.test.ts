@@ -44,6 +44,8 @@ describe('Morse code speed statistics page', () => {
     const desc = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1] ?? '';
     expect([...desc].length).toBeGreaterThanOrEqual(140);
     expect([...desc].length).toBeLessThanOrEqual(155);
+    expect(desc).toContain('24 WPM');
+    expect(html).toContain('>How fast can people send Morse code?</h2>');
   });
 
   it('adds one inbound sentence link from the alphabet page', () => {
