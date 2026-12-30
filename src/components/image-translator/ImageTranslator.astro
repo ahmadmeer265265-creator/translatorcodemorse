@@ -311,6 +311,11 @@ import '../../styles/image-translator.css';
       if (cameraButton instanceof HTMLButtonElement) cameraButton.focus();
     });
 
+    // Like the microphone, the camera never stays on in a hidden tab.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopCamera();
+    });
+
     root.querySelector('[data-camera-shutter]')?.addEventListener('click', () => {
       if (!(cameraVideo instanceof HTMLVideoElement) || !cameraVideo.videoWidth) return;
       const shot = document.createElement('canvas');
