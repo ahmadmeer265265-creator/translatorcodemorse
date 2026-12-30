@@ -1,5 +1,12 @@
+---
+interface Props {
+  /** The table can come before the first section heading of a page. Screen readers then hear it as level 2. */
+  level?: 2 | 3;
+}
+const { level = 3 } = Astro.props;
+---
 <aside>
-  <h3>
+  <h3 aria-level={level === 3 ? undefined : level}>
     <svg
       viewBox="0 0 24 24"
       width="19"

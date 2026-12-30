@@ -4,7 +4,7 @@ interface Props { timing?: boolean }
 const { timing } = Astro.props;
 ---
 <aside class="reading-rail">
-  {timing && <div class="edition sos"><EditionTiming /></div>}
+  {timing && <div class="edition sos"><EditionTiming level={2} /></div>}
   <slot />
   <nav hidden class="reading-index" aria-label="On this page">
     <strong>On this page</strong>
