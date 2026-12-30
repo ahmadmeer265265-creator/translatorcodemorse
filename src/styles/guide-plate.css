@@ -1,0 +1,462 @@
+/* Guide figures on the homepage. Colours come from the page theme, so light and dark both work. */
+.plate {
+  --line: var(--edge);
+  background: radial-gradient(circle at 100% 0, var(--glow), transparent 46%), var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  padding: 22px 26px 0;
+  overflow: hidden;
+}
+.plate-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 600 24px/1.2 News, Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.plate-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+}
+.plate i,
+.plate u,
+.plate em {
+  font-style: normal;
+  text-decoration: none;
+}
+.plate figcaption {
+  margin: 22px -26px 0;
+  padding: 13px 26px 14px;
+  background: var(--player);
+  border-top: 1px solid var(--edge);
+  color: var(--sub);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* Diagram: the two boxes */
+.plate-desk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  margin-top: 18px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+}
+.plate-desk > div {
+  display: grid;
+  gap: 8px;
+  padding: 14px 22px 18px;
+  min-width: 0;
+}
+.plate-desk > div:last-child {
+  border-left: 1px solid var(--edge);
+  padding-left: 32px;
+}
+.plate-desk span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.plate-desk b {
+  font-size: 26px;
+  font-weight: 450;
+  line-height: 34px;
+  letter-spacing: -0.03em;
+}
+.plate-marks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 34px;
+  color: var(--accent);
+}
+.plate-marks u {
+  display: flex;
+  gap: 4px;
+}
+.plate-marks i {
+  width: 8px;
+  height: 8px;
+  border-radius: 9px;
+  background: currentColor;
+}
+.plate-marks i.dah {
+  width: 23px;
+}
+.plate-swap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+/* Diagram: the player */
+.plate-player {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 13px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--player);
+  font-weight: 650;
+  font-size: 14px;
+}
+.plate-play,
+.plate-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.plate-play {
+  padding: 11px 22px 11px 18px;
+  border-radius: 30px;
+  background: var(--btn);
+  color: var(--on);
+  font-size: 15px;
+}
+.plate-speed {
+  padding: 9px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+}
+.plate-wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  height: 38px;
+  min-width: 0;
+}
+.plate-wave i {
+  flex: 0 1 3px;
+  height: 9%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.plate-wave i:not([style]) {
+  background: var(--wave);
+}
+.plate-time {
+  color: var(--sub);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Key: the tool's own icons, with what they do */
+.plate-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-top: 22px;
+}
+.plate-keys > div {
+  position: relative;
+  padding-left: 54px;
+  min-height: 40px;
+}
+.plate-keys dt {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.plate-keys dd {
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.plate-keys dt i {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 14px;
+}
+
+/* Preferences, laid out like the dialog */
+.plate-switches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  margin-top: 10px;
+}
+.plate-switches > div {
+  position: relative;
+  padding: 14px 40px 14px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.plate-switches > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.plate-switches dt {
+  font-weight: 700;
+  font-size: 15px;
+}
+.plate-switches dd {
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.plate-switches i {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--wave);
+  border-radius: 7px;
+}
+.plate-switches i.on {
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--on);
+}
+.plate-switches .vt-icon {
+  width: 15px;
+  stroke-width: 3;
+}
+
+/* Diagram: a strip of telegraph tape. The line rises while the key is down. */
+.plate-tap {
+  display: grid;
+  grid-template-columns: 0.9fr 1.7fr 1.5fr auto;
+  margin-top: 20px;
+}
+.plate-press {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.plate-press > i {
+  justify-self: stretch;
+  position: relative;
+  height: 62px;
+  margin-bottom: 13px;
+  border-bottom: 2.5px solid var(--accent);
+}
+.plate-press > i::before {
+  content: '';
+  position: absolute;
+  bottom: -2.5px;
+  left: 0;
+  width: 34px;
+  height: 46px;
+  border: 2.5px solid var(--accent);
+  border-bottom-color: var(--glow);
+  border-radius: 7px 7px 0 0;
+  background: var(--glow);
+}
+.plate-press--long > i::before {
+  width: calc(100% - 34px);
+}
+.plate-press--wait > i {
+  border-bottom-style: dotted;
+  border-bottom-color: var(--wave);
+}
+.plate-press--wait > i::before {
+  content: none;
+}
+.plate-press strong {
+  font-size: 15px;
+}
+.plate-press span,
+.plate-press em {
+  color: var(--sub);
+  padding-right: 10px;
+}
+.plate-press em {
+  color: var(--accent);
+  font-weight: 650;
+}
+.plate-letter b {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--btn);
+  color: var(--on);
+  font: 600 42px/1 News, Georgia, serif;
+}
+
+@media (max-width: 767px) {
+  .plate {
+    border-radius: 17px;
+    padding: 18px 16px 0;
+  }
+  .plate figcaption {
+    margin: 18px -16px 0;
+    padding: 12px 16px 13px;
+    font-size: 14px;
+  }
+  .plate-title {
+    font-size: 21px;
+  }
+  .plate-desk {
+    grid-template-columns: 0.72fr 1.28fr;
+  }
+  .plate-desk > div {
+    padding: 11px 14px 13px;
+  }
+  .plate-desk > div:last-child {
+    padding-left: 30px;
+  }
+  .plate-swap {
+    left: 36%;
+  }
+  .plate-desk b {
+    font-size: 22px;
+  }
+  .plate-marks {
+    gap: 9px;
+  }
+  .plate-marks u {
+    gap: 3px;
+  }
+  .plate-marks i {
+    width: 6px;
+    height: 6px;
+  }
+  .plate-marks i.dah {
+    width: 15px;
+  }
+  .plate-player {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+  }
+  .plate-wave {
+    order: 1;
+    flex: 1 0 100%;
+    height: 34px;
+  }
+  .plate-play {
+    padding: 10px 16px 10px 13px;
+    font-size: 14px;
+  }
+  .plate-speed {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+  .plate-time {
+    display: none;
+  }
+  .plate-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 14px;
+    margin-top: 18px;
+  }
+  .plate-keys > div {
+    padding-left: 0;
+  }
+  .plate-keys dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .plate-keys dt i {
+    position: static;
+    flex: none;
+    width: 36px;
+    height: 36px;
+  }
+  .plate-keys dd {
+    margin-top: 6px;
+    font-size: 13.5px;
+  }
+  .plate-switches {
+    grid-template-columns: 1fr;
+  }
+  .plate-switches > div:nth-last-child(2) {
+    border-bottom: 1px solid var(--edge);
+  }
+  .plate-tap {
+    grid-template-columns: 0.95fr 1.5fr 1.15fr auto;
+  }
+  .plate-press {
+    font-size: 13px;
+  }
+  .plate-press > i {
+    height: 50px;
+  }
+  .plate-press > i::before {
+    width: 24px;
+    height: 36px;
+  }
+  .plate-press--long > i::before {
+    width: calc(100% - 20px);
+  }
+  .plate-letter b {
+    width: 52px;
+    height: 52px;
+    font-size: 29px;
+  }
+}
+@media (max-width: 350px) {
+  .plate {
+    padding-inline: 13px;
+  }
+  .plate figcaption {
+    margin-inline: -13px;
+    padding-inline: 13px;
+  }
+  .plate-title {
+    gap: 10px;
+    font-size: 19px;
+  }
+  .plate-desk > div:last-child {
+    padding-inline: 28px 6px;
+  }
+  .plate-marks {
+    gap: 6px;
+  }
+  .plate-marks i {
+    width: 5px;
+    height: 5px;
+  }
+  .plate-marks i.dah {
+    width: 12px;
+  }
+  .plate-play {
+    padding: 9px 13px 9px 11px;
+  }
+  .plate-keys dt {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .plate-keys dt i {
+    width: 32px;
+    height: 32px;
+  }
+}

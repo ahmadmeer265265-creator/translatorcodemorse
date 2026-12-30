@@ -14,7 +14,6 @@
     "build": "astro build && node scripts/verify-dist.mjs && node scripts/copy-404-body.mjs",
     "preview": "astro preview",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "images": "node scripts/generate-article-images.mjs",
     "budget": "node scripts/budget.mjs",
     "test": "vitest run",
     "qa:love": "node scripts/qa-i-love-you-page.mjs",

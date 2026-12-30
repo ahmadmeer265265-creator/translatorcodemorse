@@ -10,12 +10,9 @@ import DemoVideo from './DemoVideo.astro';
 import RelatedPages from './RelatedPages.astro';
 import TimingBlock from './TimingBlock.astro';
 import { homeFaqs } from '../data/faq';
+import GuidePlate from './GuidePlate.astro';
 import featuredDark from '../assets/brand/featured-image-1200x630.png';
 import featuredLight from '../assets/brand/featured-image-light-1200x630.png';
-import translatePanel from '../assets/article/translate-panel.webp';
-import audioControls from '../assets/article/audio-controls.webp';
-import tapInput from '../assets/article/tap-input.webp';
-import settingsPanel from '../assets/article/settings-panel.webp';
 
 const featureAltLight =
   'Morse Code Translator on a cream background, with the tagline “Text to Morse and back, with audio, tap input and WAV download,” translatorcodemorse.com, and a circular Morse signal of dots and dashes around two dashes';
@@ -150,20 +147,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
         </p>
       </li>
     </ol>
-    <figure class={figure}>
-      <Image
-        src={translatePanel}
-        alt="Morse code translator Text and Morse panels with Copy, Clear, and Random example buttons marked 1, 2, and 3"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Type or paste your message, then use 1 Copy, 2 Clear, or 3 Random example to work faster.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="desk">
+      Type or paste your message, then use Copy, Clear, or Random to work faster.
+    </GuidePlate>
   </section>
 
   <section class="cv grid gap-3">
@@ -441,20 +427,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       </li>
       <li>Vibration: your phone buzzes in short and long pulses</li>
     </ul>
-    <figure class={figure}>
-      <Image
-        src={audioControls}
-        alt="Morse player with Play, Loop, and Download WAV marked, plus Pause, the speed menu, Flash, Share, and More beside the progress bar"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Press 1 Play to hear it, repeat it with 2 Loop, or grab the file with 3 Download WAV.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="player">
+      Press Play to hear it, repeat it with Loop, or grab the file with Download WAV.
+    </GuidePlate>
     <h3 class={h3}>Highlight Feature</h3>
     <p>
       Press Play and watch each letter light up in both the Text and Morse code boxes as it sounds. It is a simple way to
@@ -477,20 +452,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       <li>Autoplay: Turn Autoplay button on; it will automatically play your message when it is translated.</li>
       <li>Word separator: You can show or hide the slash between words</li>
     </ul>
-    <figure class={figure}>
-      <Image
-        src={settingsPanel}
-        alt="Settings open on Preferences, with the word separator, Hide text, Autoplay, and Vibration switches marked"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Open Settings, then Preferences, to switch on the word separator, Hide text, Autoplay, or Vibration exactly as marked. Flash also has its own button on the player.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="preferences">
+      Open Settings, then Preferences, to switch these on. Flash also has its own button on the player.
+    </GuidePlate>
     <h3 class={h3}>Copy and Share in One Click</h3>
     <p>
       There is also a copy button, so you can grab the text or the Morse code immediately. The share button allows you to
@@ -737,20 +701,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       <code class={codeClass}>-.-</code> appears as you tap it, then turns into K), and every decoded letter is added to
       the output area below the tap pad.
     </p>
-    <figure class={figure}>
-      <Image
-        src={tapInput}
-        alt="Tap input mode with the tap pad, its live dot-dash readout, and the Word break button marked"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Tap the pad in short and long presses; watch your marks appear live, or add a word break.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="tap">
+      Tap the pad in short and long presses; watch your marks appear live, or add a word break.
+    </GuidePlate>
     <p>Tap mode is made for learning by doing. You feel the Morse timing instead of just reading about it.</p>
     <p>After a few practice rounds, the 400 ms limit starts to feel natural.</p>
     <p>

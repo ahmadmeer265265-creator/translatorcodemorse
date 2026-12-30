@@ -1,0 +1,168 @@
+---
+/**
+ * Guide figures for the homepage. They are drawn in HTML with the tool's own icons and timing constants,
+ * so they stay sharp on a phone, follow the theme, and cannot drift from the interface the way screenshots do.
+ */
+import '../styles/guide-plate.css';
+import Icon from './DeskIcon.astro';
+import { DOT_MAX_MS, LETTER_GAP_MS } from '../lib/tap-timing';
+
+interface Props {
+  kind: 'desk' | 'player' | 'preferences' | 'tap';
+}
+const { kind } = Astro.props;
+
+const SOS = ['...', '---', '...'];
+const pause = LETTER_GAP_MS / 1000;
+
+const titles = {
+  desk: 'Two boxes, one message',
+  player: 'The player',
+  preferences: 'Preferences',
+  tap: 'From taps to a letter',
+} as const;
+
+const keys = {
+  desk: [
+    ['copy', 'Copy', 'Take the text or the Morse with you'],
+    ['paste', 'Paste', 'Drop in a message you already have'],
+    ['x', 'Clear', 'Empty both boxes and start again'],
+    ['swap', 'Swap', 'Put Morse first and read it as text'],
+    ['expand', 'Expand', 'See a long code in large type'],
+    ['shuffle', 'Random', 'Load a sample when you need an idea'],
+  ],
+  player: [
+    ['20', 'Speed', 'From 5 to 40 words per minute'],
+    ['loop', 'Loop', 'Repeats until you press Stop'],
+    ['bolt', 'Flash', 'Pulses the player with every beep'],
+    ['download', 'Download WAV', 'Keeps the sound as a file'],
+    ['share', 'Share', 'A link, a message, or a puzzle'],
+    ['more', 'More', 'Copy both, save as TXT, listening practice'],
+  ],
+} as const;
+
+const switches = [
+  ['Slash between words', 'Shows where one word ends', true],
+  ['Hide text', 'Covers the answer while you practice', false],
+  ['Autoplay after typing', 'Plays as soon as you stop typing', false],
+  ['Vibration', 'Buzzes the rhythm on phones that support it', false],
+] as const;
+
+// Two bars per unit of the real SOS rhythm: tall while the tone is on, low in the gaps.
+const wave = [...SOS.join(' ')].flatMap((sign, i, all) => {
+  if (sign === ' ') return [0, 0, 0, 0];
+  const gap = all[i + 1] && all[i + 1] !== ' ' ? [0, 0] : [];
+  return [...Array.from({ length: sign === '-' ? 6 : 2 }, (_, n) => 58 + ((i * 17 + n * 29) % 42)), ...gap];
+});
+---
+
+<figure class:list={['plate', `plate--${kind}`]}>
+  <p class="plate-title">{titles[kind]}</p>
+
+  {
+    kind === 'desk' && (
+      <div class="plate-desk" aria-hidden="true">
+        <div>
+          <span>Text</span>
+          <b>SOS</b>
+        </div>
+        <i class="plate-swap">
+          <Icon name="swap" />
+        </i>
+        <div>
+          <span>Morse code</span>
+          <b class="plate-marks">
+            {SOS.map((letter) => (
+              <u>{[...letter].map((sign) => <i class:list={{ dah: sign === '-' }} />)}</u>
+            ))}
+          </b>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    kind === 'player' && (
+      <div class="plate-player" aria-hidden="true">
+        <span class="plate-play">
+          <Icon name="play" />
+          Play
+        </span>
+        <span class="plate-wave">
+          {wave.map((height) => (
+            <i style={height ? `height:${height}%` : undefined} />
+          ))}
+        </span>
+        <span class="plate-time">0:02</span>
+        <span class="plate-speed">
+          20 WPM
+          <Icon name="down" />
+        </span>
+      </div>
+    )
+  }
+
+  {
+    kind === 'tap' && (
+      <div class="plate-tap">
+        <div class="plate-press">
+          <i aria-hidden="true" />
+          <strong>Tap</strong>
+          <span>under {DOT_MAX_MS} ms</span>
+          <em>a dot</em>
+        </div>
+        <div class="plate-press plate-press--long">
+          <i aria-hidden="true" />
+          <strong>Hold</strong>
+          <span>{DOT_MAX_MS} ms or longer</span>
+          <em>a dash</em>
+        </div>
+        <div class="plate-press plate-press--wait">
+          <i aria-hidden="true" />
+          <strong>Wait</strong>
+          <span>{pause} seconds</span>
+          <em>a letter</em>
+        </div>
+        <div class="plate-letter">
+          <b>A</b>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    (kind === 'desk' || kind === 'player') && (
+      <dl class="plate-keys">
+        {keys[kind].map(([icon, name, text]) => (
+          <div>
+            <dt>
+              <i aria-hidden="true">{icon === '20' ? icon : <Icon name={icon} />}</i>
+              {name}
+            </dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    kind === 'preferences' && (
+      <dl class="plate-switches">
+        {switches.map(([name, text, on]) => (
+          <div>
+            <dt>
+              {name}
+              <i class:list={{ on }} aria-hidden="true">
+                {on && <Icon name="check" />}
+              </i>
+            </dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  <figcaption><slot /></figcaption>
+</figure>
