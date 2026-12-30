@@ -370,7 +370,11 @@ import '../../styles/morse-machine.css';
     let sidetoneOn = sidetoneOnInput.checked;
     let volume = clampSidetoneVolume(Number(volumeInput.value));
     let pitch = clampSidetonePitch(Number(pitchInput.value));
-    const keySession = createStraightKeySession({ clock, wpm });
+    // Send keeps its own draft. Practice answers never mix with it.
+    const sendKeys = createStraightKeySession({ clock, wpm });
+    const practiceKeys = createStraightKeySession({ clock, wpm });
+    let keySession = sendKeys;
+    let sendDraft: { typed: string; paddle: MorseKeyEvent[] } = { typed: '', paddle: [] };
     let keyer: IambicKeyer = createIambicKeyer({ clock, wpm });
     let paddleEvents: MorseKeyEvent[] = [];
     let tickTimer = 0;
@@ -613,6 +617,22 @@ import '../../styles/morse-machine.css';
     };
 
     const setActivity = (next: MachineActivity) => {
+      if (next !== activity) {
+        releaseStraightKey();
+        releasePaddles();
+        if (activity === 'send') {
+          sendDraft = { typed: typeField.value, paddle: paddleEvents };
+          keySession = practiceKeys;
+        }
+        resetSend();
+        setFeedback('', '');
+        if (next === 'send') {
+          keySession = sendKeys;
+          typeField.value = sendDraft.typed;
+          paddleEvents = sendDraft.paddle;
+          render();
+        }
+      }
       activity = next;
       card.dataset.activity = next;
       sidetone.stopPlayback();
@@ -654,7 +674,8 @@ import '../../styles/morse-machine.css';
       wpm = clampMachineWpm(next);
       speedInput.value = String(wpm);
       speedValue.textContent = `${wpm} WPM`;
-      keySession.setWpm(wpm);
+      sendKeys.setWpm(wpm);
+      practiceKeys.setWpm(wpm);
       const held = { ...paddleHeld };
       keyer = createIambicKeyer({ clock, wpm });
       if (held.dot) keyer.paddleDown('dot');
@@ -843,7 +864,9 @@ import '../../styles/morse-machine.css';
       if (!sidetoneOn) sidetone.stopLive();
     });
     ituTimingInput.addEventListener('change', () => {
-      keySession.setTimingProfile(timingProfileFromStandardCheckbox(ituTimingInput.checked));
+      const profile = timingProfileFromStandardCheckbox(ituTimingInput.checked);
+      sendKeys.setTimingProfile(profile);
+      practiceKeys.setTimingProfile(profile);
       setLearnerHint(ituTimingInput.checked);
     });
     nextLetterBtn.addEventListener('click', commitLetter);
