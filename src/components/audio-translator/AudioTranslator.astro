@@ -5,13 +5,15 @@ import '../../styles/translator.css';
 import '../../styles/audio-translator.css';
 import EditionHero from '../EditionHero.astro';
 import EditionTiming from '../EditionTiming.astro';
+// A tab answers at once, even before the page script arrives. The script then opens the one that is marked.
+const mark = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'))tab.setAttribute('aria-pressed',tab===this)";
 ---
 
 <div class="edition audio" data-audio-translator data-scene="radio">
   <EditionHero scene="radio" />
   <section class="panel">
     <div class="modes">
-      <button data-mode="decode" aria-pressed="true">
+      <button data-mode="decode" aria-pressed="true" data-instant onclick={mark}>
         <svg
           viewBox="0 0 24 24"
           width="19"
@@ -27,7 +29,7 @@ import EditionTiming from '../EditionTiming.astro';
         </svg>{' '}
         Decode<span> audio</span>
       </button>
-      <button data-mode="generate" aria-pressed="false" onclick="this.dataset.tapped = ''">
+      <button data-mode="generate" aria-pressed="false" data-instant onclick={mark}>
         <svg
           viewBox="0 0 24 24"
           width="19"
@@ -177,6 +179,6 @@ import EditionTiming from '../EditionTiming.astro';
     decoderSettings.addEventListener('toggle', sync);
     sync();
     // On a slow phone the tab can be tapped before this script arrives.
-    modes.find((tab) => 'tapped' in tab.dataset)?.click();
+    modes.find((tab) => tab.getAttribute('aria-pressed') === 'true')?.click();
   }
 </script>

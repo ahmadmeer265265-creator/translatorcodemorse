@@ -162,6 +162,8 @@ export function mountReference(root: HTMLElement) {
     }
   }
   window.addEventListener('pagehide', stop);
-  if (entries[0]) choose(entries[0], false);
+  // A digit picked before this script arrived is kept.
+  const first = entries.find((entry) => entry.dataset.code === picker?.value) ?? entries[0];
+  if (first) choose(first, false);
   else display.draw(buildTimeline(code, settings()));
 }

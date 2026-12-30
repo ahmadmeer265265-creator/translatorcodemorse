@@ -998,6 +998,11 @@ import '../../styles/american-translator.css';
     } else if (opened?.morse) {
       morseEl.value = opened.morse;
       syncFromMorse();
+    } else if (textEl.value) {
+      // Typed before this script arrived.
+      syncFromText();
+    } else if (morseEl.value) {
+      syncFromMorse();
     }
     if (opened?.hide) concealText(true);
 

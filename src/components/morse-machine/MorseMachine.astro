@@ -886,6 +886,10 @@ import '../../styles/morse-machine.css';
 
     syncThemeFromPage();
     setLearnerHint(ituTimingInput.checked);
+    // A slider moved before this script arrived, or put back by the browser, shows its own value.
+    setWpm(wpm);
+    volumeValue.textContent = `${volume}%`;
+    pitchValue.textContent = `${pitch} Hz`;
 
     new IntersectionObserver(
       (entries) => {
@@ -900,6 +904,8 @@ import '../../styles/morse-machine.css';
     });
 
     const releaseBootFocus = () => {
+      // Focus that the visitor gave before this script arrived stays where it is.
+      if (navigator.userActivation?.hasBeenActive) return;
       const active = document.activeElement;
       if (active instanceof HTMLElement && root.contains(active)) active.blur();
     };
