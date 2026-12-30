@@ -74,6 +74,14 @@
 }
 
 @layer base {
+  /* Two quick taps on a control are two taps, never a zoom. Keys that are held set touch-action: none themselves. */
+  button,
+  summary,
+  label,
+  input:is([type="checkbox"], [type="radio"], [type="range"]) {
+    touch-action: manipulation;
+  }
+
   html {
     background: var(--canvas);
     color: var(--ink);

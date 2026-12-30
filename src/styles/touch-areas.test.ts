@@ -41,4 +41,30 @@ describe('touch areas', () => {
     expect(Math.abs(player.y - (morse.y + morse.height))).toBeLessThan(3);
     await page.close();
   });
+
+  it.each([
+    ['/', '#translator-play, label:has([data-mode]), [data-mic-toggle]'],
+    ['/morse-code-audio-translator/', '[data-mic-toggle], .modes button, [data-gen-play], [data-gen-stop], [data-file-play], [data-file-stop]'],
+    ['/morse-code-numbers/', 'main button'],
+    ['/morse-code-alphabet/', 'main button'],
+    ['/sos-in-morse-code/', 'main button'],
+  ])('two quick taps on a control of %s are two taps, never a zoom', async (route, controls) => {
+    const page = await site.browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.goto(site.url(route), { waitUntil: 'networkidle' });
+    if (route === '/') await page.locator('input[data-mode][value="mic-listen"]').check({ force: true });
+    const actions = await page.locator(controls).evaluateAll((all) => all.map((control) => getComputedStyle(control).touchAction));
+    expect(actions.length).toBeGreaterThan(2);
+    expect(new Set(actions)).toEqual(new Set(['manipulation']));
+    await page.close();
+  });
+
+  it('a key that is held keeps every touch for itself', async () => {
+    const page = await site.browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.goto(site.url('/'), { waitUntil: 'networkidle' });
+    await page.locator('input[data-mode][value="tap-input"]').check({ force: true });
+    expect(await page.locator('[data-tap-pad]').evaluate((key) => getComputedStyle(key).touchAction)).toBe('none');
+    await page.goto(site.url('/morse-code-machine/'), { waitUntil: 'networkidle' });
+    expect(await page.locator('[data-pad]').evaluate((key) => getComputedStyle(key).touchAction)).toBe('none');
+    await page.close();
+  });
 });
