@@ -2,6 +2,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'astro/config';
+import { preloadModules } from './scripts/preload-modules';
 import { lastUpdatedIso, pageMeta } from './src/config/pages';
 import { SITE_URL } from './src/config/site';
 import { hasPublishedBlogPosts } from './src/lib/published-blog';
@@ -117,6 +118,7 @@ export default defineConfig({
         return item;
       },
     }),
+    preloadModules,
   ],
   vite: {
     define: {
