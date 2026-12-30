@@ -53,7 +53,11 @@ describe('Morse Code Machine activity switch', () => {
   it('does not score marks keyed before the switch', async () => {
     await pick('activity', 'send');
     await pick('mode', 'key');
-    await page.locator('[data-pad]').click();
+    // A press of fixed length. A click lasts as long as the computer needs, and on a slow one that is a dash.
+    await page.locator('[data-pad]').evaluate((key) => {
+      for (const type of ['pointerdown', 'pointerup'])
+        key.dispatchEvent(new PointerEvent(type, { pointerId: 1, bubbles: true, cancelable: true }));
+    });
     await page.locator('[data-next-letter]').click();
     expect(await text('text-out')).toBe('E');
 
