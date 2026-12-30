@@ -1939,3 +1939,50 @@
     display: block;
   }
 }
+
+/* Audio page: MP3 sits beside WAV, and the original introduction follows the tool. */
+#main .edition.audio [data-gen-mp3] {
+  background: var(--card);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0 14px;
+}
+#main .edition.audio [data-gen-mp3]:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#main .edition .intro {
+  max-width: 660px;
+  margin: 22px auto 0;
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+}
+@media (max-width: 760px) {
+  /* Two downloads need their names, so drop the icons before the labels. */
+  #main .edition.audio .controls :is(#save, [data-gen-mp3]) span {
+    display: inline;
+  }
+  #main .edition.audio .controls :is(#save, [data-gen-mp3]) svg {
+    display: none;
+  }
+}
+@media (max-width: 570px) {
+  #main .edition.audio .controls :is(select, #save, [data-gen-mp3]) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  #main .edition .intro {
+    margin-top: 16px;
+    font-size: 15px;
+    text-align: left;
+  }
+}

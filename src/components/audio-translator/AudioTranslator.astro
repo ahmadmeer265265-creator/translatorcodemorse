@@ -11,7 +11,23 @@ import EditionTiming from '../EditionTiming.astro';
   <EditionHero scene="radio" />
   <section class="panel">
     <div class="modes">
-      <button data-mode="generate" aria-pressed="true">
+      <button data-mode="decode" aria-pressed="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 15V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"></path>
+        </svg>{' '}
+        Decode<span> audio</span>
+      </button>
+      <button data-mode="generate" aria-pressed="false">
         <svg
           viewBox="0 0 24 24"
           width="19"
@@ -26,22 +42,6 @@ import EditionTiming from '../EditionTiming.astro';
           <path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"></path>
         </svg>{' '}
         Generate<span> audio</span>
-      </button>
-      <button data-mode="decode" aria-pressed="false">
-        <svg
-          viewBox="0 0 24 24"
-          width="19"
-          height="19"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 15V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"></path>
-        </svg>{' '}
-        Decode<span> file</span>
       </button>
       <button id="prefs" aria-expanded="false" aria-controls="sound-settings" aria-label="Settings">
         <svg
@@ -61,12 +61,12 @@ import EditionTiming from '../EditionTiming.astro';
       </button>
     </div>
 
-    <AudioGenerator />
-    <div data-decoder-pane hidden>
+    <div data-decoder-pane>
       <AudioDecoder />
     </div>
+    <AudioGenerator />
   </section>
-  <div class="examples">
+  <div class="examples" hidden>
     <span>Try an example</span>
     <button data-input="SOS">SOS</button>
     <button data-input="I love you">I love you</button>
@@ -89,6 +89,7 @@ import EditionTiming from '../EditionTiming.astro';
       Runs on your device
     </small>
   </div>
+  <slot />
   <article>
     <div class="story">
       <div class="eyebrow">Listening notes</div>

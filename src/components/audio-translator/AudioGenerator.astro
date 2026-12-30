@@ -1,11 +1,11 @@
 ---
 import { GEN_DEFAULTS, GEN_LIMITS } from '../../lib/audio-gen-ui';
 import SignalControls from '../SignalControls.astro';
-const D = { ...GEN_DEFAULTS, wpm: 15, farnsworthWpm: 15, volume: 0.27, frequency: 600 };
+const D = { ...GEN_DEFAULTS, wpm: 15, farnsworthWpm: 15, frequency: 600 };
 const L = GEN_LIMITS;
 ---
 
-<section data-audio-generator aria-label="Text to audio">
+<section data-audio-generator aria-label="Text to audio" hidden>
   <details class="disclosure" data-gen-config id="sound-settings" hidden>
     <summary>
       <svg
@@ -82,9 +82,6 @@ const L = GEN_LIMITS;
         />
       </label>
     </div>
-    <button type="button" class="btn btn-secondary" data-gen-mp3 disabled>
-      Download MP3
-    </button>
   </details>
   <div class="panes">
     <div class="pane first">

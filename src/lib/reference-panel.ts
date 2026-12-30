@@ -25,7 +25,7 @@ export function mountReference(root: HTMLElement) {
   const settings = (): AudioSettings => ({
     wpm: Number(speed.value),
     farnsworthWpm: Number(speed.value),
-    volume: 0.27,
+    volume: 0.5,
     frequency: 600,
     soundType: 'cw',
     waveform: 'sine',
