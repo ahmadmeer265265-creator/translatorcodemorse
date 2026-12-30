@@ -473,10 +473,12 @@ html[data-edition] body.font-sans {
     .vt .vt-row button,
     .vt [data-swap],
     .vt .vt-tools summary,
-    .am-card :is(button, label, a),
+    .am-card :is(button:not(.am-in-copy), label, a),
     .it-source button,
     nav[aria-label='Breadcrumb'] a
-  )::before {
+  )::before,
+/* This button draws its icon with ::before. */
+#main .am-card .am-in-copy::after {
   content: '';
   position: absolute;
   top: 50%;
