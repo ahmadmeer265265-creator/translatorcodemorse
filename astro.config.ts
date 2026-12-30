@@ -2,6 +2,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'astro/config';
+import { keepMorse } from './scripts/keep-morse-together';
 import { preloadModules } from './scripts/preload-modules';
 import { lastUpdatedIso, pageMeta } from './src/config/pages';
 import { SITE_URL } from './src/config/site';
@@ -119,6 +120,7 @@ export default defineConfig({
       },
     }),
     preloadModules,
+    keepMorse,
   ],
   vite: {
     define: {

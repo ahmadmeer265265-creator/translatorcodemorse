@@ -408,6 +408,9 @@ html[data-edition] body.font-sans {
     padding-inline: 0;
   }
 }
+.morse-letter {
+  white-space: nowrap;
+}
 /* Drawn small, touched large: compact controls answer to at least 44px without changing their look. */
 #main
   :is(
