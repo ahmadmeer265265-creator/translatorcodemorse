@@ -236,6 +236,7 @@ import '../../styles/american-translator.css';
     unsupportedWarning,
   } from '../../lib/american-translator-ui';
   import { openMicrophone } from '../../lib/microphone-session';
+  import { createToneReader } from '../../lib/tone-reader';
   import {
     americanPuzzleUrl,
     americanShareUrl,
@@ -376,21 +377,12 @@ import '../../styles/american-translator.css';
       });
     });
 
-    const rms = (samples: Float32Array) => {
-      let sum = 0;
-      for (const sample of samples) sum += sample * sample;
-      return Math.sqrt(sum / samples.length);
-    };
-
     let decoder = createAmericanMicDecoder();
     // Set from the tap until the microphone is released, so a pending permission can be cancelled too.
     let mic: AbortController | null = null;
-    let analyser: AnalyserNode | null = null;
+    let reader: ReturnType<typeof createToneReader> | null = null;
     let source: MediaStreamAudioSourceNode | null = null;
     let rafId = 0;
-    let markStart: number | null = null;
-    let spaceStart: number | null = null;
-    let sampleBuf: Float32Array<ArrayBuffer> | null = null;
     let stopPlayback = () => {};
 
     const applyHeard = (text: string, morse: string) => {
@@ -406,12 +398,8 @@ import '../../styles/american-translator.css';
     const stopMic = () => {
       if (!mic) return;
       cancelAnimationFrame(rafId);
-      const now = performance.now();
-      if (markStart !== null) decoder.push({ type: 'mark', durationMs: now - markStart });
-      if (spaceStart !== null) decoder.push({ type: 'space', durationMs: now - spaceStart });
-      markStart = null;
-      spaceStart = null;
-      if (analyser) {
+      if (reader) {
+        reader.finish();
         const state = decoder.flush();
         applyHeard(state.text, state.morse);
       }
@@ -419,37 +407,23 @@ import '../../styles/american-translator.css';
       source = null;
       mic.abort();
       mic = null;
-      analyser = null;
+      reader = null;
       setListening(false);
       meterBar.style.width = '0';
       meter.setAttribute('aria-valuenow', '0');
     };
 
-    const tick = (now: number) => {
-      if (!analyser) return;
-      if (!sampleBuf || sampleBuf.length !== analyser.fftSize) sampleBuf = new Float32Array(analyser.fftSize);
-      analyser.getFloatTimeDomainData(sampleBuf);
-      const level = rms(sampleBuf);
-      const pct = Math.min(100, Math.round((level / 0.25) * 100));
-      meterBar.style.width = `${pct}%`;
-      meter.setAttribute('aria-valuenow', String(pct));
-      const isMark = level >= micThresholdFor(Number(sensitivityInput.value));
-      if (isMark) {
-        if (spaceStart !== null) {
-          decoder.push({ type: 'space', durationMs: now - spaceStart });
-          spaceStart = null;
-        }
-        if (markStart === null) markStart = now;
-      } else {
-        if (markStart !== null) {
-          decoder.push({ type: 'mark', durationMs: now - markStart });
-          markStart = null;
-        }
-        if (spaceStart === null) spaceStart = now;
-        else decoder.silence(now - spaceStart);
+    const tick = () => {
+      if (!reader) return;
+      const heard = reader.read(micThresholdFor(Number(sensitivityInput.value)));
+      if (heard) {
+        const pct = Math.min(100, Math.round((heard.peak / 0.25) * 100));
+        meterBar.style.width = `${pct}%`;
+        meter.setAttribute('aria-valuenow', String(pct));
+        if (heard.silenceMs > 0) decoder.silence(heard.silenceMs);
+        const state = decoder.snapshot();
+        applyHeard(state.text, state.morse);
       }
-      const state = decoder.snapshot();
-      applyHeard(state.text, state.morse);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -470,8 +444,9 @@ import '../../styles/american-translator.css';
       try {
         const { ctx, stream } = await openMicrophone(current.signal);
         if (current.signal.aborted) return;
-        analyser = ctx.createAnalyser();
-        analyser.fftSize = 1024;
+        const analyser = ctx.createAnalyser();
+        decoder = createAmericanMicDecoder();
+        reader = createToneReader(analyser, (run) => decoder.push(run));
         source = ctx.createMediaStreamSource(stream);
         source.connect(analyser);
         stream.getAudioTracks()[0]?.addEventListener('ended', () => {
@@ -483,7 +458,6 @@ import '../../styles/american-translator.css';
         showAlert(micError, micErrorMessage(micErrorKind(error instanceof DOMException ? error.name : '')));
         return;
       }
-      decoder = createAmericanMicDecoder();
       applyHeard('', '');
       fileName.textContent = '';
       setListening(true);

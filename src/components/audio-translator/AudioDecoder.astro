@@ -303,12 +303,13 @@ const D = DECODER_CONFIG_DEFAULTS;
         stream.getAudioTracks()[0]?.addEventListener('ended', () => {
           if (!current.signal.aborted) stopMic?.();
         }, { once: true });
-        const [{ createMicDecoder }, { gapModelFor }] = await Promise.all([
+        const [{ createMicDecoder }, { gapModelFor }, { createToneReader }] = await Promise.all([
           // ?at: cloned module instances (Stage 2.5) — the cascade plugin in
           // astro.config.ts keeps the whole downstream graph cloned, so the
           // homepage's originals stay inlined in the homepage's chunks.
           import('../../lib/mic-decode?at'),
           import('../../lib/audio-decode-file?at'),
+          import('../../lib/tone-reader?at'),
         ]);
         const cfg = config();
         const decoder = createMicDecoder({
@@ -317,17 +318,17 @@ const D = DECODER_CONFIG_DEFAULTS;
         });
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 2048;
+        const levels = ctx.createAnalyser();
+        const reader = createToneReader(levels, (run) => decoder.push(run));
         const src = ctx.createMediaStreamSource(stream);
         src.connect(analyser);
-        const timeBuf = new Float32Array(analyser.fftSize);
+        src.connect(levels);
         const freqBuf = new Float32Array(analyser.frequencyBinCount);
         const spec = await spectrogram();
         if (current.signal.aborted) return;
 
         let raf = 0;
         let running = true;
-        let markStart: number | null = null;
-        let spaceStart: number | null = null;
         const threshold = 0.02;
 
         const applyState = () => {
@@ -337,32 +338,18 @@ const D = DECODER_CONFIG_DEFAULTS;
           if (snap.text.length > 0 && uiState === 'listening') setState('decoding');
         };
 
-        const tick = (now: number) => {
+        const tick = () => {
           if (!running) return;
-          analyser.getFloatTimeDomainData(timeBuf);
           analyser.getFloatFrequencyData(freqBuf);
           spec.pushLive(Float32Array.from(freqBuf, (db) => Math.max(0, (db + 100) / 70)));
-          let sum = 0;
-          for (let i = 0; i < timeBuf.length; i += 1) sum += timeBuf[i]! * timeBuf[i]!;
-          const level = Math.sqrt(sum / timeBuf.length);
-          const pct = Math.min(100, Math.round((level / 0.25) * 100));
-          micBar.style.width = `${pct}%`;
-          micMeter.setAttribute('aria-valuenow', String(pct));
-          if (level >= threshold) {
-            if (spaceStart !== null) {
-              decoder.push({ type: 'space', durationMs: now - spaceStart });
-              spaceStart = null;
-            }
-            if (markStart === null) markStart = now;
-          } else {
-            if (markStart !== null) {
-              decoder.push({ type: 'mark', durationMs: now - markStart });
-              markStart = null;
-            }
-            if (spaceStart === null) spaceStart = now;
-            else decoder.silence(now - spaceStart);
+          const heard = reader.read(threshold);
+          if (heard) {
+            const pct = Math.min(100, Math.round((heard.peak / 0.25) * 100));
+            micBar.style.width = `${pct}%`;
+            micMeter.setAttribute('aria-valuenow', String(pct));
+            if (heard.silenceMs > 0) decoder.silence(heard.silenceMs);
+            applyState();
           }
-          applyState();
           raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
@@ -377,7 +364,6 @@ const D = DECODER_CONFIG_DEFAULTS;
           decoder.flush();
           applyState();
           src.disconnect();
-          analyser.disconnect();
           release();
         };
       } catch (err) {

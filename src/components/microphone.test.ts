@@ -1,5 +1,9 @@
 import type { Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { buildAmericanTimeline } from '../lib/american-playback';
+import { convertText } from '../lib/american-translator-ui';
+import { encode } from '../lib/morse';
+import { buildTimeline } from '../lib/morse-audio';
 import { openDist, type DistBrowser } from '../test-support/dist-browser';
 
 type Mic = { waitMs: number; refuse: string; tracks: MediaStreamTrack[]; contexts: AudioContext[] };
@@ -8,29 +12,38 @@ type MicWindow = Window & { mic: Mic };
 const choose = (value: string, name: string) => (page: Page) =>
   page.locator(`input[name="${name}"][value="${value}"]`).check({ force: true });
 
+const international = (text: string, wpm: number) => buildTimeline(encode(text).output, { wpm });
+const american = (text: string, wpm: number) => buildAmericanTimeline(convertText(text).output, wpm);
+
 const PAGES = [
   {
     route: '/',
     button: '[data-mic-toggle]',
     enter: choose('mic-listen', 'translator-mode'),
     leave: choose('text-to-morse', 'translator-mode'),
+    heard: '#translator-text',
+    timeline: international,
   },
   {
     route: '/morse-code-audio-translator/',
     button: '[data-mic-toggle]',
     enter: async () => {},
     leave: choose('file', 'at-source'),
+    heard: '[data-output="decode"]',
+    timeline: international,
   },
   {
     route: '/american-morse-code-translator/',
     button: '[data-mic]',
     enter: choose('listen', 'am-view'),
     leave: choose('type', 'am-view'),
+    heard: '[data-heard]',
+    timeline: american,
   },
 ];
 
 /** No page may keep the microphone once the visitor has left it. Runs against dist/, so build first. */
-describe.each(PAGES)('microphone on $route', ({ route, button, enter, leave }) => {
+describe.each(PAGES)('microphone on $route', ({ route, button, enter, leave, heard, timeline }) => {
   let site: DistBrowser;
   let page: Page;
 
@@ -44,9 +57,10 @@ describe.each(PAGES)('microphone on $route', ({ route, button, enter, leave }) =
     await page?.close();
   });
 
-  const open = async (options: { waitMs?: number; refuse?: string } = {}) => {
+  type Options = { waitMs?: number; refuse?: string; morse?: { on: boolean; ms: number }[] };
+  const open = async (options: Options = {}) => {
     page = await site.browser.newPage({ viewport: { width: 1000, height: 900 } });
-    await page.addInitScript((settings) => {
+    await page.addInitScript(({ morse, ...settings }: Options) => {
       const mic: Mic = { waitMs: 0, refuse: '', tracks: [], contexts: [], ...settings };
       (window as unknown as MicWindow).mic = mic;
       const source = new AudioContext();
@@ -60,9 +74,22 @@ describe.each(PAGES)('microphone on $route', ({ route, button, enter, leave }) =
       navigator.mediaDevices.getUserMedia = async () => {
         await new Promise((done) => setTimeout(done, mic.waitMs));
         if (mic.refuse) throw new DOMException('refused', mic.refuse);
-        const { stream } = source.createMediaStreamDestination();
-        mic.tracks.push(...stream.getTracks());
-        return stream;
+        const room = source.createMediaStreamDestination();
+        mic.tracks.push(...room.stream.getTracks());
+        if (morse) {
+          await source.resume();
+          const tone = source.createOscillator();
+          const level = new GainNode(source, { gain: 0 });
+          tone.connect(level).connect(room);
+          tone.start();
+          let at = source.currentTime + 0.5;
+          for (const { on, ms } of morse) {
+            level.gain.setValueAtTime(on ? 0.4 : 0, at);
+            at += ms / 1000;
+          }
+          level.gain.setValueAtTime(0, at);
+        }
+        return room.stream;
       };
     }, options);
     await page.goto(site.url(route), { waitUntil: 'networkidle' });
@@ -131,6 +158,15 @@ describe.each(PAGES)('microphone on $route', ({ route, button, enter, leave }) =
     }, event);
     await released();
   });
+
+  it('reads Morse sent at 20 WPM', async () => {
+    const morse = timeline('PARIS SOS', 20).map(({ on, ms }) => ({ on, ms }));
+    await open({ morse });
+    await page.click(button);
+    await page.waitForTimeout(morse.reduce((total, { ms }) => total + ms, 1500));
+    await page.click(button);
+    expect((await page.inputValue(heard)).trim()).toBe('PARIS SOS');
+  }, 20_000);
 
   it('explains a refused permission and can try again', async () => {
     await open({ refuse: 'NotAllowedError' });
