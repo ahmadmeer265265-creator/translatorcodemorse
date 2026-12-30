@@ -1,94 +1,76 @@
 /**
- * Static HTML contract for the homepage Text-to-Morse playbar.
+ * Contract for the homepage player, read from the page visitors get.
+ * Runs against dist/, so build first.
  */
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { describe, expect, it } from 'vitest';
-// @ts-expect-error .astro imports are resolved by the Astro Vite plugin
-import Translator from './Translator.astro';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { DOT_MAX_MS, LETTER_GAP_MS } from '../lib/tap-timing';
 
-async function renderTranslator(): Promise<string> {
-  const container = await AstroContainer.create();
-  return container.renderToString(Translator);
-}
+describe('homepage player', () => {
+  let html = '';
+  let desk = '';
+  let player = '';
 
-describe('homepage Translator playbar', () => {
-  it('merges Play/Stop into one control and keeps Pause as a separate dock button', async () => {
-    const html = await renderTranslator();
-    expect(html).toContain('id="translator-play"');
-    expect(html).toContain('aria-label="Play"');
-    expect(html).toContain('href="#i-play"');
-    expect(html).toContain('id="translator-pause"');
-    expect(html).not.toContain('id="translator-stop"');
-    expect(html).not.toContain('data-stop');
+  beforeAll(() => {
+    html = readFileSync(path.join(process.cwd(), 'dist', 'index.html'), 'utf8');
+    desk = html.slice(html.indexOf('data-translator '), html.indexOf('class="vt-reading"'));
+    player = desk.slice(desk.indexOf('data-playbar'), desk.indexOf('id="vt-settings"'));
   });
 
-  it('defaults flash on for a fresh visitor (no stored preference in markup)', async () => {
-    const html = await renderTranslator();
-    const flashAt = html.indexOf('data-flash-toggle');
-    expect(flashAt).toBeGreaterThan(-1);
-    expect(html.slice(flashAt, flashAt + 280)).toContain('aria-pressed="true"');
+  /** The whole element that carries the given attribute. */
+  const button = (attribute: string) => {
+    const at = player.indexOf(attribute);
+    expect(at, attribute).toBeGreaterThan(-1);
+    return player.slice(player.lastIndexOf('<button', at), player.indexOf('</button>', at));
+  };
+
+  it('is the vintage desk, once, with no leftover of the old dock', () => {
+    expect(html.match(/id="translator-play"/g)).toHaveLength(1);
+    expect(desk).toContain('class="vt-player"');
+    expect(html).not.toContain('playbar-actions');
+    expect(html).not.toContain('dock-btn');
   });
 
-  it('puts progress/timer above the icon row, with Play grouped among the dock controls', async () => {
-    const html = await renderTranslator();
-    const meterAt = html.indexOf('class="playbar-meter"');
-    const actionsAt = html.indexOf('class="playbar-actions"');
-    const playAt = html.indexOf('id="translator-play"');
-    const pauseAt = html.indexOf('id="translator-pause"');
-    expect(meterAt).toBeGreaterThan(-1);
-    expect(actionsAt).toBeGreaterThan(meterAt);
-    expect(playAt).toBeGreaterThan(actionsAt);
-    expect(pauseAt).toBeGreaterThan(playAt);
-    expect(html).toContain('dock-btn--play');
-    expect(html).not.toContain('dock-btn--labeled');
-    expect(html).not.toContain('class="play-btn"');
+  it('has one Play button that turns into Stop, and a separate Pause', () => {
+    expect(button('id="translator-play"')).toContain('aria-label="Play"');
+    expect(button('id="translator-play"')).toMatch(/class="play-btn-label">Play</);
+    expect(button('id="translator-pause"')).toContain('aria-label="Pause"');
+    expect(player).not.toContain('translator-stop');
   });
 
-  it('uses an icon-only Play circle with a Play/Stop caption below and aria-label on the button', async () => {
-    const html = await renderTranslator();
-    const playAt = html.indexOf('id="translator-play"');
-    const playEnd = html.indexOf('</button>', playAt);
-    const playBtn = html.slice(playAt, playEnd);
-    expect(playBtn).toContain('aria-label="Play"');
-    expect(playBtn).toContain('dock-btn--play');
-    expect(playBtn).not.toMatch(/>Play</);
-    expect(playBtn).toContain('href="#i-play"');
-
-    const capAt = html.indexOf('play-btn-label', playEnd);
-    expect(capAt).toBeGreaterThan(playEnd);
-    expect(html.slice(capAt, capAt + 400)).toMatch(/>Play</);
-    expect(html.slice(playEnd, capAt + 80)).toContain('aria-hidden="true"');
+  it('starts with Flash off for a new visitor', () => {
+    expect(button('data-flash-toggle')).toContain('aria-pressed="false"');
+    expect(player).toContain('data-flash-lit="false"');
   });
 
-  it('puts one-word captions under Repeat, Download, and Flash with full accessible names', async () => {
-    const html = await renderTranslator();
-    expect(html).not.toContain('playbar-captions');
+  it('puts progress and time beside Play, then the tools', () => {
+    const order = ['id="translator-play"', 'id="translator-pause"', 'data-play-progress', 'data-play-time', 'class="vt-tools"'];
+    const places = order.map((name) => player.indexOf(name));
+    expect(places.every((at) => at > -1)).toBe(true);
+    expect([...places].sort((a, b) => a - b)).toEqual(places);
+  });
 
-    const repeatBtnAt = html.indexOf('id="translator-repeat"');
-    const repeatCapAt = html.indexOf('data-repeat-caption');
-    expect(repeatBtnAt).toBeGreaterThan(-1);
-    expect(repeatCapAt).toBeGreaterThan(repeatBtnAt);
-    expect(html.slice(repeatBtnAt, repeatCapAt)).toContain(
-      'aria-label="Repeat loops the message until you stop it."',
-    );
-    expect(html.slice(repeatCapAt, repeatCapAt + 400)).toMatch(/>Loop</);
+  it('gives every icon-only control a full name', () => {
+    expect(button('id="translator-repeat"')).toContain('aria-label="Loop playback"');
+    expect(button('data-flash-toggle')).toContain('aria-label="Flash player border"');
+    expect(button('id="translator-wav"')).toContain('aria-label="Download WAV"');
+    expect(player).toContain('aria-label="Share or create puzzle"');
+    expect(player).toContain('aria-label="More actions"');
+  });
+});
 
-    const wavBtnAt = html.indexOf('id="translator-wav"');
-    const wavCapAt = html.indexOf('data-download-caption');
-    expect(wavBtnAt).toBeGreaterThan(-1);
-    expect(wavCapAt).toBeGreaterThan(wavBtnAt);
-    expect(html.slice(wavBtnAt, wavCapAt)).toContain(
-      'aria-label="Download the Morse audio as a WAV file"',
-    );
-    expect(html.slice(wavCapAt, wavCapAt + 400)).toMatch(/>Download</);
-
-    const flashBtnAt = html.indexOf('data-flash-toggle');
-    const flashCapAt = html.indexOf('data-flash-caption');
-    expect(flashBtnAt).toBeGreaterThan(-1);
-    expect(flashCapAt).toBeGreaterThan(flashBtnAt);
-    expect(html.slice(flashBtnAt, flashCapAt)).toContain(
-      'aria-label="Flash pulses this dock with each beep."',
-    );
-    expect(html.slice(flashCapAt, flashCapAt + 400)).toMatch(/>Flash</);
+describe('homepage guide', () => {
+  it('names controls that exist and the timing that ships', () => {
+    const html = readFileSync(path.join(process.cwd(), 'dist', 'index.html'), 'utf8');
+    const desk = html.slice(0, html.indexOf('class="vt-reading"'));
+    const guide = html.slice(html.indexOf('class="vt-reading"'));
+    for (const name of ['Preferences', 'Quick reference', 'Save Morse as TXT', 'Hide text', 'Random']) {
+      expect(desk, name).toContain(name);
+      expect(guide, name).toContain(name);
+    }
+    expect(guide).toContain(`${DOT_MAX_MS} ms`);
+    expect(guide).toContain(`${LETTER_GAP_MS / 1000} seconds`);
+    expect(guide).not.toMatch(/200 ?ms|800ms|2000ms|Export TXT option/);
   });
 });
