@@ -139,6 +139,37 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
+      <h2 class={h2}>Yes and No in Morse Code</h2>
+      <p>If you need both answers, here they are side by side, spelled out and as the one-letter short form operators use:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-base">
+          <thead>
+            <tr>
+              <th class="border-b border-line py-2 pr-3 font-medium text-muted" scope="col">Answer</th>
+              <th class="border-b border-line py-2 pr-3 font-medium text-muted" scope="col">Spelled out</th>
+              <th class="border-b border-line py-2 pr-3 font-medium text-muted" scope="col">Short form</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="border-b border-line py-2 pr-3">Yes</td>
+              <td class="border-b border-line py-2 pr-3"><span class={codeClass} style="white-space:nowrap">-.-- . ...</span></td>
+              <td class="border-b border-line py-2 pr-3">C <span class={codeClass} style="white-space:nowrap">-.-.</span></td>
+            </tr>
+            <tr>
+              <td class="border-b border-line py-2 pr-3">No</td>
+              <td class="border-b border-line py-2 pr-3"><span class={codeClass} style="white-space:nowrap">-. ---</span></td>
+              <td class="border-b border-line py-2 pr-3">N <span class={codeClass} style="white-space:nowrap">-.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Be careful with the short forms. The letter C is the pattern for N sent twice with no letter gap in between, so a rushed N N can be copied as C, which means the opposite. If the answer matters, spell the word out.
+      </p>
+    </section>
+
+    <section class="cv grid gap-3">
       <h2 class={h2}>Is "Yes" the Same in American Morse Code?</h2>
       <p>
         No, it is not. The International Morse most people learn today gives "yes" as <span class={codeClass}>-.-- . ...</span>, but American Morse, the older code once used on U.S. telegraph lines, spells out the same word differently: <span class={codeClass}>.. .. / . / ...</span> That difference traces back to a single letter, since the two codes only disagree on how Y is built.
