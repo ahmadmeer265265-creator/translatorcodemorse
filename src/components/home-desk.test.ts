@@ -106,6 +106,22 @@ describe('homepage desk', () => {
       expect(await page.getAttribute('#translator-play', 'aria-label')).toBe('Play');
     });
 
+    it('marks the letter that sounds, also in a long message that was scrolled', async () => {
+      await open();
+      await type('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG '.repeat(6));
+      await page.locator('#translator-morse').evaluate((field) => (field.scrollTop = 40));
+      await page.tap('#translator-play');
+      await page.waitForFunction(() => document.querySelector('[data-morse-mirror]')!.textContent!.length > 100);
+      const [field, mirror, marked] = await page.evaluate(() => [
+        document.querySelector('#translator-morse')!.scrollTop,
+        document.querySelector('[data-morse-mirror]')!.scrollTop,
+        document.querySelector('[data-morse-mirror] mark')?.textContent ?? '',
+      ]);
+      expect(field).toBe(40);
+      expect(mirror).toBe(40);
+      expect(marked).toBe('-');
+    });
+
     it('switches direction and reads Morse typed on the first side', async () => {
       await open();
       await page.tap('[data-swap]');

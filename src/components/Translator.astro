@@ -330,13 +330,18 @@
       return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
+    let shownProgress = '';
     const setPlayProgress = (elapsed: number, total: number) => {
       const pct = total > 0 ? Math.min(100, Math.round((elapsed / total) * 100)) : 0;
+      const clock = total > 0 ? `${formatPlayTime(elapsed)} / ${formatPlayTime(total)}` : '0:00';
+      // This runs on every frame. Write only when the bar or the clock has moved.
+      if (shownProgress === `${pct} ${clock}`) return;
+      shownProgress = `${pct} ${clock}`;
       if (playProgressFill instanceof HTMLElement) playProgressFill.style.width = `${pct}%`;
       if (playProgress instanceof HTMLElement) playProgress.setAttribute('aria-valuenow', String(pct));
       if (playTime) {
         playTime.toggleAttribute('data-running', total > 0);
-        playTime.textContent = total > 0 ? `${formatPlayTime(elapsed)} / ${formatPlayTime(total)}` : '0:00';
+        playTime.textContent = clock;
       }
     };
 

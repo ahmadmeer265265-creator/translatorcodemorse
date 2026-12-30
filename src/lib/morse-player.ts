@@ -197,6 +197,7 @@ export function createPlayback(
   };
 
   // Follow the existing audio clock without scheduling another render loop.
+  let shownGroup = -2;
   let keyIndex = 0;
   let keyEnd = plain[0]!.ms;
   let keyDown = false;
@@ -204,6 +205,12 @@ export function createPlayback(
     if (state !== 'playing' && state !== 'paused') return;
     const elapsed = elapsedSec();
     const ms = elapsed * 1000;
+    // Drawing the highlight costs a layout, so ask for it when the letter changes and not on every frame.
+    const gIndex = groupAtTime(enriched.groupStartMs, enriched.groupDurationMs, ms);
+    if (gIndex !== shownGroup) {
+      shownGroup = gIndex;
+      hooks.onGroup(gIndex, gIndex >= 0 ? enriched.groups[gIndex]! : null);
+    }
     if (hooks.onKeyChange) {
       while (keyIndex + 1 < plain.length && ms >= keyEnd) keyEnd += plain[++keyIndex]!.ms;
       const down = state === 'playing' && ms < keyEnd && plain[keyIndex]!.on;
@@ -212,8 +219,6 @@ export function createPlayback(
         hooks.onKeyChange(down);
       }
     }
-    const gIndex = groupAtTime(enriched.groupStartMs, enriched.groupDurationMs, ms);
-    hooks.onGroup(gIndex, gIndex >= 0 ? enriched.groups[gIndex]! : null);
     if (settings.flash) hooks.onFlash(flashStateAt(plain, ms) === 'on');
     hooks.onProgress?.(Math.min(elapsed, totalSec), totalSec);
     if (state === 'playing' && typeof requestAnimationFrame === 'function') {
@@ -458,17 +463,20 @@ function applyHighlight(groupIndex: number) {
   const groups = parseMorseGroups(morse.value);
   const group = groups[groupIndex];
   const letters = textLetterSpans(text.value);
+  // Read both positions before anything changes. Reading later would make the browser lay out the page at once.
+  const textTop = text.scrollTop;
+  const morseTop = morse.scrollTop;
   text.classList.add('is-highlighting');
   morse.classList.add('is-highlighting');
   if (morseMirror && group) {
     morseMirror.innerHTML = renderHighlightedHtml(morse.value, group.morseStart, group.morseEnd);
-    morseMirror.scrollTop = morse.scrollTop;
+    if (morseTop) morseMirror.scrollTop = morseTop;
   }
   if (textMirror) {
     const span = letters[groupIndex] ?? (group ? { start: group.textStart, end: group.textEnd } : null);
     if (span) {
       textMirror.innerHTML = renderHighlightedHtml(text.value, span.start, span.end);
-      textMirror.scrollTop = text.scrollTop;
+      if (textTop) textMirror.scrollTop = textTop;
     }
   }
 }
