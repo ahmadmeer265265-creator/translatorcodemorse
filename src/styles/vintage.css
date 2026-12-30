@@ -145,7 +145,8 @@ html[data-translator-home] body.flex { display: block; }
 .vt:has([data-swap]:disabled) .vt-field { height: 64px; }
 .vt [data-mic-bar] { height: 100%; background: var(--accent); }
 .vt-home [hidden] { display: none !important; }
-.vt-hero p span+span { display: none; }
+.vt-tip { margin: 16px 0 0; color: var(--muted); font-size: 15px; text-align: center; }
+.vt-tip + .vt-examples { margin-top: 12px; }
 .vt-home input[type=range] { accent-color: var(--accent); }
 .vt [data-mic-shell] input { accent-color: var(--accent); }
 .vt [data-tap-pad][data-pressed=true] { background: var(--accent); color: var(--on-accent); }
@@ -177,15 +178,16 @@ html[data-translator-home] body.flex { display: block; }
   #main { width: calc(100% - 36px); }
   .vt-hero {
     grid-template-columns: 55% 45%; align-items: center; min-height: 115px;
-    padding: 13px 0 17px;
+    padding: 9px 0 13px;
   }
   #main .vt-hero h1 { font-size: clamp(27px,8.75vw,48px); max-width: 5.75em; line-height: .98; margin: 6px 0 0; letter-spacing: -.029em; }
   /* Crop the same 310 × 165 detail of the key without waiting for JS. */
   .vt-art { position: relative; transform: none; width: 100%; max-width: 203px; grid-area: 1/2; justify-self: end; aspect-ratio: 310/165; overflow: hidden; top: auto; right: auto; }
   .keyart { position: absolute; width: 143.871%; max-width: none; left: -24.194%; top: -2.424%; }
-  .vt-hero p { grid-column: 1/-1; font-size: 14px; line-height: 1.2; letter-spacing: -.09px; margin-top: 3px; max-width: none; }
-  .vt-hero p span:first-child,.vt-top span,.vt-examples span { display: none; }
-  .vt-hero p span+span { display: inline; }
+  .vt-hero p { grid-column: 1/-1; font-size: 14px; line-height: 1.35; letter-spacing: -.09px; margin-top: 5px; max-width: none; text-wrap: pretty; }
+  .vt-top span,.vt-examples span { display: none; }
+  .vt-tip { margin-top: 13px; font-size: 13px; }
+  .vt-tip + .vt-examples { margin-top: 8px; }
   .vt { border-radius: 18px; }
   .vt-top { padding: 0 12px 0 16px; height: 55px; }
   .vt-modes { gap: 20px; }
@@ -257,6 +259,12 @@ html[data-translator-home] body.flex { display: block; }
   .vt-hero { min-height: 105px; padding-block: 10px; }
   #vt-marks b { gap: 2px; margin-right: 8px; }
   #vt-marks i.dah { width: 14px; }
+}
+/* Keep Play on the first screen of a short phone. */
+@media(max-width: 767px) and (max-height: 700px) {
+  .vt-hero { padding: 6px 0 9px; min-height: 0; }
+  .vt [data-panel=text] .vt-field { height: 52px; }
+  .vt [data-panels] [data-panel]:nth-child(2) { padding-top: 9px; padding-bottom: 12px; }
 }
 @media(min-width: 768px) and (max-width: 940px) {
   #vt-marks b { margin-right: 9px; gap: 3px; height: 34px; }
