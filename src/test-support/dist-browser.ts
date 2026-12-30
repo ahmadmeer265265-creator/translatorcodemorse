@@ -23,7 +23,7 @@ export interface DistBrowser {
 }
 
 /** Serves the built site and opens a browser, so tests see what visitors get. Build first. */
-export async function openDist(): Promise<DistBrowser> {
+export async function openDist(args: string[] = []): Promise<DistBrowser> {
   if (!existsSync(DIST)) throw new Error('dist/ missing: run pnpm build first');
   const server = http.createServer((req, res) => {
     let name = decodeURIComponent((req.url || '/').split('?')[0]!);
@@ -38,7 +38,7 @@ export async function openDist(): Promise<DistBrowser> {
     }
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args });
   const { port } = server.address() as AddressInfo;
   return {
     browser,
