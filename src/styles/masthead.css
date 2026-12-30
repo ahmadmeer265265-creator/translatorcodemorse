@@ -155,8 +155,11 @@ html[data-edition] body.font-sans {
   border: solid;
   border-width: 0 1.5px 1.5px 0;
 }
+#trip .narrow {
+  display: none;
+}
 #trip .more[open] summary,
-#trip .more:has([aria-current]) summary {
+#trip .more:has([aria-current]:not(.narrow)) summary {
   color: var(--accent);
 }
 #trip .directory {
@@ -229,6 +232,7 @@ html[data-edition] body.font-sans {
     sans-serif;
   letter-spacing: -0.05em;
   gap: 9px;
+  min-height: 44px;
   margin-right: auto;
 }
 #trip .logo svg {
@@ -255,11 +259,11 @@ html[data-edition] body.font-sans {
 }
 #trip .theme {
   display: flex;
+  flex: none;
   justify-content: center;
   align-items: center;
-  min-height: 43px;
-  width: 43px;
-  height: 43px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--edge);
   border-radius: 50%;
   background: none;
@@ -281,7 +285,7 @@ html[data-edition] body.font-sans {
   display: block;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1000px) {
   #trip section {
     gap: 14px;
     height: 68px;
@@ -301,17 +305,23 @@ html[data-edition] body.font-sans {
     height: 34px;
     width: 34px;
   }
-  #trip .theme {
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
+}
+@media (max-width: 810px) {
+  #trip .links .wide {
+    display: none;
+  }
+  #trip .directory .narrow {
+    display: flex;
+  }
+  #trip .more:has(.narrow[aria-current]) summary {
+    color: var(--accent);
   }
 }
 @media (max-width: 760px) {
   #trip section {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: 54px 42px;
+    grid-template-rows: 52px 44px;
     height: 96px;
     gap: 0;
   }
@@ -352,7 +362,7 @@ html[data-edition] body.font-sans {
   }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1000px) {
   #trip .more summary::before {
     font-size: 14px;
   }
@@ -373,6 +383,21 @@ html[data-edition] body.font-sans {
   }
   #trip .links > a:first-child {
     padding-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  /* Short labels stay where they are, but answer to a wider touch. */
+  #trip .links > a {
+    position: relative;
+  }
+  #trip .links > a::after {
+    content: '';
+    position: absolute;
+    inset: 0 -7px;
+  }
+  #trip .more summary {
+    margin-left: -8px;
+    padding-left: 8px;
   }
 }
 @media (max-width: 350px) {

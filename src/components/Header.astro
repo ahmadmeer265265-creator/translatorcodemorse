@@ -6,20 +6,20 @@ import '../styles/masthead.css';
 
 const pathname = Astro.url.pathname;
 const posts = await getCollection('blog', ({ data }) => !data.draft);
+// Same destinations as the live header. New sitewide links are a separate decision.
 const mainLinks = [
   ['/', 'Home'],
-  ['/morse-code-audio-translator/', 'Audio Tool'],
-  ['/sos-in-morse-code/', 'SOS Article'],
+  ['/morse-code-audio-translator/', 'Audio'],
+  ['/sos-in-morse-code/', 'SOS'],
   ['/morse-code-alphabet/', 'Alphabet'],
+  ['/morse-code-numbers/', 'Numbers'],
+  ['/morse-code-speed-statistics/', 'Speed'],
 ] as const;
+// Six links and a menu do not fit a phone, so Numbers moves into the menu there.
+const inMenuOnPhones = '/morse-code-numbers/';
 const moreLinks = [
   ...headerToolsNav.filter((item) => !mainLinks.some(([href]) => item.href === href)),
-  { href: '/morse-code-numbers/', label: 'Numbers' },
-  { href: '/morse-code-speed-statistics/', label: 'Speed study' },
-  { href: '/how-morse-code-works/', label: 'How Morse code works' },
-  { href: '/i-love-you-in-morse-code/', label: 'I love you in Morse' },
-  { href: '/yes-in-morse-code/', label: 'Yes in Morse' },
-  { href: '/widgets/', label: 'Widgets' },
+  { href: inMenuOnPhones, label: 'Numbers' },
   ...(posts.length ? [{ href: '/blog/', label: 'Blog' }] : []),
 ];
 ---
@@ -42,17 +42,22 @@ const moreLinks = [
       {mainLinks.map(([href, label]) => (
         <a
           href={href}
-          title={label === 'Audio Tool' ? 'Audio Translator' : undefined}
+          class:list={{ wide: href === inMenuOnPhones }}
+          title={label === 'Audio' ? 'Audio Translator' : undefined}
           aria-current={pathname === href ? 'page' : undefined}
         >
           {label}
         </a>
       ))}
       <details class="more" data-nav-tools>
-        <summary aria-label="More tools and guides" data-label="More">Morse Tools</summary>
+        <summary aria-label="More tools" data-label="More">Morse Tools</summary>
         <div class="directory">
           {moreLinks.map(({ href, label }) => (
-            <a href={href} aria-current={pathname === href ? 'page' : undefined}>
+            <a
+              href={href}
+              class:list={{ narrow: href === inMenuOnPhones }}
+              aria-current={pathname === href ? 'page' : undefined}
+            >
               {label}
             </a>
           ))}
