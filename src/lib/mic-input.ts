@@ -1,3 +1,4 @@
+import { openMicrophone } from './microphone-session';
 import {
   createMicDecoder,
   type MicDecoder,
@@ -36,8 +37,8 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
   const { root, text, morse, announce, showSlash, onOutput, haltAudio } = options;
 
   let decoder: MicDecoder = createMicDecoder({ showSlash: showSlash() });
-  let stream: MediaStream | null = null;
-  let ctx: AudioContext | null = null;
+  /** Set from the tap until the microphone is released, so a pending permission can be cancelled too. */
+  let session: AbortController | null = null;
   let analyser: AnalyserNode | null = null;
   let source: MediaStreamAudioSourceNode | null = null;
   let rafId = 0;
@@ -117,20 +118,9 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     announce(message);
   };
 
-  const stopTracks = () => {
-    if (stream) {
-      for (const track of stream.getTracks()) {
-        try {
-          track.stop();
-        } catch {
-          // ignore
-        }
-      }
-    }
-    stream = null;
-  };
-
-  const teardownAudio = async () => {
+  const teardownAudio = () => {
+    session?.abort();
+    session = null;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
     running = false;
@@ -147,15 +137,6 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     }
     source = null;
     analyser = null;
-    stopTracks();
-    if (ctx) {
-      try {
-        await ctx.close();
-      } catch {
-        // ignore
-      }
-    }
-    ctx = null;
     bar.style.width = '0%';
     meter.setAttribute('aria-valuenow', '0');
   };
@@ -272,11 +253,26 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
       announceNow('A secure connection is required for the microphone.');
       return;
     }
+    const current = new AbortController();
+    session = current;
+    toggle.textContent = 'Starting… Cancel';
+    announceNow('Starting microphone. Allow access if prompted.');
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      });
+      const { ctx, stream } = await openMicrophone(current.signal);
+      if (current.signal.aborted) return;
+      source = ctx.createMediaStreamSource(stream);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      source.connect(analyser);
+      stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+        if (current.signal.aborted) return;
+        stop(true);
+        setError('Microphone disconnected. Check your device and try again.');
+      }, { once: true });
     } catch (err) {
+      if (current.signal.aborted) return;
+      teardownAudio();
+      setListeningUi(false);
       const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: unknown }).name) : '';
       if (name === 'NotAllowedError' || name === 'SecurityError') {
         setError('Microphone access was denied. Allow microphone access in your browser’s site settings to use this mode.');
@@ -288,24 +284,8 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
         setError('Could not start the microphone. Check that no other app is using it and try again.');
         announceNow('Could not start the microphone.');
       }
-      stream = null;
       return;
     }
-
-    const Ctx =
-      window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) {
-      setError('This browser does not support the Web Audio API needed to decode the microphone.');
-      announceNow('Web Audio is not supported.');
-      stopTracks();
-      return;
-    }
-    ctx = new Ctx();
-    await ctx.resume().catch(() => {});
-    source = ctx.createMediaStreamSource(stream);
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    source.connect(analyser);
 
     decoder.reset();
     applyState(decoder.snapshot());
@@ -320,23 +300,25 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     rafId = requestAnimationFrame(tick);
   };
 
-  const stop = async (silent = false) => {
-    if (!running && !stream) return;
-    // Flush any trailing mark/space so the last letter resolves.
-    const now = performance.now();
-    if (markStart !== null) feedMark(now - markStart);
-    if (spaceStart !== null) feedSpace(now - spaceStart);
-    markStart = null;
-    spaceStart = null;
-    decoder.flush();
-    applyState(decoder.snapshot());
-    await teardownAudio();
+  const stop = (silent = false) => {
+    if (!session) return;
+    if (running) {
+      // Flush any trailing mark/space so the last letter resolves.
+      const now = performance.now();
+      if (markStart !== null) feedMark(now - markStart);
+      if (spaceStart !== null) feedSpace(now - spaceStart);
+      markStart = null;
+      spaceStart = null;
+      decoder.flush();
+      applyState(decoder.snapshot());
+    }
+    teardownAudio();
     setListeningUi(false);
     if (!silent) announceNow('Stopped listening.');
   };
 
   toggle.addEventListener('click', () => {
-    if (running) void stop();
+    if (session) stop();
     else void start();
   });
 
@@ -347,8 +329,10 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
   // Stop the mic if the tab is hidden while listening (covers navigation
   // away / minimize), so the microphone is never held in the background.
   const onVisibility = () => {
-    if (document.visibilityState === 'hidden' && running) void stop(true);
+    if (document.visibilityState === 'hidden') stop(true);
   };
+  const onPageHide = () => stop(true);
+  window.addEventListener('pagehide', onPageHide);
   document.addEventListener('visibilitychange', onVisibility);
 
   marksEl.textContent = ' ';
@@ -358,8 +342,9 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
       toggle.focus();
     },
     destroy() {
+      window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onVisibility);
-      void stop(true);
+      stop(true);
       shell.remove();
     },
     clear() {

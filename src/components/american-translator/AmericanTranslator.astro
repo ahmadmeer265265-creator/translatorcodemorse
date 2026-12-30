@@ -235,6 +235,7 @@ import '../../styles/american-translator.css';
     notationWarning,
     unsupportedWarning,
   } from '../../lib/american-translator-ui';
+  import { openMicrophone } from '../../lib/microphone-session';
   import {
     americanPuzzleUrl,
     americanShareUrl,
@@ -382,12 +383,11 @@ import '../../styles/american-translator.css';
     };
 
     let decoder = createAmericanMicDecoder();
-    let stream: MediaStream | null = null;
-    let ctx: AudioContext | null = null;
+    // Set from the tap until the microphone is released, so a pending permission can be cancelled too.
+    let mic: AbortController | null = null;
     let analyser: AnalyserNode | null = null;
     let source: MediaStreamAudioSourceNode | null = null;
     let rafId = 0;
-    let running = false;
     let markStart: number | null = null;
     let spaceStart: number | null = null;
     let sampleBuf: Float32Array<ArrayBuffer> | null = null;
@@ -399,39 +399,34 @@ import '../../styles/american-translator.css';
     };
 
     const setListening = (on: boolean) => {
-      running = on;
       micButton.setAttribute('aria-pressed', on ? 'true' : 'false');
       micButton.textContent = on ? 'Stop listening' : 'Start listening';
     };
 
-    const stopTracks = () => {
-      stream?.getTracks().forEach((track) => track.stop());
-      stream = null;
-      source?.disconnect();
-      source = null;
-      analyser = null;
-      if (ctx) void ctx.close().catch(() => {});
-      ctx = null;
-    };
-
     const stopMic = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
+      if (!mic) return;
+      cancelAnimationFrame(rafId);
       const now = performance.now();
       if (markStart !== null) decoder.push({ type: 'mark', durationMs: now - markStart });
       if (spaceStart !== null) decoder.push({ type: 'space', durationMs: now - spaceStart });
       markStart = null;
       spaceStart = null;
-      const state = decoder.flush();
-      if (running || state.text) applyHeard(state.text, state.morse);
-      stopTracks();
+      if (analyser) {
+        const state = decoder.flush();
+        applyHeard(state.text, state.morse);
+      }
+      source?.disconnect();
+      source = null;
+      mic.abort();
+      mic = null;
+      analyser = null;
       setListening(false);
       meterBar.style.width = '0';
       meter.setAttribute('aria-valuenow', '0');
     };
 
     const tick = (now: number) => {
-      if (!running || !analyser) return;
+      if (!analyser) return;
       if (!sampleBuf || sampleBuf.length !== analyser.fftSize) sampleBuf = new Float32Array(analyser.fftSize);
       analyser.getFloatTimeDomainData(sampleBuf);
       const level = rms(sampleBuf);
@@ -461,7 +456,6 @@ import '../../styles/american-translator.css';
     const startMic = async () => {
       showAlert(micError, '');
       stopPlayback();
-      stopMic();
       if (!navigator.mediaDevices?.getUserMedia) {
         showAlert(micError, micErrorMessage('unsupported'));
         return;
@@ -470,49 +464,46 @@ import '../../styles/american-translator.css';
         showAlert(micError, micErrorMessage('insecure'));
         return;
       }
+      const current = new AbortController();
+      mic = current;
+      micButton.textContent = 'Starting… Cancel';
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        });
+        const { ctx, stream } = await openMicrophone(current.signal);
+        if (current.signal.aborted) return;
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        source = ctx.createMediaStreamSource(stream);
+        source.connect(analyser);
+        stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+          if (!current.signal.aborted) stopMic();
+        }, { once: true });
       } catch (error) {
-        const name = error instanceof DOMException ? error.name : '';
-        showAlert(micError, micErrorMessage(micErrorKind(name)));
-        stream = null;
+        if (current.signal.aborted) return;
+        stopMic();
+        showAlert(micError, micErrorMessage(micErrorKind(error instanceof DOMException ? error.name : '')));
         return;
       }
-      const AudioCtx =
-        window.AudioContext ??
-        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) {
-        showAlert(micError, micErrorMessage('unsupported'));
-        stopTracks();
-        return;
-      }
-      ctx = new AudioCtx();
-      await ctx.resume().catch(() => {});
-      source = ctx.createMediaStreamSource(stream);
-      analyser = ctx.createAnalyser();
-      analyser.fftSize = 1024;
-      source.connect(analyser);
       decoder = createAmericanMicDecoder();
-      decoder.reset();
       applyHeard('', '');
       fileName.textContent = '';
-      markStart = null;
-      spaceStart = null;
       setListening(true);
       rafId = requestAnimationFrame(tick);
     };
 
     micButton.addEventListener('click', () => {
-      if (running) stopMic();
+      if (mic) stopMic();
       else void startMic();
+    });
+    // The microphone never stays on where the visitor cannot see it.
+    root.querySelectorAll('[name="am-view"]').forEach((input) => input.addEventListener('change', stopMic));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopMic();
     });
 
     const readFile = async (file: File) => {
       showAlert(fileError, '');
       stopPlayback();
-      if (running) stopMic();
+      stopMic();
       if (!isAudioFileName(file.name)) {
         showAlert(fileError, fileErrorMessage('type', file.name));
         return;
@@ -711,7 +702,7 @@ import '../../styles/american-translator.css';
       if (starting) return;
       starting = true;
       try {
-        if (running) stopMic();
+        stopMic();
         stopPlayback();
         const token = playToken;
         const timeline = buildAmericanTimeline(morseEl.value, clampSpeed(Number(speedInput.value)));
@@ -1012,7 +1003,7 @@ import '../../styles/american-translator.css';
 
     window.addEventListener('pagehide', () => {
       stopPlayback();
-      if (running) stopMic();
+      stopMic();
     });
   }
 </script>
