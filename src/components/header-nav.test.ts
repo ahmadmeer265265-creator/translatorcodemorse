@@ -105,8 +105,8 @@ describe('header nav structure', () => {
     const html = await container.renderToString(Header as never);
     const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
     // On a phone the second word is hidden from sight only, so it stays part of the link.
-    expect(nav).toContain('<span>Audio<span class="rest"> Tool</span></span>');
-    expect(nav).toContain('<span>SOS<span class="rest"> Article</span></span>');
+    expect(nav).toMatch(/<span[^>]*>Audio<span class="rest"[^>]*> Tool<\/span><\/span>/);
+    expect(nav).toMatch(/<span[^>]*>SOS<span class="rest"[^>]*> Article<\/span><\/span>/);
     const links = (part: string) => [...part.replace(/<\/?span[^>]*>/g, '').matchAll(/<a[^>]*href="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/g)].map(([, href, label]) => [href, label]);
     const [bar, more] = nav.split('<details') as [string, string];
     expect(links(bar)).toEqual([
