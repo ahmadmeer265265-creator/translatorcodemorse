@@ -187,7 +187,7 @@ const code = 'font-mono tracking-wide';
   <section class="cv grid gap-3">
     <h2 id="guide-formats" class={h2}>Which Type of Image You Can Upload</h2>
     <p>This tool works with most images that contain Morse, but the type of image changes how clean the result is. Below are the details:</p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Types of image, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -417,7 +417,7 @@ const code = 'font-mono tracking-wide';
   <section class="cv grid gap-3">
     <h2 id="guide-examples" class={h2}>Some Examples</h2>
     <p>Try these examples to see how the tool reads a clean image.</p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Examples, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -466,11 +466,11 @@ const code = 'font-mono tracking-wide';
       Reading Morse by eye is a real skill, and a useful one. But when the source is a photo and you just need the
       message, the decoder gets there faster.
     </p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Image decoder and decoding by hand, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
-            <th class={thClass} scope="col"></th>
+            <th class={thClass} scope="col"><span class="sr-only">Compared</span></th>
             <th class={thClass} scope="col">Image decoder</th>
             <th class={thClass} scope="col">Decoding by hand</th>
           </tr>
@@ -602,7 +602,7 @@ const code = 'font-mono tracking-wide';
       <a class={link} href="/morse-code-numbers/">Morse code numbers chart</a>.
     </p>
     <h3 class={h3}>Letters</h3>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Letters, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -630,7 +630,7 @@ const code = 'font-mono tracking-wide';
       </table>
     </div>
     <h3 class={h3}>Numbers</h3>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Numbers, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -656,7 +656,7 @@ const code = 'font-mono tracking-wide';
       6 is one dash and four dots, 9 is four dashes and one dot. 0 is five dashes, the mirror of 5's five dots.
     </p>
     <h3 class={h3}>Punctuation</h3>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Punctuation, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>

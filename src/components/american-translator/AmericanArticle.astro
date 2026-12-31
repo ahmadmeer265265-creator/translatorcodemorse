@@ -244,7 +244,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
         O is not I, and C is not IE. The pause inside the letter is what makes them different.
       </figcaption>
     </figure>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Letters, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -312,7 +312,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       mark there, but in American Morse it is a period. And <code class={codeClass}>-..-.</code>, a slash in
       International Morse, is the question mark here.
     </p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Punctuation, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -403,11 +403,11 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       settled in 1912. US landline companies kept American Morse anyway, partly because it sent faster and they didn’t
       want to retrain their operators.
     </p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="The differences, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
-            <th class={thClass} scope="col"></th>
+            <th class={thClass} scope="col"><span class="sr-only">Compared</span></th>
             <th class={thClass} scope="col">American Morse</th>
             <th class={thClass} scope="col">International Morse</th>
           </tr>
@@ -456,7 +456,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       In the table below, = is the long dash for L, and a gap inside a code is a real pause. So . . (O) is two dots with
       a pause between them, not the letter I (..).
     </p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Letters that are different, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
@@ -479,7 +479,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       </table>
     </div>
     <p>The real danger is overlap. These five patterns exist in both codes, but they point to different characters.</p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" role="region" aria-label="Patterns with two meanings, table" tabindex="0">
       <table class={tableClass}>
         <thead>
           <tr>
