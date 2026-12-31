@@ -1,4 +1,5 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
 /**
  * Editable homepage article (below the translator).
  * Untouched original: docs/article-source.txt
@@ -32,36 +33,11 @@ const imgClass = 'block h-auto w-full';
 const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
 ---
 
-<div class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
-  <figure class={`${figure} article-feature`} data-article-feature>
-    <template data-theme-src="light">
-      <Image
-        src={featuredLight}
-        alt={featureAltLight}
-        widths={[480, 768, 1200]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-        data-theme-src="light"
-      />
-    </template>
-    <template data-theme-src="dark">
-      <Image
-        src={featuredDark}
-        alt={featureAltDark}
-        widths={[480, 768, 1200]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-        data-theme-src="dark"
-      />
-    </template>
-    <div class="article-feature-slot" data-theme-slot></div>
-  </figure>
+<GuideLayout title="Translator guide" kind="home" timing links={[['guide-origins','A brief history'],['guide-about','About the translator'],['guide-how-to','Using the translator'],['guide-learn','Learning Morse code'],['guide-phrases','Common messages'],['guide-timing','Morse timing'],['guide-tap','Tap input'],['guide-mistakes','Common mistakes'],['guide-faq','FAQs']]}>
+
+  
   <section class="cv grid gap-3">
-    <h2 class={h2}>A Brief Origin of Morse Code</h2>
+    <h2 id="guide-origins" class={h2}>A Brief Origin of Morse Code</h2>
     <p>
       In the 1830s, Samuel Morse and his colleague Alfred Vail took initiative about Morse code for electric telegraph
       and developed a proper system of dots and dashes in 1837 and finally revealed it publicly in 1838. In 1844, Samuel
@@ -84,12 +60,13 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>About Morse Code Translator</h2>
+    <h2 id="guide-about" class={h2}>About Morse Code Translator</h2>
     <p>
       A Morse Code Translator is an online Morse code converter that turns simple text into Morse code — dots and dashes.
       In Morse code, short beeps are known as dots (“dits”) and long beeps are called dashes (“dahs”). You can also
       convert Morse code back into simple English text, which means a message can be coded and decoded with a few easy
-      steps with a Morse code translator.
+      steps with a Morse code translator. This free Morse code converter handles text to Morse code and Morse code to
+      text, and plays the result as sound.
     </p>
     <p>
       In Morse code, there is a unique sequence of dots and dashes for every letter, number and punctuation. Characters
@@ -109,7 +86,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
        sections together as they approach the viewport. -->
   <div class="cv grid gap-10 guide-sections">
   <section class="cv cv-use grid gap-3">
-    <h2 class={h2}>How to Use Our Morse Code Translator</h2>
+    <h2 id="guide-how-to" class={h2}>How to Use Our Morse Code Translator</h2>
     <p>It takes only a few seconds. Here is how to convert text to Morse code and Morse code to text.</p>
     <DemoVideo />
     <ol class="grid list-decimal gap-3 pl-5">
@@ -153,7 +130,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How to Learn Morse Code Step by Step</h2>
+    <h2 id="guide-learn" class={h2}>How to Learn Morse Code Step by Step</h2>
     <p>
       There is no need to memorize a chart to learn Morse code. The best way is to learn it as sound and rhythm, not as a
       picture of dots and dashes.
@@ -291,7 +268,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Common Morse Code Messages</h2>
+    <h2 id="guide-phrases" class={h2}>Common Morse Code Messages</h2>
     <p>Try typing, tapping, or flashing these:</p>
     <div class="overflow-x-auto">
       <table class={tableClass}>
@@ -341,7 +318,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Morse Code Timing Explained: Dots, Dashes & Gaps</h2>
+    <h2 id="guide-timing" class={h2}>Morse Code Timing Explained: Dots, Dashes & Gaps</h2>
     <TimingBlock />
   </section>
 
@@ -684,7 +661,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Tap Input Mode: Send Morse Code with a Tap</h2>
+    <h2 id="guide-tap" class={h2}>Tap Input Mode: Send Morse Code with a Tap</h2>
     <p>
       If you want to write Morse code manually, you can switch to the tap input mode. There are three input methods:
       mouse click, tapping a touch screen or the spacebar on a keyboard.
@@ -720,7 +697,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Common Mistakes When Translating Morse Code</h2>
+    <h2 id="guide-mistakes" class={h2}>Common Mistakes When Translating Morse Code</h2>
     <p>If your result looks wrong, the problem could be in the input. Check these five things first:</p>
     <ul class="grid list-disc gap-2 pl-5">
       <li>
@@ -789,7 +766,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv cv-faq grid gap-3">
-    <h2 class={h2}>Frequently Asked Questions</h2>
+    <h2 id="guide-faq" class={h2}>Frequently Asked Questions</h2>
     <div class="grid gap-4">
       {
         homeFaqs.map((item) => (
@@ -809,6 +786,33 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   </div>
+  <figure class={`${figure} article-feature`} data-article-feature>
+    <template data-theme-src="light">
+      <Image
+        src={featuredLight}
+        alt={featureAltLight}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 640px) 100vw, 928px"
+        loading="lazy"
+        decoding="async"
+        class={imgClass}
+        data-theme-src="light"
+      />
+    </template>
+    <template data-theme-src="dark">
+      <Image
+        src={featuredDark}
+        alt={featureAltDark}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 640px) 100vw, 928px"
+        loading="lazy"
+        decoding="async"
+        class={imgClass}
+        data-theme-src="dark"
+      />
+    </template>
+    <div class="article-feature-slot" data-theme-slot></div>
+  </figure>
   <RelatedPages
     heading="More Morse tools"
     links={[
@@ -841,4 +845,5 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       { href: '/widgets/', label: 'Free Morse code widgets for your website' },
     ]}
   />
-</div>
+
+</GuideLayout>

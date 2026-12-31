@@ -100,6 +100,33 @@ describe('header nav structure', () => {
     expect(translator).not.toContain('site-header-nav');
   });
 
+  it('shows Home, Audio Tool, SOS Article, Alphabet and More, and every other page under More', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Header as never);
+    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+    const links = (part: string) => [...part.matchAll(/<a[^>]*href="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/g)].map(([, href, label]) => [href, label]);
+    const [bar, more] = nav.split('<details') as [string, string];
+    expect(links(bar)).toEqual([
+      ['/', 'Home'],
+      ['/morse-code-audio-translator/', 'Audio Tool'],
+      ['/sos-in-morse-code/', 'SOS Article'],
+      ['/morse-code-alphabet/', 'Alphabet'],
+    ]);
+    expect(more).toContain('data-label="More"');
+    expect(links(more).map(([href]) => href)).toEqual([
+      '/morse-code-image-translator/',
+      '/american-morse-code-translator/',
+      '/morse-code-machine/',
+      '/morse-code-numbers/',
+      '/morse-code-speed-statistics/',
+      '/how-morse-code-works/',
+      '/i-love-you-in-morse-code/',
+      '/yes-in-morse-code/',
+      '/widgets/',
+      ...links(more).map(([href]) => href!).filter((href) => href === '/blog/'),
+    ]);
+  });
+
   it('gives enabled buttons a pointer cursor without changing disabled ones', () => {
     const css = readFileSync(path.join(ROOT, 'src/styles/global.css'), 'utf8');
     expect(css).toMatch(/button:not\(:disabled\)[\s\S]*cursor:\s*pointer/);

@@ -1,5 +1,5 @@
 ---
-import ReadingAside from '../components/ReadingAside.astro';
+import GuideLayout from '../components/GuideLayout.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/yes-in-morse-code-featured-dark.webp';
 import featuredLight from '../assets/brand/yes-in-morse-code-featured.webp';
@@ -106,16 +106,9 @@ if (webPage) webPage.image = imageUrl;
     <h1 class="text-3xl font-semibold tracking-tight">Yes <em>in</em> <span>Morse Code</span></h1>
     <span slot="deck">Hear the three letters together, or follow each mark as it plays.</span>
   </ReadingHeader>
-  <article class="reading grid" data-section="flag">
-    <div class="reading-label">Signal notes</div>
-    <ReadingAside timing>
-      <div class="rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8">
-        <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
-      </div>
-    </ReadingAside>
-
+  <GuideLayout title="Signal notes" kind="yes" timing="full" links={[['section-1','The pattern for yes'],['section-2','Y, E and S'],['section-3','Yes and no'],['section-4','Yes in American Morse'],['section-5','Sending without sound'],['section-6','The letter C shortcut'],['section-7','Flag C at sea'],['section-8','Roger and yes'],['section-9','Other languages'],['section-10','Try it yourself'],['section-11','FAQs']]}>
     <section class="grid gap-3">
-      <h2 class={h2}>What Is "Yes" in Morse Code?</h2>
+      <h2 id="section-1" class={h2}>What Is "Yes" in Morse Code?</h2>
       <p>
         "Yes" in Morse code comes out as <span class={codeClass}>-.-- . ...</span>, three letters sent one after another. Each one is a short burst of dits and dahs, with a brief pause marking where one letter ends and the next begins. Said out loud, the whole thing takes about a second and a half at a typical 20 WPM practice speed.
       </p>
@@ -128,7 +121,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Breaking Down Y, E, S</h2>
+      <h2 id="section-2" class={h2}>Breaking Down Y, E, S</h2>
       <p>
         Y is dah dit dah dah, which makes it one of the longer letters in the alphabet. Only a handful of letters run four marks long, and Y sits among them alongside letters like Q and X. That length is no accident. Samuel Morse and Alfred Vail assigned shorter codes to the letters English uses most often, so a letter that shows up less frequently in ordinary writing, like Y, ended up with a longer pattern to send.
       </p>
@@ -144,7 +137,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Yes and No in Morse Code</h2>
+      <h2 id="section-3" class={h2}>Yes and No in Morse Code</h2>
       <p>If you need both answers, here they are side by side, spelled out and as the one-letter short form operators use:</p>
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left text-base">
@@ -175,7 +168,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Is "Yes" the Same in American Morse Code?</h2>
+      <h2 id="section-4" class={h2}>Is "Yes" the Same in American Morse Code?</h2>
       <p>
         No, it is not. The International Morse most people learn today gives "yes" as <span class={codeClass}>-.-- . ...</span>, but American Morse, the older code once used on U.S. telegraph lines, spells out the same word differently: <span class={codeClass}>.. .. / . / ...</span> That difference traces back to a single letter, since the two codes only disagree on how Y is built.
       </p>
@@ -188,7 +181,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>How to Send "Yes" Without Sound</h2>
+      <h2 id="section-5" class={h2}>How to Send "Yes" Without Sound</h2>
       <p>
         Morse code was never only a sound. A dot is just a short signal and a dash is a long one, so anything capable of holding two different durations can carry the message, whether that is a beam of light, a tap on a surface, or a hand gesture held a beat longer than the last one. None of this needs special equipment, which is exactly why it has stayed useful in situations where sound alone will not reach someone.
       </p>
@@ -204,7 +197,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>The Telegraph Shorthand for "Yes": the Letter C</h2>
+      <h2 id="section-6" class={h2}>The Telegraph Shorthand for "Yes": the Letter C</h2>
       <p>
         Spelling out Y-E-S takes eight marks, and telegraph operators were paid to move messages quickly, not to spell things out in full. A shorthand grew up around the busiest telegraph lines as a result, and for a plain "yes," the shortcut that stuck was a single letter: C. It survived the jump from landline telegraphy into radio and ham operating, and it is still the one most operators reach for today.
       </p>
@@ -217,7 +210,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>"Yes" at Sea: the International Code of Signals Flag C</h2>
+      <h2 id="section-7" class={h2}>"Yes" at Sea: the International Code of Signals Flag C</h2>
       <p>
         Sailors have their own version of the same shortcut, and it uses the same letter. In the International Code of Signals, a system ships have used since the 1800s to communicate across language barriers, a single flag known as Charlie means exactly one thing: yes, or affirmative. A sailor who wants a fast confirmation does not spell anything out. They just raise the C flag, and any ship nearby, whatever language its crew speaks, reads the same answer.
       </p>
@@ -230,7 +223,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Is "Roger" the Same as "Yes" in Morse Code?</h2>
+      <h2 id="section-8" class={h2}>Is "Roger" the Same as "Yes" in Morse Code?</h2>
       <p>
         A lot of people assume "Roger" means yes, mostly because of how often it turns up in movies right after someone asks a question. It does not. In both aviation and military radio procedure, Roger only confirms that a message was received and understood. It says nothing about whether the person receiving it agrees, will comply, or is answering yes to anything at all.
       </p>
@@ -243,7 +236,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>"Yes" in Other Languages, in Morse Code</h2>
+      <h2 id="section-9" class={h2}>"Yes" in Other Languages, in Morse Code</h2>
       <p>
         Morse code itself does not care which language a message is in. It only has codes for the 26 letters of the Latin alphabet, plus digits and a handful of punctuation marks, so any word built from those same letters can be sent exactly the way English words are, letter by letter. The catch is accented characters. Standard international Morse was built for plain English letters, so a word like the French "oui" or the Spanish "sí" gets sent using the base letters only, with any accent simply dropped.
       </p>
@@ -265,7 +258,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Try "Yes" Yourself</h2>
+      <h2 id="section-10" class={h2}>Try "Yes" Yourself</h2>
       <p>
         Reading about Morse code and actually using it are two different skills, and the gap between them closes fast once you start pressing buttons instead of just looking at a chart. Every method covered in this article, spelling the word out, sending it as C, flashing it, tapping it, is available right now without installing anything or owning a single piece of equipment. None of it needs a radio, a telegraph key, or any hardware at all, just whatever device you are already reading this on.
       </p>
@@ -281,7 +274,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv cv-faq grid gap-3">
-      <h2 class={h2}>Frequently Asked Questions</h2>
+      <h2 id="section-11" class={h2}>Frequently Asked Questions</h2>
       <div class="grid gap-4">
         {
           faqs.map((item) => (
@@ -294,8 +287,10 @@ if (webPage) webPage.image = imageUrl;
       </div>
     </section>
 
+    <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
+
     <section class="grid gap-3">
-      <h2 class={h2}>Related Tools</h2>
+      <h2 id="section-12" class={h2}>Related Tools</h2>
       <p>
         If "yes" has caught your interest, a few other tools and pages on this site build on what you've practiced here:
       </p>
@@ -327,5 +322,5 @@ if (webPage) webPage.image = imageUrl;
       </ul>
     </section>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Yes in Morse Code' }]} />
-  </article>
+  </GuideLayout>
 </BaseLayout>

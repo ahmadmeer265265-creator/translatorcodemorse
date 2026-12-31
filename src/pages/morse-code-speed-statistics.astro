@@ -1,4 +1,5 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import RelatedPages from '../components/RelatedPages.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -43,7 +44,7 @@ const speedRows = [
     <h1 class="speed-h1">How Fast Does the World Actually Send Morse Code?</h1>
     <span slot="deck">We measured real Morse code recorded by the Reverse Beacon Network, across five weeks between December 2025 and November 2026. The answer is slower, and steadier, than most people guess.</span>
   </ReadingHeader>
-  <article class="speed-study">
+  <div class="speed-study">
 
     <div class="speed-hero speed-reveal speed-reveal--hero">
       <div class="speed-hero__glow" aria-hidden="true"></div>
@@ -75,9 +76,11 @@ const speedRows = [
         <p class="speed-card__label">The median station's speed in every single week</p>
       </div>
     </div>
+  </div>
 
+  <GuideLayout title="Speed study" kind="speed" links={[['guide-summary','The short version'],['guide-findings','Key findings'],['guide-spread','Where speeds fall'],['guide-bands','Speed by band'],['guide-continents','Speed by continent'],['guide-people','How fast people can send'],['guide-learning','If you are learning'],['guide-method','How we measured this'],['guide-cite','Cite this study']]}>
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>The short version</h2>
+      <h2 id="guide-summary" class={h2}>The short version</h2>
       <div class="speed-prose">
         <p>
           The typical station on the bands sends Morse code at about <strong>24 words per minute</strong>. That figure is
@@ -95,7 +98,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>Key findings</h2>
+      <h2 id="guide-findings" class={h2}>Key findings</h2>
       <ul class="speed-findings">
         <li>
           <strong>The middle is comfortable:</strong> half of all stations send between 19.5 and 28 WPM. Only 1 station
@@ -142,7 +145,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>Where the transmissions fall</h2>
+      <h2 id="guide-spread" class={h2}>Where the transmissions fall</h2>
       <p>Share of all 16.7 million spots, by sending speed:</p>
       <div class="speed-chart">
         {
@@ -164,7 +167,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>Speed by band</h2>
+      <h2 id="guide-bands" class={h2}>Speed by band</h2>
       <div class="speed-table-wrap">
         <table class="speed-table">
           <thead>
@@ -258,7 +261,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>Speed by continent</h2>
+      <h2 id="guide-continents" class={h2}>Speed by continent</h2>
       <div class="speed-table-wrap">
         <table class="speed-table">
           <thead>
@@ -323,7 +326,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>How fast can people send Morse code?</h2>
+      <h2 id="guide-people" class={h2}>How fast can people send Morse code?</h2>
       <p>
         On the air, 40 WPM is already rare: fewer than 1 in 100 spots in this study reach it. That shows everyday sending,
         not the limit of what people can do.
@@ -337,7 +340,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>What this means if you are learning Morse code</h2>
+      <h2 id="guide-learning" class={h2}>What this means if you are learning Morse code</h2>
       <p>
         Learners often imagine the bands are full of operators sending far faster than they could ever copy. The data
         says otherwise.
@@ -372,7 +375,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>How we measured this (methodology)</h2>
+      <h2 id="guide-method" class={h2}>How we measured this (methodology)</h2>
       <div class="speed-method">
         <p>
           <strong>Data.</strong> Every figure comes from the Reverse Beacon Network's public archive of spots: automated
@@ -412,7 +415,7 @@ const speedRows = [
     </section>
 
     <section class="speed-section speed-reveal">
-      <h2 class={h2}>Cite this study</h2>
+      <h2 id="guide-cite" class={h2}>Cite this study</h2>
       <p>Cite this study: {PUBLISHER_NAME} / translatorcodemorse.com</p>
       <p class="speed-cite">
         {PUBLISHER_NAME}, “How fast does the world actually send Morse code?”, translatorcodemorse.com, November 2026. Based on
@@ -430,7 +433,6 @@ const speedRows = [
       </p>
     </section>
 
-    <div class="speed-column">
       <RelatedPages
         links={[
           { href: '/', label: 'Translate text to Morse code' },
@@ -438,8 +440,7 @@ const speedRows = [
           { href: '/morse-code-audio-translator/', label: 'Decode Morse audio to text' },
         ]}
       />
-    </div>
-  </article>
+  </GuideLayout>
 </BaseLayout>
 
 <style>
@@ -452,7 +453,6 @@ const speedRows = [
     line-height: 1.75;
   }
 
-  .speed-column,
   .speed-section,
   .speed-prose {
     min-width: 0;

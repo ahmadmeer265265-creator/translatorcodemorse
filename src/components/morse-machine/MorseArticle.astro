@@ -1,4 +1,5 @@
 ---
+import GuideLayout from '../GuideLayout.astro';
 import { Image } from 'astro:assets';
 import featuredImage from '../../assets/brand/morse-machine-featured.webp';
 import { MACHINE_OG_IMAGE_ALT } from '../../lib/morse-machine-ui';
@@ -12,22 +13,9 @@ const thClass = 'border-b border-line bg-surface px-3 py-2 font-semibold';
 const tdClass = 'border-b border-line px-3 py-2 align-top';
 ---
 
-<article class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
-  <figure class="overflow-hidden rounded-xl border border-line bg-surface">
-    <Image
-      src={featuredImage}
-      alt={MACHINE_OG_IMAGE_ALT}
-      width={1200}
-      height={630}
-      widths={[480, 768, 1200]}
-      sizes="(max-width: 640px) 100vw, 928px"
-      loading="lazy"
-      decoding="async"
-      class="block h-auto w-full"
-    />
-  </figure>
+<GuideLayout title="Machine guide" kind="machine" links={[['guide-about','Key and keyer simulator'],['guide-scouts','The Boy Scouts’ machine'],['guide-what','What a Morse machine is'],['guide-using','Using this machine'],['guide-works','How it works'],['guide-types','Types of keys and keyers'],['guide-history','History'],['guide-build','Build your own key'],['guide-steps','Step by step'],['guide-kids','Kids and Scouts'],['guide-today','Morse code today'],['guide-faq','FAQs']]}>
   <section class="cv grid gap-3">
-    <h2 class={h2}>Morse Code Machine: Free Online Key and Keyer Simulator</h2>
+    <h2 id="guide-about" class={h2}>Morse Code Machine: Free Online Key and Keyer Simulator</h2>
     <p>
       A Morse code machine is any device or tool you use to send Morse code by hand, from a brass telegraph key to a
       free online simulator. This page lets you tap out dots and dashes, practice by ear, and check your own sending. It
@@ -37,7 +25,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Whatever Happened to the Boy Scouts' "Morse Code Machine"?</h2>
+    <h2 id="guide-scouts" class={h2}>Whatever Happened to the Boy Scouts' "Morse Code Machine"?</h2>
     <p>
       If you typed "Morse code machine" into Google and ended up here, you might be looking for something very specific.
       Years ago, the Boy Scouts' Boys' Life website, now Scoutlife.org, had a free Flash game with exactly that name. It
@@ -78,7 +66,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>What Is a Morse Code Machine?</h2>
+    <h2 id="guide-what" class={h2}>What Is a Morse Code Machine?</h2>
     <p>
       "Morse code machine" is one of those terms that means slightly different things depending on who's using it.
       Sometimes it refers to an actual piece of hardware, a physical switch or lever an operator presses to send dots
@@ -170,7 +158,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Using This Morse Code Machine & Keyer</h2>
+    <h2 id="guide-using" class={h2}>Using This Morse Code Machine & Keyer</h2>
     <p>
       The tool at the top of this page isn't just one thing. It works as a tap key you can use right now, a practice
       trainer that tests your ear, and a way to check how accurately you can send a message yourself. You can switch
@@ -245,7 +233,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How Does a Morse Code Machine Work?</h2>
+    <h2 id="guide-works" class={h2}>How Does a Morse Code Machine Work?</h2>
     <p>
       Strip away the wires, the radios, and the apps, and every Morse code machine, old or new, does exactly the same
       job. It takes a deliberate action from a person, turns that action into a precisely timed pulse, and sends that
@@ -282,7 +270,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Types of Morse Code Machines & Keyers</h2>
+    <h2 id="guide-types" class={h2}>Types of Morse Code Machines & Keyers</h2>
     <p>
       "Morse code machine" covers a surprisingly wide range of equipment, from a single metal lever you press by hand to
       software running entirely in a browser tab. Knowing the main types helps you work out which one fits what you want
@@ -411,7 +399,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>History & Invention of the Morse Code Machine</h2>
+    <h2 id="guide-history" class={h2}>History & Invention of the Morse Code Machine</h2>
     <p>
       The tools used to send Morse code have changed almost beyond recognition since the 1840s, moving from pure
       mechanics to electronics to software running in a browser. Looking at that progression in order makes it easier to
@@ -498,7 +486,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Build Your Own Morse Code Key or Keyer at Home</h2>
+    <h2 id="guide-build" class={h2}>Build Your Own Morse Code Key or Keyer at Home</h2>
     <p>
       You don't need to buy anything to try real Morse code with your hands. A working key can be built from things most
       people already have around the house, and a slightly more involved electronic version is a popular weekend project
@@ -546,7 +534,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How to Use a Morse Code Machine (Step-by-Step)</h2>
+    <h2 id="guide-steps" class={h2}>How to Use a Morse Code Machine (Step-by-Step)</h2>
     <p>
       Learning Morse code isn't about memorizing a chart in one sitting, it builds up through a few small steps
       repeated over time. Each step below builds on the last. Here's a practical path using the tool on this page.
@@ -592,7 +580,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Morse Code Machines for Kids & Scouts</h2>
+    <h2 id="guide-kids" class={h2}>Morse Code Machines for Kids & Scouts</h2>
     <p>
       Morse code has a long history in Scouting. Scouts have used it for signaling and advancement for generations, and
       in the mid-1900s it was even required for First Class rank. The Radio merit badge dropped its code requirement in
@@ -632,7 +620,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Is Morse Code Still Used Today?</h2>
+    <h2 id="guide-today" class={h2}>Is Morse Code Still Used Today?</h2>
     <p>
       It's a fair question, especially since most licensing requirements dropped Morse code decades ago. The short
       answer is yes, just in smaller, more specific corners than it used to occupy. Here's where it's actually still in
@@ -678,7 +666,7 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
   </section>
 
   <section class="cv cv-faq grid gap-3">
-    <h2 class={h2}>Frequently Asked Questions</h2>
+    <h2 id="guide-faq" class={h2}>Frequently Asked Questions</h2>
     <div class="grid gap-4">
       {
         machineFaqs.map((item) => (
@@ -697,6 +685,20 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
       }
     </div>
   </section>
+
+  <figure class="overflow-hidden rounded-xl border border-line bg-surface">
+    <Image
+      src={featuredImage}
+      alt={MACHINE_OG_IMAGE_ALT}
+      width={1200}
+      height={630}
+      widths={[480, 768, 1200]}
+      sizes="(max-width: 640px) 100vw, 928px"
+      loading="lazy"
+      decoding="async"
+      class="block h-auto w-full"
+    />
+  </figure>
 
   <section class="cv grid gap-3">
     <h2 class={h2}>Related Tools</h2>
@@ -735,4 +737,4 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
       </li>
     </ul>
   </section>
-</article>
+</GuideLayout>

@@ -119,11 +119,13 @@ describe('I love you in Morse code page', () => {
     const heartAt = afterH1.indexOf('i-love-you-in-morse-code-featured');
     const whatIsAt = afterH1.indexOf('What Is “I Love You” in Morse Code?');
     expect(html).toContain('<h1');
+    const relatedAt = afterH1.indexOf('Related Tools</h2>');
+    // The article opens with its text. The illustration closes it, before the links to other tools.
     expect(introAt).toBeGreaterThan(-1);
-    expect(heartAt).toBeGreaterThan(introAt);
-    expect(whatIsAt).toBeGreaterThan(heartAt);
+    expect(whatIsAt).toBeGreaterThan(introAt);
+    expect(heartAt).toBeGreaterThan(whatIsAt);
+    expect(relatedAt).toBeGreaterThan(heartAt);
     expect(html).toContain('overflow-hidden rounded-xl border border-line bg-surface');
-    expect(html).toContain('rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8');
   });
 
   it('puts every FAQ into JSON-LD word for word, without WebApplication schema', async () => {

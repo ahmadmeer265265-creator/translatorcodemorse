@@ -1,5 +1,5 @@
 ---
-import ReadingAside from '../components/ReadingAside.astro';
+import GuideLayout from '../components/GuideLayout.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -37,8 +37,7 @@ const link = 'text-accent underline underline-offset-4';
   <ReadingHeader scene="mail">
     <h1 class="text-3xl font-semibold tracking-tight">Contact</h1>
   </ReadingHeader>
-  <article class="reading grid" data-section="mail">
-    <div class="reading-label">Get in touch</div>
+  <GuideLayout title="Get in touch" kind="contact" links={[['section-1','What to write to us about'],['section-2','Please do not send'],['section-3','Who runs this site']]}>
     <header class="reading-intro grid gap-3">
       <p>
         You can reach {PUBLISHER_NAME}, the publisher of this site, by email at
@@ -46,10 +45,9 @@ const link = 'text-accent underline underline-offset-4';
         on this site, so email is the only way to reach us. Replies depend on available time.
       </p>
     </header>
-    <ReadingAside />
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What to write to us about</h2>
+      <h2 id="section-1" class="text-2xl font-semibold tracking-tight">What to write to us about</h2>
       <ul class="list-disc space-y-2 pl-5">
         <li>A bug or a wrong result in a tool. Please tell us the page, your browser, your device and what you typed or did.</li>
         <li>A mistake in a chart or an explanation. Please tell us the page and the line.</li>
@@ -60,14 +58,14 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Please do not send</h2>
+      <h2 id="section-2" class="text-2xl font-semibold tracking-tight">Please do not send</h2>
       <p>Please do not send passwords, personal documents or sensitive records. The tools do not need them.</p>
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Who runs this site</h2>
+      <h2 id="section-3" class="text-2xl font-semibold tracking-tight">Who runs this site</h2>
       <p>This site is published by {PUBLISHER_NAME}. The founder is {AUTHOR_NAME}.</p>
     </section>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Contact' }]} />
-  </article>
+  </GuideLayout>
 </BaseLayout>

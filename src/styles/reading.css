@@ -178,146 +178,11 @@ html:not(.js) #main .reading-head .folio-touch {
   }
 }
 
-/* Keep the main text column the same width throughout long guides. */
-#main .reading {
-  margin: 38px 0 0;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  grid-template-rows: repeat(20, auto);
-  column-gap: 6%;
-  align-content: start;
-  align-items: start;
-  min-width: 0;
-  font:
-    17px/1.64 DM,
-    Arial,
-    sans-serif;
-  overflow-wrap: anywhere;
-}
-#main .reading:is([data-section='clock'], [data-section='love'], [data-section='flag']) {
-  font:
-    19px/1.57 Georgia,
-    serif;
-}
-#main .reading > * {
-  grid-column: 1;
-  min-width: 0;
-}
-#main .reading > .reading-rail {
-  grid-column: 2;
-  grid-row: 1/-1;
-  display: grid;
-  gap: 30px;
-  grid-template-columns: minmax(0, 1fr);
-  font:
-    16px/1.5 DM,
-    Arial,
-    sans-serif;
-}
-#main .reading .reading-rail > div:has(.article-feature) {
-  padding: 0;
-  border: 0;
-}
-#main .reading .reading-rail .article-feature {
-  border-radius: 4px;
-}
-#main .reading .reading-rail .edition aside table {
-  width: 100%;
-}
-#main .reading .reading-rail .edition h3 {
-  font: 700 12px/1.4 DM, Arial, sans-serif;
-  letter-spacing: 0.16em;
-}
-#main .reading .reading-label,
-#main .reading .reading-index strong {
-  display: block;
-  padding-bottom: 11px;
-  text-transform: uppercase;
-  font:
-    650 12px/1.4 DM,
-    Arial,
-    sans-serif;
-  letter-spacing: 0.16em;
-  border-bottom: 1px solid var(--rim);
-  color: var(--accent);
-}
-#main .reading .reading-index strong {
-  color: var(--ink);
-}
-.reading-index ol {
-  counter-reset: chapter;
-}
-.reading-index li {
-  counter-increment: chapter;
-}
-.reading-index a {
-  display: flex;
-  align-items: baseline;
-  min-height: 46px;
-  gap: 13px;
-  color: var(--ink);
-  text-decoration: none;
-  padding: 12px 0;
-  font:
-    550 15px/1.45 DM,
-    Arial,
-    sans-serif;
-  border-bottom: 1px solid var(--edge);
-}
-.reading-index a::before {
-  content: counter(chapter, decimal-leading-zero);
-  font: 640 12px/1 DM, Arial, sans-serif;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-}
-.reading-index a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-#main .reading .reading-label {
-  margin-bottom: 22px;
-}
-#main .reading > :is(.reading-intro, section) {
-  padding-bottom: 30px;
-  min-width: 0;
-}
-#main .reading > section {
-  row-gap: 14px;
-}
-#main .reading > section > * {
-  min-width: 0;
-}
-#main .reading h2,
-#main .speed-study .speed-section h2 {
-  font: 600 clamp(31px, 3.25vw, 44px)/1.1 var(--serif);
-  letter-spacing: -0.045em;
-  scroll-margin-top: 22px;
-}
-#main .reading h3 {
-  font: 600 clamp(22px, 2.1vw, 29px)/1.18 var(--serif);
-  letter-spacing: -0.025em;
-}
-#main .reading > section + section,
-#main .speed-study .speed-section {
-  border-top: 1px solid var(--rim);
-  padding-top: 28px;
-}
-#main
-  .reading:is([data-section='clock'], [data-section='flag'])
-  > section:first-of-type
-  > p:first-of-type::first-letter,
-#main .reading[data-section='love'] .reading-intro p:first-child::first-letter {
-  font: 600 66px/0.84 var(--serif);
-  float: left;
-  margin: 8px 8px 0 0;
-  color: var(--accent);
-}
-#main .reading :is(table, button, details, summary, .text-sm, .text-xs, nav, figcaption) {
+/* Parts that only these pages have. The article itself is styled in fieldnotes.css. */
+#main .paper-text :is(button, summary, .text-sm, .text-xs, figcaption) {
   font-family: DM, Arial, sans-serif;
 }
-#main .reading a {
-  text-underline-offset: 0.2em;
-}
-#main .reading .folio-row {
+#main .paper-text .folio-row {
   color: var(--accent);
   background: none;
   min-height: 44px;
@@ -328,58 +193,58 @@ html:not(.js) #main .reading-head .folio-touch {
     monospace;
   letter-spacing: 0.07em;
 }
-#main .reading .folio-row::after {
+#main .paper-text .folio-row::after {
   content: '';
   display: inline-block;
   border: 5px solid transparent;
   border-left: 8px solid currentColor;
   margin-left: 18px;
 }
-#main .reading .folio-row:hover {
+#main .paper-text .folio-row:hover {
   color: var(--ink);
 }
-#main .reading .morse-chart th {
+#main .paper-text .morse-chart th {
   font-size: 16px;
 }
-#main .reading .morse-chart table {
+#main .paper-text .morse-chart table {
   background: var(--card);
   border-radius: 12px;
 }
-#main .reading .morse-chart :is(th, td) {
+#main .paper-text .morse-chart :is(th, td) {
   padding-inline: 15px;
 }
-#main .reading details {
+#main .paper-text details {
   border-radius: 10px;
   font-size: 16px;
 }
-#main .reading summary {
+#main .paper-text summary {
   gap: 10px;
 }
-#main .reading summary::after {
+#main .paper-text summary::after {
   content: '+';
   font: 500 22px/1 DM, Arial, sans-serif;
   color: var(--accent);
   margin-left: auto;
 }
-#main .reading details[open] summary::after {
+#main .paper-text details[open] summary::after {
   content: '−';
 }
-#main .reading .cv-faq div {
+#main .paper-text .cv-faq div {
   gap: 9px;
 }
-#main .reading > nav[aria-label='Breadcrumb'] {
+#main .paper-text > nav[aria-label='Breadcrumb'] {
   font: 500 14px DM, Arial, sans-serif;
   color: var(--sub);
   border-top: 1px solid var(--line);
   margin-top: 16px;
 }
-#main .reading [data-embed-copy] {
+#main .paper-text [data-embed-copy] {
   background: var(--btn);
   color: var(--on);
   border-radius: 24px;
   padding-inline: 18px;
 }
-#main .reading iframe {
+#main .paper-text iframe {
   width: 100%;
   max-width: 100%;
 }
@@ -429,57 +294,6 @@ html:not(.js) #main .reading-head .folio-touch {
 @media (max-width: 1000px) {
   #main .reading-head .guide .row strong {
     font-size: 21px;
-  }
-}
-@media (max-width: 800px) {
-  #main .reading {
-    margin-top: 32px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-  #main .reading > .reading-rail {
-    grid-area: auto / 1;
-    order: 1;
-    gap: 20px;
-  }
-  #main .reading > nav[aria-label='Breadcrumb'] {
-    order: 2;
-  }
-  #main .reading .reading-index {
-    display: none;
-  }
-  #main .reading .reading-rail:has(.article-feature) {
-    grid-row: 3;
-    margin-bottom: 26px;
-  }
-  #main .reading .reading-rail .edition {
-    display: none;
-  }
-  #main .reading .reading-rail .article-feature {
-    max-width: 540px;
-    margin-inline: auto;
-  }
-  #main .reading .reading-label {
-    margin-bottom: 17px;
-    font-size: 11px;
-  }
-  #main .reading > :is(.reading-intro, section) {
-    padding-bottom: 24px;
-  }
-  #main .reading > section + section {
-    padding-top: 21px;
-  }
-  #main .reading .reading-intro,
-  #main .reading > section {
-    gap: 12px;
-  }
-  #main .reading,
-  #main .reading:is([data-section='clock'], [data-section='love'], [data-section='flag']) {
-    font-size: 17px;
-  }
-  #main .reading h2,
-  #main .speed-study .speed-section h2 {
-    font-size: clamp(28px, 6vw, 36px);
   }
 }
 @media (max-width: 660px) {
@@ -643,15 +457,10 @@ html:not(.js) #main .reading-head .folio-touch {
   }
 }
 @media print {
-  #main .reading {
-    display: block;
-  }
-  #main .reading-head .folio-touch,
-  .reading-index,
-  .reading-rail .edition {
+  #main .reading-head .folio-touch {
     display: none;
   }
-  #main .reading .folio-row::after {
+  #main .paper-text .folio-row::after {
     content: none;
   }
 }

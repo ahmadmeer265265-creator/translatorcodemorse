@@ -1,5 +1,5 @@
 ---
-import ReadingAside from '../components/ReadingAside.astro';
+import GuideLayout from '../components/GuideLayout.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -54,8 +54,7 @@ const link = 'text-accent underline underline-offset-4';
   <ReadingHeader scene="compass">
     <h1 class="text-3xl font-semibold tracking-tight">About Morse Code Translator</h1>
   </ReadingHeader>
-  <article class="reading grid" data-section="compass">
-    <div class="reading-label">Our project</div>
+  <GuideLayout title="Our project" kind="about" links={[['section-1','Who makes this site'],['section-2','What you can do here'],['section-3','How the site treats your data'],['section-4','The Morse speed study'],['section-5','Corrections and feedback'],['section-6','Contact']]}>
     <header class="reading-intro grid gap-3">
       <p>
         Morse Code Translator is a free online tool that turns text into Morse code and Morse code back into text. It can
@@ -63,10 +62,9 @@ const link = 'text-accent underline underline-offset-4';
         published by {PUBLISHER_NAME}.
       </p>
     </header>
-    <ReadingAside />
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Who makes this site</h2>
+      <h2 id="section-1" class="text-2xl font-semibold tracking-tight">Who makes this site</h2>
       <p>
         {PUBLISHER_NAME} is the studio behind this site. It builds free web tools, and Morse Code Translator is one of
         them. The founder is {AUTHOR_NAME}, who runs the site.
@@ -74,7 +72,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What you can do here</h2>
+      <h2 id="section-2" class="text-2xl font-semibold tracking-tight">What you can do here</h2>
       <ul class="list-disc space-y-2 pl-5">
         <li>
           Convert <a class={link} href="/">text to Morse code and Morse code to text</a> with the main translator.
@@ -106,7 +104,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">How the site treats your data</h2>
+      <h2 id="section-3" class="text-2xl font-semibold tracking-tight">How the site treats your data</h2>
       <p>
         The translator works in your browser. The text you type and the audio or images you choose are processed on your
         device and are not uploaded to this site. The <a class={link} href="/privacy/">privacy page</a> explains what is
@@ -115,7 +113,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">The Morse speed study</h2>
+      <h2 id="section-4" class="text-2xl font-semibold tracking-tight">The Morse speed study</h2>
       <p>
         {PUBLISHER_NAME} also published a study of how fast people send Morse code on the air. It uses public Reverse
         Beacon Network data. The aggregate dataset is on Zenodo with the DOI 10.5281/zenodo.24540914 under the CC BY 4.0
@@ -125,7 +123,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Corrections and feedback</h2>
+      <h2 id="section-5" class="text-2xl font-semibold tracking-tight">Corrections and feedback</h2>
       <p>
         If you find a wrong letter in a chart, a bug in a tool or a sentence that is unclear, please email
         <a class={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Please tell us the page, your browser and
@@ -134,12 +132,12 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Contact</h2>
+      <h2 id="section-6" class="text-2xl font-semibold tracking-tight">Contact</h2>
       <p>
         {PUBLISHER_NAME}. Founder: {AUTHOR_NAME}. Email:
         <a class={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </section>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'About' }]} />
-  </article>
+  </GuideLayout>
 </BaseLayout>

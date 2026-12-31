@@ -1,5 +1,5 @@
 ---
-import ReadingAside from '../components/ReadingAside.astro';
+import GuideLayout from '../components/GuideLayout.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/how-morse-code-works-featured-dark.webp';
 import featuredLight from '../assets/brand/how-morse-code-works-featured.webp';
@@ -114,16 +114,9 @@ if (webPage) webPage.image = imageUrl;
     <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">How Morse Code Works (Timing, the Alphabet, and Why It Still Works)</h1>
     <span slot="deck">Listen to E and T to hear the difference between a dot and a dash.</span>
   </ReadingHeader>
-  <article class="reading grid" data-section="clock">
-    <div class="reading-label">Timing notes</div>
-    <ReadingAside timing>
-      <div class="rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8">
-        <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
-      </div>
-    </ReadingAside>
-
+  <GuideLayout title="Timing notes" kind="how" timing="full" links={[['section-1','What Morse code is'],['section-2','The timing rules'],['section-3','Why E is one dot'],['section-4','Letters and numbers'],['section-5','A quick history'],['section-6','American and International'],['section-7','Common shorthand'],['section-8','Sending without sound'],['section-9','When Morse beats voice'],['section-10','How to learn it'],['section-11','FAQs']]}>
     <section class="grid gap-3">
-      <h2 class={h2}>What Morse Code Actually Is</h2>
+      <h2 id="section-1" class={h2}>What Morse Code Actually Is</h2>
       <p>
         Morse code is a way of writing letters and numbers using two kinds of signals: a short one and a long one.
         People usually call them a dot and a dash, though operators who send it by ear call them a dit and a dah. Every
@@ -149,7 +142,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>How a Dot Becomes a Dash: The Timing Rules</h2>
+      <h2 id="section-2" class={h2}>How a Dot Becomes a Dash: The Timing Rules</h2>
       <p>
         A dot and a dash aren’t actually two different signals. They’re the same signal held for two different lengths
         of time, measured against a single unit of time called a dit length. Everything else in Morse code, every
@@ -231,7 +224,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Why E Is One Dot and Q Takes Four Symbols</h2>
+      <h2 id="section-3" class={h2}>Why E Is One Dot and Q Takes Four Symbols</h2>
       <p>
         Morse code wasn’t assigned to letters at random, and it wasn’t built around how the alphabet is normally
         ordered either. Samuel Morse and his collaborator Alfred Vail built it around how often each letter actually
@@ -271,7 +264,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>The Alphabet, Numbers, and Punctuation at a Glance</h2>
+      <h2 id="section-4" class={h2}>The Alphabet, Numbers, and Punctuation at a Glance</h2>
       <p>
         By now the pattern should feel familiar. Common letters are short, rare letters are long, and a few marks like
         SOS get burned into memory just from repetition. A handful more examples round out the picture.
@@ -308,7 +301,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>A Quick History: From Telegraph Key to Radio Wave</h2>
+      <h2 id="section-5" class={h2}>A Quick History: From Telegraph Key to Radio Wave</h2>
       <p>
         Samuel Morse and his collaborator Alfred Vail spent the 1830s and early 1840s turning Morse’s idea for an
         electric telegraph into something that actually worked, and the code was built alongside the machine, not as
@@ -346,7 +339,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>American Morse vs. International Morse</h2>
+      <h2 id="section-6" class={h2}>American Morse vs. International Morse</h2>
       <p>
         Everything covered so far describes International Morse, the version standardized in 1865 and used worldwide
         ever since. The code Samuel Morse and Alfred Vail actually built in the 1840s, usually called American Morse
@@ -382,7 +375,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Common Shorthand: Prosigns, Q-Codes, and Confusable Pairs</h2>
+      <h2 id="section-7" class={h2}>Common Shorthand: Prosigns, Q-Codes, and Confusable Pairs</h2>
       <p>
         Experienced operators don’t just string letters together. They also use a set of shorthand built specifically
         for Morse code, which falls into two different categories that work in two different ways.
@@ -411,7 +404,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Beyond Sound: Sending Morse Without a Sounder</h2>
+      <h2 id="section-8" class={h2}>Beyond Sound: Sending Morse Without a Sounder</h2>
       <p>
         Every example so far has assumed a sounder, a key, or a speaker, but none of those are actually required.
         Morse code only needs a signal that something can clearly switch on and off, which means light, physical taps,
@@ -442,7 +435,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Why a 180-Year-Old Code Still Beats Voice Sometimes</h2>
+      <h2 id="section-9" class={h2}>Why a 180-Year-Old Code Still Beats Voice Sometimes</h2>
       <p>
         A voice transmission has to carry pitch, tone, and the full shape of human speech, which takes up a
         comparatively wide slice of radio spectrum to transmit cleanly. Morse code only has to carry one thing:
@@ -475,7 +468,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>How to Learn It (Methods That Actually Work)</h2>
+      <h2 id="section-10" class={h2}>How to Learn It (Methods That Actually Work)</h2>
       <p>
         Most of the serious advice on learning Morse code agrees on one point before anything else: learn it by ear,
         not by staring at a dot-dash chart. Treating each letter as a shape to memorize visually is slow and doesn’t
@@ -511,7 +504,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv cv-faq grid gap-3">
-      <h2 class={h2}>FAQ</h2>
+      <h2 id="section-11" class={h2}>FAQ</h2>
       <div class="grid gap-4">
         {
           faqs.map((item) => (
@@ -524,8 +517,10 @@ if (webPage) webPage.image = imageUrl;
       </div>
     </section>
 
+    <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
+
     <section class="grid gap-3">
-      <h2 class={h2}>Related Tools</h2>
+      <h2 id="section-12" class={h2}>Related Tools</h2>
       <p>
         This page explains the mechanics behind every tool on this site, but the dots and dashes themselves work the
         same way no matter which one you’re using. A few places to put this into practice:
@@ -566,5 +561,5 @@ if (webPage) webPage.image = imageUrl;
       </ul>
     </section>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'How Morse Code Works' }]} />
-  </article>
+  </GuideLayout>
 </BaseLayout>

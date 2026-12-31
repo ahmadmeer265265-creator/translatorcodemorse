@@ -1,5 +1,5 @@
 ---
-import ReadingAside from '../components/ReadingAside.astro';
+import GuideLayout from '../components/GuideLayout.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -45,12 +45,10 @@ const link = 'text-accent underline underline-offset-4';
     <h1 class="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
     <span slot="deck">Last updated: {lastUpdated}</span>
   </ReadingHeader>
-  <article class="reading grid" data-section="lock">
-    <div class="reading-label">Your data</div>
-    <ReadingAside />
+  <GuideLayout title="Your data" kind="privacy" links={[['section-1','Who runs this site'],['section-2','What stays in your browser'],['section-3','What the site stores on your device'],['section-4','Share links'],['section-5','Hosting and server logs'],['section-6','Video'],['section-7','Emails you send us'],['section-8','Analytics and advertising'],['section-9','Changes to this policy']]}>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Who runs this site</h2>
+      <h2 id="section-1" class="text-2xl font-semibold tracking-tight">Who runs this site</h2>
       <p>
         This site, {SITE_NAME}, is published by {PUBLISHER_NAME}. The founder is {AUTHOR_NAME}. You can contact us at
         <a class={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
@@ -58,7 +56,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What stays in your browser</h2>
+      <h2 id="section-2" class="text-2xl font-semibold tracking-tight">What stays in your browser</h2>
       <p>
         The translator, the tap input, the Morse Code Machine and the audio and image decoders run in your browser. The
         text you type, the sounds you play or upload and the images you choose are processed on your device and are not
@@ -68,7 +66,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What the site stores on your device</h2>
+      <h2 id="section-3" class="text-2xl font-semibold tracking-tight">What the site stores on your device</h2>
       <p>
         The site sets no cookies of its own. It may store your light or dark theme choice in your browser's local
         storage. That value stays on your device.
@@ -76,7 +74,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Share links</h2>
+      <h2 id="section-4" class="text-2xl font-semibold tracking-tight">Share links</h2>
       <p>
         A share link puts your text in the part of the address after the # sign. Browsers do not send that part to the
         server, but anyone who has the link can read the text. Only share links that contain text you are happy to share.
@@ -84,7 +82,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Hosting and server logs</h2>
+      <h2 id="section-5" class="text-2xl font-semibold tracking-tight">Hosting and server logs</h2>
       <p>
         The site is hosted behind Cloudflare. Like most hosts, Cloudflare may keep standard server logs, such as the page
         requested, the time and technical connection details. Those logs do not contain what you type into the tools. See
@@ -94,7 +92,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Video</h2>
+      <h2 id="section-6" class="text-2xl font-semibold tracking-tight">Video</h2>
       <p>
         The demo video on the home page uses the YouTube privacy-enhanced player. Nothing is requested from YouTube until
         you press play. The American Morse page uses the same privacy-enhanced player as a lazy-loaded iframe, so YouTube
@@ -103,14 +101,14 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Emails you send us</h2>
+      <h2 id="section-7" class="text-2xl font-semibold tracking-tight">Emails you send us</h2>
       <p>
         If you email {CONTACT_EMAIL}, we receive your email address and what you write. We use it only to reply to you.
       </p>
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Analytics and advertising</h2>
+      <h2 id="section-8" class="text-2xl font-semibold tracking-tight">Analytics and advertising</h2>
       <p>
         At the time of this update, this site does not load analytics, advertising or social media tracking scripts. This
         section will be replaced on the day analytics or ads are switched on. It will then name the services, say what
@@ -119,12 +117,12 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Changes to this policy</h2>
+      <h2 id="section-9" class="text-2xl font-semibold tracking-tight">Changes to this policy</h2>
       <p>
         We update the date at the top of this page when this policy changes. The date at the top shows when this page was
         last updated.
       </p>
     </section>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Privacy' }]} />
-  </article>
+  </GuideLayout>
 </BaseLayout>

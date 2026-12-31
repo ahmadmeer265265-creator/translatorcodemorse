@@ -27,6 +27,17 @@ describe('homepage desk', () => {
       document.querySelector<HTMLTextAreaElement>('#translator-morse')!.value,
     ]);
 
+  it('opens with the short introduction and keeps the longer sentence once, in the guide', async () => {
+    await open();
+    const longer = 'This free Morse code converter handles text to Morse code and Morse code to text, and plays the result as sound.';
+    expect(await page.locator('.vt-hero p').innerText()).toBe('Translate, listen, and download Morse audio.');
+    await page.setViewportSize({ width: 1320, height: 900 });
+    expect(await page.locator('.vt-hero p').innerText()).toBe('Convert text to Morse code and back. Listen, copy, or download the audio.');
+    const text = (await page.locator('main').evaluate((main) => main.textContent!)).replace(/\s+/g, ' ');
+    expect(text.split(longer)).toHaveLength(2);
+    expect((await page.locator('section:has(> #guide-about)').evaluate((section) => section.textContent!)).replace(/\s+/g, ' ')).toContain(longer);
+  });
+
   describe('sample phrase', () => {
     it('is ready to play on arrival', async () => {
       await open();

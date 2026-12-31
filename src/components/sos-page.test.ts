@@ -59,6 +59,8 @@ describe('SOS page', () => {
     const intro = page.getByText('SOS is the distress signal in Morse code.');
     expect(await intro.count()).toBe(1);
     expect((await intro.boundingBox())!.y).toBeLessThan(844);
+    // The question stands right above its answer.
+    expect(await intro.evaluate((answer) => answer.closest('p')!.previousElementSibling?.outerHTML)).toBe('<h2 id="sos-meaning">What does SOS mean?</h2>');
   });
 
   it('plays, stops and copies the readable pattern', async () => {

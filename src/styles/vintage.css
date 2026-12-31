@@ -277,3 +277,8 @@ html[data-translator-home] body.flex { display: block; }
   .keyart.vt-down .vt-arm,
   .vt-home:has([data-tap-pad]:active) .vt-arm { transform: rotate(-4deg); }
 }
+.vt-hero p span+span{display:none}
+@media(max-width:700px){
+.vt-hero p span:first-child{display:none}
+.vt-hero p span+span{display:inline}
+}
