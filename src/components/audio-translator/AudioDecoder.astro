@@ -65,7 +65,12 @@ const D = DECODER_CONFIG_DEFAULTS;
 
     </div>
     <div class="r-receive">
-    <ResultBox id="at-decode" outputAttr="decode" copyAttr="decode" />
+    <ResultBox id="at-decode" outputAttr="decode" copyAttr="decode">
+      <button class="btn btn-secondary" type="button" data-mic-replay hidden aria-label="Play decoded Morse">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.1a.9.9 0 0 1 1.37-.76l9.3 5.9a.9.9 0 0 1 0 1.52l-9.3 5.9A.9.9 0 0 1 3 13.9Z"/></svg>
+        <span>Play</span>
+      </button>
+    </ResultBox>
 
     <div class="scope">
        <div class="scope-head"><span><svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg> Spectrogram</span><span data-readout>Standby</span></div>
@@ -128,6 +133,7 @@ const D = DECODER_CONFIG_DEFAULTS;
 </section>
 
 <script>
+  import type { PlaybackHandle } from '../../lib/morse-player';
   import { openMicrophone } from '../../lib/microphone-session?at';
   import { createMicDecoder } from '../../lib/mic-decode?at';
   import { createToneReader } from '../../lib/tone-reader?at';
@@ -235,6 +241,58 @@ const D = DECODER_CONFIG_DEFAULTS;
       retune?.();
     });
 
+    // —— The decoded Morse as clean tones. The sound from the microphone is never kept. ——
+    const replay = $<HTMLButtonElement>('[data-mic-replay]');
+    /** What the microphone read last, for as long as its text is on the page. */
+    let result: { morse: string; wpm: number; farnsworthWpm: number } | null = null;
+    let player: { ctx: AudioContext; handle?: PlaybackHandle } | null = null;
+
+    function showReplay() {
+      replay.hidden = !result || source !== 'mic' || stopMic !== null;
+      replay.toggleAttribute('data-playing', player !== null);
+      replay.querySelector('span')!.textContent = player ? 'Stop' : 'Play';
+      replay.setAttribute('aria-label', `${player ? 'Stop' : 'Play'} decoded Morse`);
+    }
+
+    function stopReplay() {
+      if (!player) return;
+      const { ctx, handle } = player;
+      player = null;
+      if (handle?.getState() === 'playing') handle.stop(false);
+      void ctx.close().catch(() => {});
+      showReplay();
+    }
+
+    replay.addEventListener('click', async () => {
+      if (player) return stopReplay();
+      if (!result || replay.hidden) return;
+      const { morse, wpm, farnsworthWpm } = result;
+      showError(micError, '');
+      // Opened within the tap. After a wait for the code below, a phone would keep the sound off.
+      const ctx = new AudioContext();
+      const current: typeof player = (player = { ctx });
+      showReplay();
+      try {
+        const [{ playMorse }] = await Promise.all([import('../../lib/morse-player?at'), ctx.resume()]);
+        // Stopped before the code arrived.
+        if (player !== current) return;
+        const sound = { frequency: 600, volume: 0.5, soundType: 'cw', waveform: 'sine' } as const;
+        current.handle = playMorse(ctx, morse, { ...sound, wpm, farnsworthWpm, repeat: false, flash: false, vibration: false }, {
+          setState: (state) => {
+            if (player === current && state !== 'playing') stopReplay();
+          },
+          status: () => {},
+          onGroup: () => {},
+          onFlash: () => {},
+          vibrate: () => {},
+        });
+      } catch {
+        if (player !== current) return;
+        stopReplay();
+        showError(micError, 'Could not play the sound. Please try again.');
+      }
+    });
+
     root.querySelectorAll<HTMLInputElement>('[data-source]').forEach((radio) => {
       const show = () => {
         if (!radio.checked) return;
@@ -247,6 +305,7 @@ const D = DECODER_CONFIG_DEFAULTS;
         }
         stopAll();
         showSettings();
+        showReplay();
       };
       radio.addEventListener('change', show);
       // Picked before this script arrived, or put back by the browser.
@@ -300,6 +359,7 @@ const D = DECODER_CONFIG_DEFAULTS;
 
     // —— Microphone mode ——
     async function startMic() {
+      stopReplay();
       showError(micError, '');
       if (!navigator.mediaDevices?.getUserMedia) {
         showError(micError, micErrorMessage('unsupported'));
@@ -321,11 +381,14 @@ const D = DECODER_CONFIG_DEFAULTS;
         micMeter.setAttribute('aria-valuenow', '0');
         setState(output.value.length > 0 ? 'result' : 'idle');
         stopMic = retune = null;
+        showReplay();
       };
       stopMic = release;
+      showReplay();
       try {
         const { ctx, stream } = await openMicrophone(current.signal);
         if (current.signal.aborted) return;
+        result = null;
         stream.getAudioTracks()[0]?.addEventListener('ended', () => {
           if (!current.signal.aborted) stopMic?.();
         }, { once: true });
@@ -339,14 +402,18 @@ const D = DECODER_CONFIG_DEFAULTS;
         };
         let decoder = newDecoder();
         /** What was read before the speed was changed. */
-        let earlier = '';
+        let earlier = { text: '', morse: '' };
+        const heardSoFar = () => {
+          const { text, morse } = decoder.flush();
+          return { text: earlier.text + text, morse: [earlier.morse, morse].filter(Boolean).join(' / ') };
+        };
         // The pitch counts from the next tone, a new speed from the next letter. The text so far stays.
         retune = () => {
           const { wpmRate, farnsworthWpm } = options;
           options = configToDecodeOptions(config());
           if (options.wpmRate === wpmRate && options.farnsworthWpm === farnsworthWpm) return;
-          const text = (earlier + decoder.flush().text).trimEnd();
-          earlier = text && `${text} `;
+          const { text, morse } = heardSoFar();
+          earlier = { text: text && `${text.trimEnd()} `, morse };
           decoder = newDecoder();
         };
         const analyser = ctx.createAnalyser();
@@ -369,7 +436,7 @@ const D = DECODER_CONFIG_DEFAULTS;
           const snap = decoder.snapshot();
           const marks = snap.marks || ' ';
           if (marksEl.textContent !== marks) marksEl.textContent = marks;
-          const text = earlier + snap.text;
+          const text = earlier.text + snap.text;
           if (output.value !== text) output.value = text;
           if (text.length > 0 && uiState === 'listening') setState('decoding');
         };
@@ -402,9 +469,11 @@ const D = DECODER_CONFIG_DEFAULTS;
           current.abort();
           running = false;
           cancelAnimationFrame(raf);
-          decoder.flush();
+          const { morse } = heardSoFar();
           applyState();
           src.disconnect();
+          const { wpmRate: wpm = 20, farnsworthWpm = wpm } = options;
+          if (morse) result = { morse, wpm, farnsworthWpm };
           release();
         };
       } catch (err) {
@@ -431,6 +500,7 @@ const D = DECODER_CONFIG_DEFAULTS;
 
     async function runFileDecode() {
       if (!fileBytes) return;
+      result = null;
       setState('listening');
       const spec = spectrogram();
       try {
@@ -492,6 +562,7 @@ const D = DECODER_CONFIG_DEFAULTS;
     }
 
     function stopAll() {
+      stopReplay();
       stopMic?.();
       stopFilePlayback?.();
     }
@@ -501,7 +572,9 @@ const D = DECODER_CONFIG_DEFAULTS;
     root.closest('[data-audio-translator]')?.querySelector('[data-mode="generate"]')?.addEventListener('click', stopAll);
     window.addEventListener('pagehide', stopAll);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') stopMic?.();
+      if (document.visibilityState !== 'hidden') return;
+      stopReplay();
+      stopMic?.();
     });
 
     // —— Wiring ——

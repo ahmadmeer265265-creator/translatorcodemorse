@@ -111,7 +111,7 @@
   padding-right: 7rem;
 }
 
-.at-result__copy {
+.at-result__tools {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
@@ -267,12 +267,14 @@
 #main .receiver [data-sample] svg{color:var(--accent)}
 #main .receiver button:hover:not(:disabled){filter:brightness(.95)}
 #main .r-receive{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-#main .r-receive > .grid{position:relative;gap:14px}
+#main .r-receive > .grid{gap:14px;grid-template-columns:1fr auto}
 #main .receiver .r-receive label{display:flex;align-items:center;min-height:42px;font:680 17px/1.2 DM,Arial,sans-serif}
-#main .receiver .at-result{position:static}
-#main .receiver .at-result__copy{right:0;top:0;font-size:14px;background:var(--glow);border:0;color:var(--accent);border-radius:10px;padding:0 14px;min-height:40px;gap:6px}
-#main .receiver .at-result__copy svg{width:16px;height:16px}
-#main .receiver .at-result__field{display:block;font:480 25px/1.4 DM,Arial,sans-serif;color:var(--ink);background:transparent;border:0;padding:0;box-shadow:none;min-height:77px;height:77px;border-radius:0}
+/* The label and the buttons share a line. Enlarged text wraps the buttons instead of covering the label. */
+#main .receiver .at-result{display:contents}
+#main .receiver .at-result__tools{position:static;grid-area:1/2;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:start;gap:6px}
+#main .receiver .at-result__tools button{font-size:14px;background:var(--glow);border:0;color:var(--accent);border-radius:10px;padding:0 14px;min-height:40px;gap:6px}
+#main .receiver .at-result__tools svg{width:16px;height:16px}
+#main .receiver .at-result__field{display:block;grid-area:2/1/auto/-1;font:480 25px/1.4 DM,Arial,sans-serif;color:var(--ink);background:transparent;border:0;padding:0;box-shadow:none;min-height:77px;height:77px;border-radius:0}
 #main .receiver .at-result__field::placeholder{font:400 18px/1.4 DM,Arial,sans-serif;color:var(--sub);opacity:.83}
 #main .scope{border-top:1px solid var(--edge);padding-top:12px}
 #main .scope-head,#main .scope-head span{display:flex;align-items:center;gap:7px}
@@ -312,7 +314,7 @@
  #main .receiver .r-actions [data-sample]{padding:0 16px}
  #main .r-receive{gap:7px}
  #main .receiver .r-receive label{font-size:15px;min-height:37px}
- #main .receiver .at-result__copy{font-size:13px;min-height:36px;padding:0 10px}
+ #main .receiver .at-result__tools button{font-size:13px;min-height:36px;padding:0 10px}
  #main .r-receive > .grid{gap:5px}
  #main .receiver .at-result__field{font-size:20px;min-height:54px;height:54px}
  #main .receiver .at-result__field::placeholder{font-size:16px}
@@ -339,3 +341,10 @@
 /* A setting that the chosen source does not use looks switched off. */
 #main .receiver [data-config] input:disabled{opacity:.5}
 #main .receiver [data-config] small{color:var(--sub);white-space:nowrap}
+/* Play and Stop for what the microphone read: drawn like Copy, with a full-size touch area. */
+#main .receiver [data-mic-replay][hidden]{display:none}
+#main .receiver [data-mic-replay]{position:relative;touch-action:manipulation;min-width:5.75em}
+#main .receiver [data-mic-replay]::after{content:'';position:absolute;inset:-4px 0}
+#main .receiver [data-mic-replay] svg{padding:1.5px}
+#main .receiver [data-mic-replay][data-playing] svg{padding:0;width:11px;height:11px;margin:0 2.5px;border-radius:2px;background:currentColor}
+#main .receiver [data-mic-replay][data-playing] path{display:none}
