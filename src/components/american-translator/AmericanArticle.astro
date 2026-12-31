@@ -87,7 +87,8 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       </li>
     </ol>
   </section>
-  <section class="cv grid gap-3">
+  {/* Its real height, so the video below is not taken for near and asked for when the page opens. */}
+  <section class="cv grid gap-3" style="contain-intrinsic-block-size: auto 1220px">
     <h2 id="guide-about" class={h2}>What Is American Morse Code?</h2>
     <p>
       American Morse code is the original dots-and-dashes alphabet that Samuel Morse and his partner Alfred Vail built

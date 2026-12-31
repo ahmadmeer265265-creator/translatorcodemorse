@@ -197,6 +197,22 @@ describe('contents of a guide in the browser', () => {
     expect(await page.evaluate(() => (window as unknown as { moved: number }).moved)).toBeLessThan(0.01);
   });
 
+  it.each([
+    [390, 844],
+    [1320, 900],
+  ])('asks for the American video only when the reader comes near, at %i px', async (width, height) => {
+    page = await site.browser.newPage({ viewport: { width, height } });
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('youtube')) asked.push(request.url());
+    });
+    await page.goto(site.url('/american-morse-code-translator/'), { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    expect(asked).toEqual([]);
+    await page.locator('#guide-video').scrollIntoViewIfNeeded();
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
+  });
+
   it('stays open without scripts, so every link can be reached', async () => {
     const context = await site.browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     page = await context.newPage();
