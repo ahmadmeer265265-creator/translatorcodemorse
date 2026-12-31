@@ -282,3 +282,16 @@ html[data-translator-home] body.flex { display: block; }
 .vt-hero p span:first-child{display:none}
 .vt-hero p span+span{display:inline}
 }
+/* Tap and Mic are built by a script. Picked before it arrives, their place opens at once and as tall as they will be,
+   so the visitor sees the answer and nothing jumps when they are ready. */
+.vt-opening { display: none; --tap: 225px; --mic: 241px; }
+.js .vt:has([value="tap-input"]:checked):has([data-tap-mount][hidden]) .vt-opening,
+.js .vt:has([value="mic-listen"]:checked):has([data-mic-mount][hidden]) .vt-opening { display: grid; place-items: center; height: var(--tap); color: var(--sub); }
+.js .vt:has([value="mic-listen"]:checked):has([data-mic-mount][hidden]) .vt-opening { height: var(--mic); }
+.vt-opening::before { content: 'Loading Tap…'; animation: waiting .7s .4s ease-in-out infinite alternate; }
+.vt:has([value="mic-listen"]:checked) .vt-opening::before { content: 'Loading Mic…'; }
+.js[data-tools='failed'] .vt-opening::before { content: 'This tool did not load'; animation: none; }
+@media (max-width: 767px) { .vt-opening { --tap: 265px; --mic: 245px; } }
+@media (max-width: 365px) { .vt-opening { --tap: 281px; } }
+@media (max-width: 332px) { .vt-opening { --tap: 299px; } }
+@media (prefers-reduced-motion: reduce) { .vt-opening::before { animation: none; } }

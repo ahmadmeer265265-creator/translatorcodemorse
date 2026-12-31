@@ -1,4 +1,8 @@
+import { fftInPlace } from './audio-frequency';
+
 export type ToneRun = { type: 'mark' | 'space'; durationMs: number };
+/** A pitch set by hand, and how sharply to listen around it. Without one, every pitch is heard. */
+export type Tuning = { frequencyHz?: number; filterQ?: number };
 
 const STEP_MS = 5;
 /**
@@ -10,6 +14,54 @@ const STEP_MS = 5;
 const DIP_MS = 15;
 /** A shorter sound is a click, and the gap it falls in goes on. */
 const CLICK_MS = 20;
+/**
+ * Next to a tone, anything this much weaker counts as silence. A room and a
+ * sharp filter ring on after a loud mark, and would fill the gap behind it.
+ */
+const FAINT = 0.3;
+/** A loud tone is forgotten by half every 400 ms, so a weaker sender is heard soon. */
+const FADE = 2 ** (-STEP_MS / 400);
+
+const LINES = 512;
+const re = new Float64Array(LINES);
+const im = new Float64Array(LINES);
+
+/**
+ * How much of a sound its two strongest pitches hold from start to end: most of
+ * a beep, a buzzer or a whistle, but little of a knock, a hiss or a word.
+ */
+function pitchShare(sound: Float32Array, sampleRate: number, lowHz: number, highHz: number) {
+  // 8,000 samples a second are plenty here, and a few short looks say enough about a long mark.
+  const every = Math.max(1, Math.round(sampleRate / 8000));
+  const lineHz = sampleRate / every / LINES;
+  const size = Math.round((sampleRate / every) * 0.02);
+  const looks = Math.floor(sound.length / every / size);
+  const low = Math.floor(lowHz / lineHz);
+  const high = Math.min(LINES / 2, Math.ceil(highHz / lineHz) + 1);
+  const powers: Float64Array[] = [];
+  let all = 0;
+  for (let look = 0; look < looks; look += Math.max(1, Math.floor(looks / 5))) {
+    re.fill(0);
+    im.fill(0);
+    for (let i = 0; i < size; i += 1) {
+      for (let j = 0; j < every; j += 1) re[i]! += sound[(look * size + i) * every + j]!;
+      all += re[i]! ** 2;
+    }
+    fftInPlace(re, im);
+    powers.push(re.slice(low, high).map((x, k) => (x ** 2 + im[low + k]! ** 2) * (2 / size)));
+  }
+  if (all === 0) return 1;
+  // A pitch may waver by 75 Hz within a mark, as in a whistle.
+  const waver = Math.round(75 / lineHz);
+  const total = powers[0]!.map((_, k) => powers.reduce((sum, power) => sum + power[k]!, 0));
+  /** The strongest pitch, followed through every look. Taken out, so that the next call finds another one. */
+  const takeStrongest = () => {
+    const k = total.indexOf(Math.max(...total));
+    total.fill(0, Math.max(0, k - 2 * waver), k + 2 * waver + 1);
+    return powers.reduce((sum, power) => sum + Math.max(...power.subarray(Math.max(0, k - waver), k + waver + 1)), 0);
+  };
+  return (takeStrongest() + takeStrongest()) / all;
+}
 
 /**
  * Reads marks and gaps from the microphone in 5 ms steps of the audio itself.
@@ -23,42 +75,92 @@ export function createToneReader(analyser: AnalyserNode, push: (run: ToneRun) =>
   const step = Math.round((sampleRate * STEP_MS) / 1000);
   const position = () => Math.round(analyser.context.currentTime * sampleRate);
   let next = position();
+  /** The position of the oldest sample at hand. */
+  let first = next;
   let elapsed = 0;
   let toneStart: number | null = null;
   let toneEnd = 0;
   /** Null until the first mark ends: silence before it is not a gap. */
   let gapStart: number | null = null;
+  /** The samples of the open mark. */
+  let from = 0;
+  let to = 0;
+  /** The tone that the rest is measured against, and the one before the open mark. */
+  let strength = 0;
+  let earlier = 0;
+  let hz: number | undefined;
+  let q = 8;
+  let [x1, x2, y1, y2] = [0, 0, 0, 0];
+
+  /** Knocks, speech and hiss reach the microphone too. A mark is one tone, and at the pitch set by hand if there is one. */
+  const isTone = () => {
+    const sound = samples.subarray(Math.max(0, from - first), to - first);
+    // After a long stall there may be nothing left to look at.
+    if (sound.length < step * 4) return true;
+    if (!hz) return pitchShare(sound, sampleRate, 200, 4000) >= 0.65;
+    // The filter copes with other sounds beside the tone, so it may be a smaller part of the whole.
+    const near = Math.max(25, hz / q / 2);
+    return pitchShare(sound, sampleRate, hz - near, hz + near) >= 0.4;
+  };
 
   const endMark = () => {
     if (toneStart === null) return;
-    if (toneEnd - toneStart >= CLICK_MS) {
+    if (toneEnd - toneStart >= CLICK_MS && isTone()) {
       if (gapStart !== null) push({ type: 'space', durationMs: toneStart - gapStart });
       push({ type: 'mark', durationMs: toneEnd - toneStart });
       gapStart = toneEnd;
+    } else {
+      strength = earlier;
     }
     toneStart = null;
   };
 
   return {
-    /** Reads what arrived since the last call: the loudest step, and the silence so far. Null when nothing is new. */
-    read(threshold: number): { peak: number; silenceMs: number } | null {
+    /**
+     * Reads what arrived since the last call: the loudest step, and the silence so far. Null when nothing is new.
+     * With a pitch set by hand, only tones near it are marks.
+     */
+    read(threshold: number, tuning: Tuning = {}): { peak: number; silenceMs: number } | null {
       const end = position();
       if (end - next < step) return null;
       analyser.getFloatTimeDomainData(samples);
-      const first = end - samples.length;
+      first = end - samples.length;
       if (next < first) {
         elapsed += ((first - next) * 1000) / sampleRate;
         next = first;
       }
+      ({ frequencyHz: hz, filterQ: q = 8 } = tuning);
+      // The band-pass filter of the file decoder, one sample at a time.
+      const turn = (2 * Math.PI * (hz ?? 0)) / sampleRate;
+      const alpha = Math.sin(turn) / (2 * q);
+      const levelOf = (sum: number) => Math.sqrt(sum / step);
       let peak = 0;
       for (; next + step <= end; next += step, elapsed += STEP_MS) {
-        let sum = 0;
-        for (let i = next - first; i < next - first + step; i += 1) sum += samples[i]! ** 2;
-        const level = Math.sqrt(sum / step);
-        peak = Math.max(peak, level);
-        if (level >= threshold) {
-          toneStart ??= elapsed;
+        let all = 0;
+        let tuned = 0;
+        for (let i = next - first; i < next - first + step; i += 1) {
+          const x = samples[i]!;
+          all += x ** 2;
+          if (!hz) continue;
+          const y = (alpha * (x - x2) + 2 * Math.cos(turn) * y1 - (1 - alpha) * y2) / (1 + alpha);
+          x2 = x1;
+          x1 = x;
+          y2 = y1;
+          y1 = y;
+          tuned += y ** 2;
+        }
+        peak = Math.max(peak, levelOf(all));
+        const level = levelOf(hz ? tuned : all);
+        const faded = strength * FADE;
+        strength = Math.max(level, faded);
+        if (level >= Math.max(threshold, strength * FAINT)) {
+          if (toneStart === null) {
+            toneStart = elapsed;
+            from = next;
+            earlier = faded;
+          }
           toneEnd = elapsed + STEP_MS;
+          to = next + step;
         } else if (elapsed - toneEnd >= DIP_MS) {
           endMark();
         }

@@ -5,8 +5,11 @@ import '../../styles/translator.css';
 import '../../styles/audio-translator.css';
 import EditionHero from '../EditionHero.astro';
 import EditionTiming from '../EditionTiming.astro';
-// A tab answers at once, even before the page script arrives. The script then opens the one that is marked.
-const pickTab = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'))tab.setAttribute('aria-pressed',tab===this)";
+// A tab opens its pane at once, even before the page script arrives.
+const pickTab = `const studio=this.closest('[data-audio-translator]'),generate=this.dataset.mode==='generate';
+for(const tab of studio.querySelectorAll('.modes [data-mode]'))tab.setAttribute('aria-pressed',tab===this);
+studio.querySelector('[data-decoder-pane]')?.toggleAttribute('hidden',generate);
+for(const part of studio.querySelectorAll('[data-audio-generator],.examples'))part.hidden=!generate`.replaceAll('\n', '');
 ---
 
 <div class="edition audio" data-audio-translator data-scene="radio">
@@ -144,7 +147,6 @@ const pickTab = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'
   if (studio) {
     const find = <T extends HTMLElement = HTMLElement>(s: string) => studio.querySelector<T>(s)!;
     const decode = find('[data-decoder-pane]');
-    const generator = find('[data-audio-generator]');
     const settings = find<HTMLDetailsElement>('[data-gen-config]');
     const decoderSettings = find<HTMLDetailsElement>('[data-config]');
     const prefs = find<HTMLButtonElement>('#prefs');
@@ -156,15 +158,10 @@ const pickTab = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'
       prefs.setAttribute('aria-controls', config().id);
       settings.hidden = !settings.open;
     };
+    // The tab itself has already switched the panes (see pickTab).
     for (const button of modes) {
       button.addEventListener('click', () => {
-        const generating = button.dataset.mode === 'generate';
-        if (generating === decode.hidden) return;
-        if (!generating) find<HTMLButtonElement>('[data-gen-stop]').click();
-        for (const tab of modes) tab.setAttribute('aria-pressed', String(tab === button));
-        generator.hidden = !generating;
-        find('.examples').hidden = !generating;
-        decode.hidden = generating;
+        if (!decode.hidden) find<HTMLButtonElement>('[data-gen-stop]').click();
         sync();
       });
     }
@@ -177,7 +174,7 @@ const pickTab = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'
     settings.addEventListener('toggle', sync);
     decoderSettings.addEventListener('toggle', sync);
     sync();
-    // On a slow phone the tab can be tapped before this script arrives.
+    // A tab tapped while the page was still arriving may have found no pane to open yet.
     modes.find((tab) => tab.getAttribute('aria-pressed') === 'true')?.click();
   }
 </script>

@@ -7,11 +7,12 @@ import '../styles/masthead.css';
 
 const pathname = Astro.url.pathname;
 const posts = await getCollection('blog', ({ data }) => !data.draft);
+/** The words after the first are only heard on a phone, where the bar shows "Audio" and "SOS". */
 const mainLinks = [
-  ['/', 'Home'],
-  ['/morse-code-audio-translator/', 'Audio Tool'],
-  ['/sos-in-morse-code/', 'SOS Article'],
-  ['/morse-code-alphabet/', 'Alphabet'],
+  ['/', 'Home', 'Home'],
+  ['/morse-code-audio-translator/', 'Audio Tool', 'Audio'],
+  ['/sos-in-morse-code/', 'SOS Article', 'SOS'],
+  ['/morse-code-alphabet/', 'Alphabet', 'Alphabet'],
 ] as const;
 /** Everything that is not in the bar, in two groups. Every heading carries its first letter in Morse. */
 const more = [
@@ -53,13 +54,13 @@ const more = [
       <span data-site-name>{SITE_NAME}</span>
     </a>
     <nav class="links" aria-label="Primary">
-      {mainLinks.map(([href, label]) => (
+      {mainLinks.map(([href, label, first]) => (
         <a
           href={href}
           title={label === 'Audio Tool' ? 'Audio Translator' : undefined}
           aria-current={pathname === href ? 'page' : undefined}
         >
-          {label}
+          {first === label ? label : <span>{first}<span class="rest">{label.slice(first.length)}</span></span>}
         </a>
       ))}
       <details class="more" data-nav-tools>

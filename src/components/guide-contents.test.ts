@@ -72,24 +72,50 @@ describe('contents of a guide in the browser', () => {
   it.each(GUIDES)('%s follows the reader down and up again, with one active row', async (route) => {
     await open(route);
     const rows = await page.locator('.guide-menu a').allInnerTexts();
-    const seen: string[][] = [];
-    const reach = async (hash: string) => {
+    const ids = await hashes();
+    let reached = 0;
+    const reach = async (index: number) => {
       // The wheel of a mouse, not a click: put the heading 60 px below the top and let the page react.
       for (let tries = 0; tries < 3; tries += 1) {
-        await page.evaluate((id) => scrollBy({ top: document.getElementById(id)!.getBoundingClientRect().top - 60, behavior: 'instant' }), hash.slice(1));
+        await page.evaluate((id) => scrollBy({ top: document.getElementById(id)!.getBoundingClientRect().top - 60, behavior: 'instant' }), ids[index]!.slice(1));
         await frames();
       }
-      seen.push(await active());
+      const tops = await Promise.all(ids.map(headingTop));
+      const there = tops[index]! <= 110;
+      if (there) reached += 1;
+      // A page can end first. Then the heading that stands at the top keeps its row. Without one, the last row has it.
+      expect(await active()).toEqual([rows.at(there ? index : tops.findLastIndex((top) => top >= 0 && top <= 110))]);
     };
-    const ids = await hashes();
-    for (const hash of ids) await reach(hash);
-    for (const hash of [...ids].reverse()) await reach(hash);
-    const expected = rows.map((row) => [row]);
-    // A page that ends before the last headings reach the top finishes on its last row.
-    const atEnd = await page.evaluate(() => document.documentElement.scrollHeight < 2600);
-    if (!atEnd) expect(seen).toEqual([...expected, ...[...expected].reverse()]);
-    for (const row of seen) expect(row).toHaveLength(1);
+    for (let index = 0; index < ids.length; index += 1) await reach(index);
+    for (let index = ids.length - 1; index >= 0; index -= 1) await reach(index);
+    // On a long page that is every heading, or all but the last ones.
+    if (await page.evaluate(() => document.documentElement.scrollHeight > 2600)) expect(reached).toBeGreaterThanOrEqual(2 * (ids.length - 2));
   }, 40_000);
+
+  it.each([
+    ['/privacy/', 900, '08'],
+    ['/about/', 900, null],
+    ['/contact/', 900, null],
+    ['/accessibility/', 1080, null],
+    ...[768, 900, 1080].flatMap((height) => [['/', height, null], ['/sos-in-morse-code/', height, null]] as [string, number, null][]),
+  ] as [string, number, string | null][])('%s, 1320 × %i: at the end a heading at the top keeps its row, and the last one is a click away', async (route, height, wanted) => {
+    await open(route, 1320, height);
+    for (let last = -1, now = 0; last !== now; last = now, now = await page.evaluate(() => scrollY)) {
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await frames();
+    }
+    const rows = await page.locator('.guide-menu a').allInnerTexts();
+    const tops = await Promise.all((await hashes()).map(headingTop));
+    const atTheTop = tops.findLastIndex((top) => top >= 0 && top <= 110);
+    expect(await active()).toEqual([rows.at(atTheTop)]);
+    if (wanted) expect((await active())[0]).toMatch(new RegExp(`^${wanted}`));
+    for (const index of [rows.length - 1, rows.length - 2, rows.length - 1]) {
+      await page.locator('.guide-menu a').nth(index).click();
+      await frames();
+      await frames();
+      expect(await active()).toEqual([rows[index]]);
+    }
+  });
 
   it('looks as approved at the second section of the SOS article', async () => {
     await open('/sos-in-morse-code/');

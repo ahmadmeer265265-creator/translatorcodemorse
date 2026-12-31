@@ -54,7 +54,7 @@ const { title, links, kind, timing = false } = Astro.props;
 
     // Exactly one row is active: the last section that has reached the top of the window. A tall window never brings
     // the last headings up there, so a row that was picked stays active where it landed, and the end of the page
-    // belongs to the last row.
+    // belongs to the last row, unless another heading stands at the top just then.
     let current = rows[0];
     let picked: { row: (typeof rows)[number]; at: number } | undefined;
     let queued = false;
@@ -68,7 +68,8 @@ const { title, links, kind, timing = false } = Astro.props;
       if (picked && Math.abs(picked.at - scrollY) < 2) next = picked.row;
       else {
         picked = undefined;
-        if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) next = rows.at(-1);
+        const ended = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+        if (ended && next!.section.getBoundingClientRect().top < 0) next = rows.at(-1);
       }
       if (next === current) return;
       current?.link.removeAttribute('aria-current');

@@ -1,6 +1,6 @@
 ---
 /**
- * Shared Translation result box: readonly output + Copy button.
+ * Shared Translation result box: readonly output + Copy button. More buttons go in the slot, before Copy.
  * Used by both the Audio Decoder and the Text to Audio modes.
  */
 interface Props {
@@ -27,16 +27,19 @@ const iconCopy =
       readonly
       spellcheck="false"
       data-output={outputAttr}></textarea>
-    <button
-      class="btn btn-secondary at-result__copy data-[state=copied]:border-accent"
-      type="button"
-      data-copy={copyAttr}
-      data-label="Copy"
-      data-flash="Copied"
-      aria-label={`Copy ${label.toLowerCase()}`}
-    >
-      <Fragment set:html={iconCopy} />
-      <span data-t>Copy</span>
-    </button>
+    <div class="at-result__tools">
+      <slot />
+      <button
+        class="btn btn-secondary at-result__copy data-[state=copied]:border-accent"
+        type="button"
+        data-copy={copyAttr}
+        data-label="Copy"
+        data-flash="Copied"
+        aria-label={`Copy ${label.toLowerCase()}`}
+      >
+        <Fragment set:html={iconCopy} />
+        <span data-t>Copy</span>
+      </button>
+    </div>
   </div>
 </div>

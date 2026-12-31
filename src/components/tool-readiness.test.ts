@@ -233,8 +233,9 @@ describe('tools while one of their scripts is late or missing', () => {
     await expect.poll(async () => (await page.evaluate(() => window.tracks.map((track) => track.readyState)))).toEqual(['live']);
     await page.click('.modes [data-mode="generate"]');
     expect(await page.evaluate(() => window.tracks.map((track) => track.readyState))).toEqual(['ended']);
-    // The tab did not open, so the script of the tabs was really absent.
-    expect(await page.isVisible('[data-gen-text]')).toBe(false);
+    // The tab opens by itself. What its script adds is missing, so that was really absent.
+    expect(await page.isVisible('[data-gen-text]')).toBe(true);
+    expect(await page.getAttribute('[data-config]', 'id')).toBeNull();
   });
 });
 
@@ -368,6 +369,15 @@ describe('tools before their scripts have run', () => {
     await page.waitForFunction(() => document.querySelector('[data-speed-value]')!.textContent === '12 WPM');
   });
 
+  const asked = () => page.evaluate(() => (window as Window & { asked?: number }).asked ?? 0);
+  const countRequestsForTheMicrophone = () =>
+    page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () => {
+        (window as Window & { asked?: number }).asked = 1;
+        return Promise.reject(new DOMException('no', 'NotAllowedError'));
+      };
+    });
+
   it('opens the Audio tab that was tapped last', async () => {
     await openEarly('/morse-code-audio-translator/');
     await touch('.modes [data-mode="generate"]');
@@ -376,6 +386,62 @@ describe('tools before their scripts have run', () => {
     await ready();
     expect(await page.isVisible('[data-audio-decoder]')).toBe(true);
     expect(await page.isVisible('[data-gen-text]')).toBe(false);
+  });
+
+  it('opens Generate at the touch, and it works once the scripts are there', async () => {
+    await openEarly('/morse-code-audio-translator/');
+    await countRequestsForTheMicrophone();
+    await touch('.modes [data-mode="generate"]');
+    expect(await page.isVisible('[data-gen-text]')).toBe(true);
+    expect(await page.isVisible('[data-audio-decoder]')).toBe(false);
+    await page.fill('[data-gen-text]', 'EE');
+    const places = () => page.evaluate(() => [...document.querySelectorAll('[data-gen-text], [data-gen-play]')].map((part) => part.getBoundingClientRect().top));
+    const before = await places();
+    await ready();
+    await expect.poll(() => page.getAttribute('[data-gen-play]', 'aria-disabled')).toBeNull();
+    expect(await places()).toEqual(before);
+    expect(await page.isVisible('[data-gen-text]')).toBe(true);
+    await touch('[data-gen-play]');
+    await expect.poll(() => page.evaluate(() => window.sounds.length)).toBeGreaterThan(0);
+    await touch('.modes [data-mode="decode"]');
+    expect(await page.isVisible('[data-audio-decoder]')).toBe(true);
+    expect(await asked()).toBe(0);
+  });
+
+  it.each(['/', '/morse-code-image-translator/'])('%s: Tap and Mic show their place at the touch, and the last one picked opens in it', async (route) => {
+    await openEarly(route);
+    await countRequestsForTheMicrophone();
+    const mode = (value: string) => `label:has([value="${value}"])`;
+    const place = () =>
+      page.locator('.vt-opening').evaluate((box) => ({ height: Math.round(box.getBoundingClientRect().height), says: getComputedStyle(box, '::before').content }));
+    const fieldTop = () => page.locator('#translator-text').evaluate((field) => Math.round(field.getBoundingClientRect().top + scrollY));
+    const height = (mount: string) => page.locator(mount).evaluate((panel) => Math.round(panel.getBoundingClientRect().height));
+    expect((await place()).height).toBe(0);
+    await touch(mode('tap-input'));
+    expect(await place()).toEqual({ height: 265, says: '"Loading Tap…"' });
+    await touch(mode('mic-listen'));
+    expect(await place()).toEqual({ height: 245, says: '"Loading Mic…"' });
+    await touch(mode('text-to-morse'));
+    expect((await place()).height).toBe(0);
+    await touch(mode('tap-input'));
+    const before = await fieldTop();
+    await ready();
+    await page.waitForSelector('[data-tap-pad]');
+    expect((await place()).height).toBe(0);
+    expect(Math.abs((await fieldTop()) - before)).toBeLessThan(2);
+    expect(await page.locator('[data-mic-mount]').isVisible()).toBe(false);
+    expect(await asked()).toBe(0);
+    // Tall enough on every width, so nothing jumps.
+    for (const [value, mount] of [['tap-input', '[data-tap-mount]'], ['mic-listen', '[data-mic-mount]']] as const) {
+      await page.locator(`input[value="${value}"]`).check({ force: true });
+      for (const width of [320, 360, 430, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        const real = await height(mount);
+        await page.locator(mount).evaluate((panel: HTMLElement) => (panel.hidden = true));
+        expect(Math.abs((await place()).height - real), `${value} at ${width}`).toBeLessThan(4);
+        await page.locator(mount).evaluate((panel: HTMLElement) => (panel.hidden = false));
+      }
+    }
   });
 
   it('says so when a script cannot be loaded, and leaves the buttons off', async () => {
