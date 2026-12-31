@@ -1,0 +1,77 @@
+#main .vt-reading{max-width:none}
+#main .fieldnotes{
+ display:grid;grid-template-columns:minmax(0, 2.12fr) minmax(248px,1fr);align-items:start;gap:6%;
+ width:100%;margin:52px auto 0;padding-top:38px;border-top:3px double var(--ink);
+ scroll-margin-top:22px;color:var(--ink);
+ --tone:color-mix(in srgb,var(--wave) 69%,var(--edge))
+}
+#main .fieldnotes .paper-text{min-width:0;grid-column:1;grid-row:1;overflow-wrap:anywhere;display:grid;gap:38px;grid-template-columns:minmax(0,1fr);font:19px/1.64 Georgia,'Times New Roman',serif}
+#main .paper-text .guide-sections{gap:38px}
+#main .paper-text :is(section,header,.guide-sections){min-width:0;grid-template-columns:minmax(0,1fr)}
+#main .paper-text :is(section,header)>:is(p,ul,ol){text-wrap:pretty}
+#main .paper-text :is(h2,h3){font-family:News,'News wait',Georgia,serif;font-weight:600;letter-spacing:-.036em;line-height:1.12;text-wrap:balance;scroll-margin-top:24px}
+#main .paper-text h2{font-size:clamp(29px,2.65vw,36px);margin:0 0 3px}
+#main .paper-text h3{font-size:25px}
+#main .paper-text>section+section,#main .paper-text .guide-sections section{padding-top:34px;border-top:1px solid var(--edge)}
+#main .paper-text :is(figure,nav,table,details,.article-feature){font-family:DM,Arial,sans-serif;font-size:16px}
+#main .paper-text .guide-plate{font-family:DM,Arial,sans-serif}
+#main .fieldnotes .paper-text > section:first-of-type>h2+p:first-of-type::first-letter{font:600 70px/.81 News,'News wait',Georgia,serif;float:left;margin:9px 6px -3px 0;color:var(--accent)}
+#main .fieldnotes[data-book="abc"] .paper-text > section:first-of-type>h2+p:first-of-type::first-letter{float:none;font:inherit;margin:0;color:inherit}
+#main .paper-text .kicker,#main .guide-menu summary,#main .mini-times strong{
+ display:flex;align-items:center;gap:10px;color:var(--ink);padding-bottom:13px;border-bottom:1px solid var(--tone);
+ font:720 12px/1.55 DM,Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase
+}
+#main .paper-text .kicker{color:var(--accent);margin-bottom:-12px}
+#main .index-rail{position:sticky;top:24px;grid-column:2;grid-row:1;min-width:0;max-height:calc(100dvh - 46px);overflow-y:auto;scrollbar-width:thin;font:500 15px/1.3 DM,Arial,sans-serif}
+#main .index-rail svg{color:var(--accent);flex-shrink:0}
+#main .guide-menu summary{cursor:pointer;list-style:none}
+#main .guide-menu summary::-webkit-details-marker{display:none}
+#main .guide-toggle{margin-left:auto}
+#main .guide-menu[open] .guide-toggle{transform:rotate(180deg)}
+#main .index-rail .guide-menu a,#main .mini-times div{
+ color:var(--ink);display:flex;align-items:center;min-height:40px;gap:12px;text-decoration:none;
+ border-bottom:1px solid var(--edge);padding:7px 0
+}
+#main .index-rail .guide-menu a span{font:600 12px DM,Arial,sans-serif;color:var(--sub);letter-spacing:.055em;width:22px}
+#main .index-rail .guide-menu a:is([aria-current],:hover),#main .index-rail .guide-menu a[aria-current] span{color:var(--accent);font-weight:700}
+#main .index-rail .guide-menu a[aria-current]::after{content:"";margin-left:auto;height:7px;width:7px;border-radius:50%;background:var(--accent)}
+#main .mini-times{margin-top:30px}
+#main .mini-times div{position:relative;font-weight:450}
+#main .mini-times i{position:absolute;left:51%;width:7px;height:7px;background:var(--accent);border-radius:5px}
+#main .mini-times i.dash{width:22px}
+#main .mini-times span{margin-left:auto;color:var(--sub)}
+#main .index-rail .to-top{color:var(--accent);display:flex;align-items:center;gap:5px;margin-top:10px;font:650 13px DM,Arial,sans-serif;text-decoration:none;min-height:40px}
+#main .guide-menu a:focus-visible,#main .guide-menu summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#main #sos-meaning{scroll-margin-top:120px}
+@media(max-width:820px){
+ #main .fieldnotes{display:flex;flex-direction:column;align-items:stretch;gap:25px;margin-top:32px;padding-top:17px;scroll-margin-top:12px}
+ #main .fieldnotes .paper-text{font-size:18px;line-height:1.57;gap:28px}
+ #main .fieldnotes .paper-text>section+section,#main .paper-text .guide-sections section{padding-top:27px}
+ #main .index-rail{position:static;max-height:none;overflow:visible}
+ #main .index-rail .mini-times,#main .index-rail .to-top{display:none}
+ #main .guide-menu{border:1px solid var(--rim);border-radius:12px;background:var(--card);padding:0 15px}
+ #main .guide-menu summary{min-height:48px;border:0;padding:0;font-size:11px}
+ #main .index-rail .guide-menu a{min-height:44px;font-size:14px}
+ #main .index-rail .guide-menu a:last-child{border-bottom:0}
+ #main .paper-text .kicker{font-size:10px;padding-bottom:9px;margin-bottom:-10px}
+ #main .paper-text h2{font-size:30px}
+ #main .paper-text h3{font-size:23px}
+ #main .paper-text .guide-sections{gap:30px}
+ #main .fieldnotes .paper-text > section:first-of-type>h2+p:first-of-type::first-letter{font-size:60px;margin-top:8px}
+}
+#main .fieldnotes.reading-now .cv{content-visibility:visible;contain-intrinsic-size:none}
+#main .paper-text p>code{white-space:normal}
+#main .fieldnotes[data-book="home"] .paper-text>section:first-of-type p>code{white-space:nowrap}
+#main .paper-text h2:focus{outline:0}
+/* Whole words in tables. A table that is too wide scrolls in its own box. */
+#main .paper-text table{overflow-wrap:break-word}
+#main .paper-text .morse-chart :is(th,td):first-child{width:7.5rem}
+/* Pages that open with an introduction or a list have no drop cap there. */
+#main .fieldnotes:is([data-book="love"],[data-book="numbers"],[data-book="american"],[data-book="widgets"],[data-book="about"],[data-book="contact"],[data-book="access"],[data-book="privacy"],[data-book="terms"]) .paper-text > section:first-of-type>h2+p:first-of-type::first-letter{float:none;font:inherit;margin:0;color:inherit}
+#main .fieldnotes[data-book="love"] .paper-text > header p:first-child::first-letter{font:600 70px/.81 News,'News wait',Georgia,serif;float:left;margin:9px 6px -3px 0;color:var(--accent)}
+@media(max-width:820px){#main .fieldnotes[data-book="love"] .paper-text > header p:first-child::first-letter{font-size:60px;margin-top:8px}}
+/* The Machine page keeps its own paper and accent. The article takes its lines and tones from there. */
+#main .fieldnotes[data-book="machine"]{--edge:var(--line);--rim:var(--line);--sub:var(--muted);--card:var(--surface);--wave:color-mix(in srgb,var(--accent) 35%,var(--line))}
+/* These headers end in a rule of their own. */
+#main .reading-head:not([data-reading-signal],[data-scene="speed"]) ~ .fieldnotes{border-top:0;padding-top:0;margin-top:38px}
+@media print{#main .fieldnotes{display:block} #main .index-rail{display:none}}

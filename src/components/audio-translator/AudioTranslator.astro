@@ -1,15 +1,183 @@
 ---
-/**
- * The two audio-translator modes, composed. Stage 3's page can mount this
- * directly (with the article around it) or place the modes individually.
- */
 import AudioDecoder from './AudioDecoder.astro';
 import AudioGenerator from './AudioGenerator.astro';
 import '../../styles/translator.css';
 import '../../styles/audio-translator.css';
+import EditionHero from '../EditionHero.astro';
+import EditionTiming from '../EditionTiming.astro';
+// A tab answers at once, even before the page script arrives. The script then opens the one that is marked.
+const pickTab = "for(const tab of this.parentNode.querySelectorAll('[data-mode]'))tab.setAttribute('aria-pressed',tab===this)";
 ---
 
-<div class="grid gap-4 sm:gap-6" data-audio-translator>
-  <AudioDecoder />
-  <AudioGenerator />
+<div class="edition audio" data-audio-translator data-scene="radio">
+  <EditionHero scene="radio" />
+  <section class="panel">
+    <div class="modes">
+      <button data-mode="decode" aria-pressed="true" data-instant onclick={pickTab}>
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 15V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"></path>
+        </svg>{' '}
+        Decode<span> audio</span>
+      </button>
+      <button data-mode="generate" aria-pressed="false" data-instant onclick={pickTab}>
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"></path>
+        </svg>{' '}
+        Generate<span> audio</span>
+      </button>
+      <button id="prefs" aria-expanded="false" aria-controls="sound-settings" aria-label="Settings">
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 7h4m5 0h11M2 17h11m5 0h4M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </div>
+
+    <div data-decoder-pane>
+      <AudioDecoder />
+    </div>
+    <AudioGenerator />
+  </section>
+  <div class="examples" hidden>
+    <span>Try an example</span>
+    <button data-input="SOS">SOS</button>
+    <button data-input="I love you">I love you</button>
+    <button data-input="Good morning">Good morning</button>
+    <button data-input="CQ CQ">CQ CQ</button>
+    <small>
+      <svg
+        viewBox="0 0 24 24"
+        width="19"
+        height="19"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 2 3.5 6v5q0 7 8.5 11 8.5-4 8.5-11V6ZM8 12l3 3 5-6"></path>
+      </svg>{' '}
+      Runs on your device
+    </small>
+  </div>
+  <slot />
+  <article>
+    <div class="story">
+      <div class="eyebrow">Listening notes</div>
+      <h2>How to hear the rhythm</h2>
+      <p>
+        Start with the word “Hello”. The four short notes you hear first are the letter H. After a small gap, a single
+        short note gives you E.
+      </p>
+      <p>Try it at 10 WPM, then increase the speed. Listen for the shape of each letter as a whole.</p>
+      <a class="next" href="/sos-in-morse-code/">
+        Listen to the SOS signal{' '}
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 12h17m-6-6 6 6-6 6"></path>
+        </svg>
+      </a>
+    </div>
+    <EditionTiming />
+  </article>
+  <div class="callout">
+    <svg
+      viewBox="0 0 24 24"
+      width="19"
+      height="19"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 20h8M8 16Q0 6 12 3q12 3 4 13Zm4 0v-5M8 23h8"></path>
+    </svg>{' '}
+    <span>For a clearer decode, use a recording with a steady tone and little background noise.</span>
+  </div>
+  <output class="edition-note" hidden></output>
 </div>
+
+<script>
+  const studio = document.querySelector<HTMLElement>('[data-audio-translator]');
+  if (studio) {
+    const find = <T extends HTMLElement = HTMLElement>(s: string) => studio.querySelector<T>(s)!;
+    const decode = find('[data-decoder-pane]');
+    const generator = find('[data-audio-generator]');
+    const settings = find<HTMLDetailsElement>('[data-gen-config]');
+    const decoderSettings = find<HTMLDetailsElement>('[data-config]');
+    const prefs = find<HTMLButtonElement>('#prefs');
+    const modes = [...studio.querySelectorAll<HTMLButtonElement>('.modes [data-mode]')];
+    decoderSettings.id = 'decoder-settings';
+    const config = () => (decode.hidden ? settings : decoderSettings);
+    const sync = () => {
+      prefs.setAttribute('aria-expanded', String(config().open));
+      prefs.setAttribute('aria-controls', config().id);
+      settings.hidden = !settings.open;
+    };
+    for (const button of modes) {
+      button.addEventListener('click', () => {
+        const generating = button.dataset.mode === 'generate';
+        if (generating === decode.hidden) return;
+        if (!generating) find<HTMLButtonElement>('[data-gen-stop]').click();
+        for (const tab of modes) tab.setAttribute('aria-pressed', String(tab === button));
+        generator.hidden = !generating;
+        find('.examples').hidden = !generating;
+        decode.hidden = generating;
+        sync();
+      });
+    }
+    prefs.addEventListener('click', () => {
+      const panel = config();
+      panel.open = !panel.open;
+      sync();
+      if (panel === decoderSettings && panel.open) panel.scrollIntoView({ block: 'nearest' });
+    });
+    settings.addEventListener('toggle', sync);
+    decoderSettings.addEventListener('toggle', sync);
+    sync();
+    // On a slow phone the tab can be tapped before this script arrives.
+    modes.find((tab) => tab.getAttribute('aria-pressed') === 'true')?.click();
+  }
+</script>

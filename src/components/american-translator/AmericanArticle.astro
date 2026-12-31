@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import featuredImage from '../../assets/brand/american-morse-code-translator.webp';
 import gapsImage from '../../assets/brand/american-morse-gaps.webp';
+import GuideLayout from '../GuideLayout.astro';
 import RelatedPages from '../RelatedPages.astro';
 import { AMERICAN_MORSE_ALPHABET, CLOSE_QUOTE } from '../../lib/american-morse';
 import { americanTranslatorFaqs } from './american-faqs';
@@ -61,22 +62,9 @@ const overlaps: readonly (readonly [string, string, string])[] = [
 ];
 ---
 
-<article class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
-  <figure class="overflow-hidden rounded-xl border border-line bg-surface">
-    <Image
-      src={featuredImage}
-      alt="American Morse Code Translator featured image showing a dot, a dash, the long dash for L, and the extra-long dash for 0, with the word RAIL"
-      width={1280}
-      height={720}
-      widths={[480, 768, 1280]}
-      sizes="(max-width: 640px) 100vw, 928px"
-      loading="lazy"
-      decoding="async"
-      class="block h-auto w-full"
-    />
-  </figure>
+<GuideLayout title="American Morse guide" kind="american" links={[['guide-how-to','Using the translator'],['guide-about','What American Morse is'],['guide-video','Watch it in action'],['guide-tool','About the tool'],['guide-works','How the tool works'],['american-morse-chart','American Morse chart'],['guide-reading','Gaps and long dashes'],['guide-clicks','Clicks, not beeps'],['guide-international','American and International'],['guide-who','Who should use it'],['guide-notes','Notes'],['guide-faq','FAQs'],['guide-conclusion','Conclusion']]}>
   <section class="cv grid gap-3">
-    <h2 class={h2}>How to Use the American Morse Code Translator</h2>
+    <h2 id="guide-how-to" class={h2}>How to Use the American Morse Code Translator</h2>
     <p>Four short steps. The other box updates as you type.</p>
     <ol class="grid list-decimal gap-3 pl-5">
       <li>
@@ -99,8 +87,9 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       </li>
     </ol>
   </section>
-  <section class="cv grid gap-3">
-    <h2 class={h2}>What Is American Morse Code?</h2>
+  {/* Its real height, so the video below is not taken for near and asked for when the page opens. */}
+  <section class="cv grid gap-3" style="contain-intrinsic-block-size: auto 1220px">
+    <h2 id="guide-about" class={h2}>What Is American Morse Code?</h2>
     <p>
       American Morse code is the original dots-and-dashes alphabet that Samuel Morse and his partner Alfred Vail built
       for the telegraph in the late 1830s. To work out which letters needed the shortest signals, Alfred Vail reportedly
@@ -139,7 +128,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Watch: American Morse Code in Action</h2>
+    <h2 id="guide-video" class={h2}>Watch: American Morse Code in Action</h2>
     <p>
       A short look at this page: typing American Morse, playing the telegraph sounder and the CW tone, and reading the
       code back.
@@ -158,7 +147,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>What Is an American Morse Code Translator Tool?</h2>
+    <h2 id="guide-tool" class={h2}>What Is an American Morse Code Translator Tool?</h2>
     <p>
       This translator takes a message and converts it into American Morse, or reads American Morse and turns it back
       into plain text. The difference from an ordinary Morse translator is the alphabet underneath. Letters, numbers,
@@ -193,7 +182,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How the American Morse Code Tool Works</h2>
+    <h2 id="guide-works" class={h2}>How the American Morse Code Tool Works</h2>
     <h3 class={h3}>Matching a Letter to Its Code</h3>
     <p>
       Type a letter, and the tool checks it against a table and sends back the matching code. International Morse only
@@ -357,7 +346,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How to Read American Morse: Gaps, Long Dashes, and Sounder Clicks</h2>
+    <h2 id="guide-reading" class={h2}>How to Read American Morse: Gaps, Long Dashes, and Sounder Clicks</h2>
     <p>
       Reading American Morse by ear works nothing like reading a chart. A trained operator doesn’t count dots and dashes
       while a message comes in. They hear a letter as one shape, the same way you hear a spoken word instead of spelling
@@ -373,7 +362,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Why Does American Morse Sound Like Clicks Instead of Beeps?</h2>
+    <h2 id="guide-clicks" class={h2}>Why Does American Morse Sound Like Clicks Instead of Beeps?</h2>
     <p>
       A telegraph sounder doesn’t hum a tone the way a radio does. It has a metal arm that snaps down against a contact
       when the circuit closes, making a click, then snaps back up when the circuit opens, making a clack. A dot is a
@@ -398,7 +387,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How American Morse Differs From International Morse</h2>
+    <h2 id="guide-international" class={h2}>How American Morse Differs From International Morse</h2>
     <p>
       Both codes are built from dots and dashes, which is exactly why people mix them up. The same pattern can mean a
       different letter in each one. Send dash, dot, dash, dot and an International operator writes C, while an American
@@ -537,7 +526,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Who Should Use an American Morse Code Converter?</h2>
+    <h2 id="guide-who" class={h2}>Who Should Use an American Morse Code Converter?</h2>
     <p>
       Most people don’t need American Morse. If you want Morse for radio, ships, or a standard chart, International
       Morse is the one you’re after. A short phrase such as{' '}
@@ -610,7 +599,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Notes</h2>
+    <h2 id="guide-notes" class={h2}>Notes</h2>
     <p>
       This translator follows one standard version of American Morse, the one most commonly taught by Morse history
       groups today. Real operators varied quite a bit in their timing, and some old manuals disagree on a few marks,
@@ -644,7 +633,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv cv-faq grid gap-3">
-    <h2 class={h2}>Frequently Asked Questions</h2>
+    <h2 id="guide-faq" class={h2}>Frequently Asked Questions</h2>
     <div class="grid gap-4">
       {
         americanTranslatorFaqs.map((item) => (
@@ -658,7 +647,7 @@ const overlaps: readonly (readonly [string, string, string])[] = [
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Conclusion</h2>
+    <h2 id="guide-conclusion" class={h2}>Conclusion</h2>
     <p>
       American Morse isn’t the Morse code most people picture, and that’s exactly why it still has fans. It belonged to
       railroads and landlines, had its own rhythm of clicks, and stayed in daily use decades after the rest of the world
@@ -666,6 +655,20 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       wish I could read this.”
     </p>
   </section>
+
+  <figure class="overflow-hidden rounded-xl border border-line bg-surface">
+    <Image
+      src={featuredImage}
+      alt="American Morse Code Translator featured image showing a dot, a dash, the long dash for L, and the extra-long dash for 0, with the word RAIL"
+      width={1280}
+      height={720}
+      widths={[480, 768, 1280]}
+      sizes="(max-width: 640px) 100vw, 928px"
+      loading="lazy"
+      decoding="async"
+      class="block h-auto w-full"
+    />
+  </figure>
 
   <RelatedPages
     links={[
@@ -701,4 +704,4 @@ const overlaps: readonly (readonly [string, string, string])[] = [
       },
     ]}
   />
-</article>
+</GuideLayout>

@@ -1,4 +1,5 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
 import { Image } from 'astro:assets';
 import RelatedPages from '../components/RelatedPages.astro';
 import AudioTranslator from '../components/audio-translator/AudioTranslator.astro';
@@ -98,34 +99,18 @@ const jsonLd = [
   image="/og/morse-code-audio-translator.jpg"
   imageAlt="Morse Code Audio Translator: Decode Morse Audio to Text Online"
 >
-  <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
-    Morse Code Audio Translator: Decode Morse Audio to Text Online
-  </h1>
-  <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
-    Upload an audio file or use your live microphone. The decoder finds the speed and the tone by itself and turns the
-    beeps into readable text, free, in your browser.
-  </p>
+  <AudioTranslator>
+    <p class="intro">
+      Upload an audio file or use your live microphone. The decoder finds the speed and the tone by itself and turns the
+      beeps into readable text, free, in your browser.
+    </p>
+  </AudioTranslator>
 
-  <div class="mt-2 sm:mt-4">
-    <AudioTranslator />
-  </div>
+  <GuideLayout title="Audio guide" kind="audio" timing links={[['guide-about','About the audio tool'],['guide-how-to','Getting started'],['guide-source','File or microphone'],['guide-timing','Timing and speed'],['guide-spacing','Farnsworth spacing'],['guide-alphabet','Letters and numbers'],['guide-examples','Audio examples'],['guide-recording','Getting clear audio'],['guide-faq','FAQs']]}>
 
-  <article class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
-    <figure class="overflow-hidden rounded-xl border border-line bg-surface">
-      <Image
-        src={featuredImage}
-        alt='Morse code audio translator decoding a Morse audio signal into the text "SOS", with a waveform, spectrogram and WAV, MP3, OGG and microphone input options'
-        width={1200}
-        height={630}
-        widths={[480, 768, 1200]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class="block h-auto w-full"
-      />
-    </figure>
+
     <section class="cv grid gap-3">
-      <h2 class={h2}>About Morse Code Audio Translator</h2>
+      <h2 id="guide-about" class={h2}>About Morse Code Audio Translator</h2>
       <p>
         Morse Code Audio Translator listens to audio Morse code &amp; transforms into readable text. You can upload an
         audio file (.WAV or .MP3 or OGG file) or you can use your live microphone. The tool itself automatically
@@ -142,12 +127,12 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>How to Use Morse Code Audio Translator?</h2>
+      <h2 id="guide-how-to" class={h2}>How to Use Morse Code Audio Translator?</h2>
       <p>Using Morse Code Audio Translator is very easy &amp; simple. We'll guide you step by step below:</p>
       <ol class="grid list-decimal gap-3 pl-5">
         <li>
           Upload your audio file in the form of (.WAV, .MP3 or OGG File) or you can use live Microphone by pressing the
-          Listen button.
+          Start listening button.
         </li>
         <li>
           Keep your audio background clear &amp; noiseless, either you are uploading audio files or using live
@@ -168,7 +153,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>File or Mic: Which Should You Use?</h2>
+      <h2 id="guide-source" class={h2}>File or Mic: Which Should You Use?</h2>
       <p>Both options work great, but use it according to your situation.</p>
       <h3 class={h3}>File Upload</h3>
       <p>
@@ -288,7 +273,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Morse Code Timing Rules and Speed</h2>
+      <h2 id="guide-timing" class={h2}>Morse Code Timing Rules and Speed</h2>
       <p>
         Morse code is not only dots and dashes, the silence also matters a lot. Every length is a multiple of one unit,
         and one unit is the length of a dot.
@@ -402,7 +387,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Difference Between WPM vs Farnsworth</h2>
+      <h2 id="guide-spacing" class={h2}>Difference Between WPM vs Farnsworth</h2>
       <p>WPM (words per minute) is the overall speed, explained in the timing section above.</p>
       <p>
         Farnsworth timing is great for beginners because they recognise letters at a real operating speed, it sends
@@ -435,7 +420,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Morse Code Alphabet (A to Z)</h2>
+      <h2 id="guide-alphabet" class={h2}>Morse Code Alphabet (A to Z)</h2>
       <p>
         Letters are easier to learn when you group them by how many beeps they use, not alphabetically. Short letters
         come first because they appear most often in real messages.
@@ -562,7 +547,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Morse Audio Examples You Can Decode Right Now</h2>
+      <h2 id="guide-examples" class={h2}>Morse Audio Examples You Can Decode Right Now</h2>
       <p>
         These examples we chose for a reason, not randomly and each one tests a different skill you will need later.
       </p>
@@ -687,7 +672,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Getting the Cleanest Audio for Decoding</h2>
+      <h2 id="guide-recording" class={h2}>Getting the Cleanest Audio for Decoding</h2>
       <p>
         The accuracy of the result totally depends upon the cleanliness of the sound. The decoder reads the tone gaps
         &amp; extra noise can confuse it, so always keep your tone clear &amp; don't mix extra noise with it. Mono works
@@ -709,7 +694,7 @@ const jsonLd = [
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Frequently Asked Questions</h2>
+      <h2 id="guide-faq" class={h2}>Frequently Asked Questions</h2>
       <div class="grid gap-4">
         {
           faqs.map((item) => (
@@ -722,7 +707,20 @@ const jsonLd = [
       </div>
     </section>
 
-    <RelatedPages
+    <figure class="overflow-hidden rounded-xl border border-line bg-surface">
+      <Image
+        src={featuredImage}
+        alt='Morse code audio translator decoding a Morse audio signal into the text "SOS", with a waveform, spectrogram and WAV, MP3, OGG and microphone input options'
+        width={1200}
+        height={630}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 640px) 100vw, 928px"
+        loading="lazy"
+        decoding="async"
+        class="block h-auto w-full"
+      />
+    </figure>
+  <RelatedPages
       links={[
         { href: '/morse-code-image-translator/', label: 'Morse code image translator' },
         { href: '/morse-code-alphabet/', label: 'Morse code alphabet chart' },
@@ -739,5 +737,6 @@ const jsonLd = [
         { href: '/how-morse-code-works/', label: 'How Morse code works' },
       ]}
     />
-  </article>
+
+</GuideLayout>
 </BaseLayout>

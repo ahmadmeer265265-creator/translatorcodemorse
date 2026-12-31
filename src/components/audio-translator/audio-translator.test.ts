@@ -23,7 +23,7 @@ describe('AudioDecoder component', () => {
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain('aria-label="Sound source"');
     expect(html).toContain('Microphone');
-    expect(html).toContain('Audio File');
+    expect(html).toContain('Audio file');
     const radios = html.match(/type="radio"/g) ?? [];
     expect(radios.length).toBe(2);
     expect(html).toContain('value="mic"');
@@ -36,12 +36,12 @@ describe('AudioDecoder component', () => {
     expect(html).toContain('aria-pressed="false"');
     expect(html).toContain('aria-describedby="at-privacy"');
     expect(html).toContain('role="meter"');
-    expect(html).toContain('aria-label="Microphone level"');
+    expect(html).toContain('aria-label="Input level"');
     expect(html).toContain('data-mic-error');
     expect((html.match(/role="alert"/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(html).not.toMatch(/data-panel="mic"[\s\S]*?never recorded or sent anywhere[\s\S]*?data-panel="file"/);
     expect(html).toMatch(/id="at-privacy"[^>]*>[\s\S]*never recorded or sent anywhere/);
-    expect(html).toContain('decoding happens on your device');
+    expect(html).toContain('Runs on your device');
   });
 
   it('file panel: dropzone button, hidden file input with accept, starts hidden', async () => {

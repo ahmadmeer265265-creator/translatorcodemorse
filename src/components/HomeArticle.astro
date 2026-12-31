@@ -1,4 +1,5 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
 /**
  * Editable homepage article (below the translator).
  * Untouched original: docs/article-source.txt
@@ -10,12 +11,9 @@ import DemoVideo from './DemoVideo.astro';
 import RelatedPages from './RelatedPages.astro';
 import TimingBlock from './TimingBlock.astro';
 import { homeFaqs } from '../data/faq';
+import GuidePlate from './GuidePlate.astro';
 import featuredDark from '../assets/brand/featured-image-1200x630.png';
 import featuredLight from '../assets/brand/featured-image-light-1200x630.png';
-import translatePanel from '../assets/article/translate-panel.webp';
-import audioControls from '../assets/article/audio-controls.webp';
-import tapInput from '../assets/article/tap-input.webp';
-import settingsPanel from '../assets/article/settings-panel.webp';
 
 const featureAltLight =
   'Morse Code Translator on a cream background, with the tagline “Text to Morse and back, with audio, tap input and WAV download,” translatorcodemorse.com, and a circular Morse signal of dots and dashes around two dashes';
@@ -35,36 +33,11 @@ const imgClass = 'block h-auto w-full';
 const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
 ---
 
-<div class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
-  <figure class={`${figure} article-feature`} data-article-feature>
-    <template data-theme-src="light">
-      <Image
-        src={featuredLight}
-        alt={featureAltLight}
-        widths={[480, 768, 1200]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-        data-theme-src="light"
-      />
-    </template>
-    <template data-theme-src="dark">
-      <Image
-        src={featuredDark}
-        alt={featureAltDark}
-        widths={[480, 768, 1200]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-        data-theme-src="dark"
-      />
-    </template>
-    <div class="article-feature-slot" data-theme-slot></div>
-  </figure>
+<GuideLayout title="Translator guide" kind="home" timing links={[['guide-origins','A brief history'],['guide-about','About the translator'],['guide-how-to','Using the translator'],['guide-learn','Learning Morse code'],['guide-phrases','Common messages'],['guide-timing','Morse timing'],['guide-tap','Tap input'],['guide-mistakes','Common mistakes'],['guide-faq','FAQs']]}>
+
+
   <section class="cv grid gap-3">
-    <h2 class={h2}>A Brief Origin of Morse Code</h2>
+    <h2 id="guide-origins" class={h2}>A Brief Origin of Morse Code</h2>
     <p>
       In the 1830s, Samuel Morse and his colleague Alfred Vail took initiative about Morse code for electric telegraph
       and developed a proper system of dots and dashes in 1837 and finally revealed it publicly in 1838. In 1844, Samuel
@@ -87,12 +60,13 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>About Morse Code Translator</h2>
+    <h2 id="guide-about" class={h2}>About Morse Code Translator</h2>
     <p>
       A Morse Code Translator is an online Morse code converter that turns simple text into Morse code — dots and dashes.
       In Morse code, short beeps are known as dots (“dits”) and long beeps are called dashes (“dahs”). You can also
       convert Morse code back into simple English text, which means a message can be coded and decoded with a few easy
-      steps with a Morse code translator.
+      steps with a Morse code translator. This free Morse code converter handles text to Morse code and Morse code to
+      text, and plays the result as sound.
     </p>
     <p>
       In Morse code, there is a unique sequence of dots and dashes for every letter, number and punctuation. Characters
@@ -108,8 +82,11 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     </p>
   </section>
 
+  <!-- Keep the long guide in the HTML. Let the browser lay out later
+       sections together as they approach the viewport. -->
+  <div class="cv grid gap-10 guide-sections">
   <section class="cv cv-use grid gap-3">
-    <h2 class={h2}>How to Use Our Morse Code Translator</h2>
+    <h2 id="guide-how-to" class={h2}>How to Use Our Morse Code Translator</h2>
     <p>It takes only a few seconds. Here is how to convert text to Morse code and Morse code to text.</p>
     <DemoVideo />
     <ol class="grid list-decimal gap-3 pl-5">
@@ -147,24 +124,13 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
         </p>
       </li>
     </ol>
-    <figure class={figure}>
-      <Image
-        src={translatePanel}
-        alt="Morse code translator Text and Morse panels with Copy, Clear, and Random example buttons marked 1, 2, and 3"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Type or paste your message, then use 1 Copy, 2 Clear, or 3 Random example to work faster.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="desk">
+      Type or paste your message, then use Copy, Clear, or Random to work faster.
+    </GuidePlate>
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How to Learn Morse Code Step by Step</h2>
+    <h2 id="guide-learn" class={h2}>How to Learn Morse Code Step by Step</h2>
     <p>
       There is no need to memorize a chart to learn Morse code. The best way is to learn it as sound and rhythm, not as a
       picture of dots and dashes.
@@ -302,7 +268,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Common Morse Code Messages</h2>
+    <h2 id="guide-phrases" class={h2}>Common Morse Code Messages</h2>
     <p>Try typing, tapping, or flashing these:</p>
     <div class="overflow-x-auto">
       <table class={tableClass}>
@@ -352,7 +318,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Morse Code Timing Explained: Dots, Dashes & Gaps</h2>
+    <h2 id="guide-timing" class={h2}>Morse Code Timing Explained: Dots, Dashes & Gaps</h2>
     <TimingBlock />
   </section>
 
@@ -428,7 +394,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     <h3 class={h3}>Hear It, See It or Feel It</h3>
     <p>
       Use the Morse code player: press Play to hear your message as beeps, with short beeps for dots and longer ones for
-      dashes. You can use the Pause, Stop, and Repeat button to control it. You can also choose how you want to receive
+      dashes. You can use the Pause, Stop, and Loop buttons to control it. You can also choose how you want to receive
       the code:
     </p>
     <ul class="grid list-disc gap-1 pl-5">
@@ -438,20 +404,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       </li>
       <li>Vibration: your phone buzzes in short and long pulses</li>
     </ul>
-    <figure class={figure}>
-      <Image
-        src={audioControls}
-        alt="Playback dock with Play, Repeat, and Download WAV marked, plus Pause, Stop, and Flash beside the progress bar"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Press 1 Play to hear it, loop it with 2 Repeat, or grab the file with 3 Download WAV.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="player">
+      Press Play to hear it, repeat it with Loop, or grab the file with Download WAV.
+    </GuidePlate>
     <h3 class={h3}>Highlight Feature</h3>
     <p>
       Press Play and watch each letter light up in both the Text and Morse code boxes as it sounds. It is a simple way to
@@ -474,20 +429,9 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       <li>Autoplay: Turn Autoplay button on; it will automatically play your message when it is translated.</li>
       <li>Word separator: You can show or hide the slash between words</li>
     </ul>
-    <figure class={figure}>
-      <Image
-        src={settingsPanel}
-        alt="Settings disclosure open, showing the word-separator, Hide text, Autoplay, and Vibration toggles marked"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Open Settings to switch on the word separator, Hide text, Autoplay, or Vibration exactly as marked. Flash lives on the playback dock.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="preferences">
+      Open Settings, then Preferences, to switch these on. Flash also has its own button on the player.
+    </GuidePlate>
     <h3 class={h3}>Copy and Share in One Click</h3>
     <p>
       There is also a copy button, so you can grab the text or the Morse code immediately. The share button allows you to
@@ -500,7 +444,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     </p>
     <h3 class={h3}>Look Up a Letter</h3>
     <p>
-      If you want to check a letter or a number while translating, just open Reference — a built-in Morse code dictionary.
+      If you want to check a letter or a number while translating, just use the Quick reference below the translator — a built-in Morse code dictionary.
       For a printable Morse code chart of the full alphabet, see the{' '}
       <a class={link} href="/morse-code-alphabet/">alphabet page</a>.
     </p>
@@ -517,7 +461,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       share anywhere.
     </p>
     <h3 class={h3}>Export TXT</h3>
-    <p>If you want to save your Morse code as a text file, then tap on the Export TXT option.</p>
+    <p>If you want to save your Morse code as a text file, then open the More menu (the three dots) on the player and choose Save Morse as TXT.</p>
     <h3 class={h3}>Live Counters</h3>
     <p>
       Below each box, you can see how many characters you typed and how many signals it makes, updated as you type. This
@@ -717,45 +661,34 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Tap Input Mode: Send Morse Code with a Tap</h2>
+    <h2 id="guide-tap" class={h2}>Tap Input Mode: Send Morse Code with a Tap</h2>
     <p>
       If you want to write Morse code manually, you can switch to the tap input mode. There are three input methods:
       mouse click, tapping a touch screen or the spacebar on a keyboard.
     </p>
     <ul class="grid list-disc gap-1 pl-5">
-      <li>Under 200ms tap will register a dot.</li>
-      <li>Above 200ms tap will create a dash.</li>
-      <li>The letter is auto-decoded after 800ms and appears on the screen.</li>
-      <li>Tapping above 2000ms automatically inserts a word space.</li>
-      <li>You can also manually click the spacebar button to insert the word break.</li>
+      <li>A tap shorter than 400 ms registers as a dot.</li>
+      <li>A press of 400 ms or longer registers as a dash.</li>
+      <li>The letter is decoded after a pause of 2.5 seconds, or right away when you press Next letter.</li>
+      <li>Word spaces are not added on their own. Press Word break to insert one.</li>
+      <li>If those times do not suit your hand, Calibrate sets the dot and dash limit from five of your own taps.</li>
     </ul>
     <p>
       Your results are shown visually on screen in the form of dots and dashes in real time. (For example,{' '}
       <code class={codeClass}>-.-</code> appears as you tap it, then turns into K), and every decoded letter is added to
       the output area below the tap pad.
     </p>
-    <figure class={figure}>
-      <Image
-        src={tapInput}
-        alt="Tap input mode with the tap pad, its live dot-dash readout, and the Word break button marked"
-        widths={[480, 768, 1200, 1500]}
-        sizes="(max-width: 640px) 100vw, 928px"
-        loading="lazy"
-        decoding="async"
-        class={imgClass}
-      />
-      <figcaption class={caption}>
-        Tap the pad in short and long presses; watch your marks appear live, or add a word break.
-      </figcaption>
-    </figure>
+    <GuidePlate kind="tap">
+      Tap the pad in short and long presses; watch your marks appear live, or add a word break.
+    </GuidePlate>
     <p>Tap mode is made for learning by doing. You feel the Morse timing instead of just reading about it.</p>
-    <p>After a few practice rounds, the 200 ms limit starts to feel natural.</p>
+    <p>After a few practice rounds, the 400 ms limit starts to feel natural.</p>
     <p>
       If you already know Morse code then you can key in your message with taps, so there is no need to switch to a text
       keyboard.
     </p>
     <p>The rhythm is close to sending on a straight key, so it is good practice for your timing.</p>
-    <p>On mobile, you get a small vibration with every tap.</p>
+    <p>On phones that support vibration, you can turn it on in Settings and feel every tap.</p>
     <p>Each decoded letter is added to the output box below the tap pad.</p>
     <p>
       From there, you can play your message as sound, flash it as light, or download it as a WAV file.
@@ -764,7 +697,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Common Mistakes When Translating Morse Code</h2>
+    <h2 id="guide-mistakes" class={h2}>Common Mistakes When Translating Morse Code</h2>
     <p>If your result looks wrong, the problem could be in the input. Check these five things first:</p>
     <ul class="grid list-disc gap-2 pl-5">
       <li>
@@ -795,11 +728,11 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     <h2 class={h2}>Tips to Get More Out of the Translator</h2>
     <ul class="grid list-disc gap-2 pl-5">
       <li>
-        During learning, set your speed to 5 (WPM); when you become familiar with letters then increase to 15–20 by just
-        dragging the Speed slider.
+        During learning, set your speed to 5 (WPM); when you become familiar with letters then increase to 15–20 from
+        the speed menu on the player.
       </li>
       <li>
-        For an authentic CW radio, go to the setting and change Waveform to Square and tone (Hz) to 700.
+        For an authentic CW radio, go to the setting and change Waveform to Square and Pitch to 700 Hz.
       </li>
       <li>
         If you want to hide input text and just want to read Morse code, just go to the setting and use the Hide Text
@@ -833,7 +766,7 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
   </section>
 
   <section class="cv cv-faq grid gap-3">
-    <h2 class={h2}>Frequently Asked Questions</h2>
+    <h2 id="guide-faq" class={h2}>Frequently Asked Questions</h2>
     <div class="grid gap-4">
       {
         homeFaqs.map((item) => (
@@ -852,6 +785,34 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
     </div>
   </section>
 
+  </div>
+  <figure class={`${figure} article-feature`} data-article-feature>
+    <template data-theme-src="light">
+      <Image
+        src={featuredLight}
+        alt={featureAltLight}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 640px) 100vw, 928px"
+        loading="lazy"
+        decoding="async"
+        class={imgClass}
+        data-theme-src="light"
+      />
+    </template>
+    <template data-theme-src="dark">
+      <Image
+        src={featuredDark}
+        alt={featureAltDark}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 640px) 100vw, 928px"
+        loading="lazy"
+        decoding="async"
+        class={imgClass}
+        data-theme-src="dark"
+      />
+    </template>
+    <div class="article-feature-slot" data-theme-slot></div>
+  </figure>
   <RelatedPages
     heading="More Morse tools"
     links={[
@@ -884,4 +845,5 @@ const caption = 'border-t border-line bg-canvas px-3 py-2 text-sm text-muted';
       { href: '/widgets/', label: 'Free Morse code widgets for your website' },
     ]}
   />
-</div>
+
+</GuideLayout>

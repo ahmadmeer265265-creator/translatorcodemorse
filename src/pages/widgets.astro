@@ -1,4 +1,6 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { absoluteUrl } from '../config/site';
@@ -40,10 +42,12 @@ const jsonLd = [
   image="/og/widgets.jpg"
   imageAlt="Free Morse Code Widgets for Your Website"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Widgets' }]} />
-    <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Free Morse Code Widgets for Your Website</h1>
+  <ReadingHeader scene="panels" long>
+    <h1 class="text-3xl font-semibold tracking-tight">Free Morse Code Widgets for Your Website</h1>
+    <span slot="deck">Choose a widget, try it here, then copy the embed code.</span>
+  </ReadingHeader>
+  <GuideLayout title="Embed guide" kind="widgets" links={[['section-1','Interactive Morse Code Chart'],['section-2','Mini Morse Code Translator'],['section-3','Good to know'],['section-4','Questions']]}>
+    <header class="reading-intro grid gap-3">
       <p>
         Run a class, a scout group, a museum page, a puzzle or geocaching site, or a blog about radio? You can put our
         Morse code tools on your own page, free. Pick a widget below, copy its code, and paste it into your page where
@@ -53,7 +57,7 @@ const jsonLd = [
     </header>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Interactive Morse Code Chart</h2>
+      <h2 id="section-1" class={h2}>Interactive Morse Code Chart</h2>
       <p>
         The full Morse alphabet as clickable tiles. Visitors click any letter, number or punctuation mark and hear its
         Morse code, or type a word and play the whole thing. Good for teaching pages, scout activities and reference
@@ -77,7 +81,7 @@ const jsonLd = [
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Mini Morse Code Translator</h2>
+      <h2 id="section-2" class={h2}>Mini Morse Code Translator</h2>
       <p>
         A compact two-way translator. Visitors type plain text and get Morse code, or paste Morse code and get text
         back, with a play button that sounds it out. A short word such as <a class={link} href="/yes-in-morse-code/">yes</a> is
@@ -101,7 +105,7 @@ const jsonLd = [
     </section>
 
     <section class="grid gap-3">
-      <h2 class={h2}>Good to know</h2>
+      <h2 id="section-3" class={h2}>Good to know</h2>
       <ul class="grid list-disc gap-2 pl-5">
         <li>Free forever. No account, no API key, no sign-up.</li>
         <li>Nothing to install on your server — one paste and it runs.</li>
@@ -115,7 +119,7 @@ const jsonLd = [
     </section>
 
     <section class="cv cv-faq grid gap-3">
-      <h2 class={h2}>Questions</h2>
+      <h2 id="section-4" class={h2}>Questions</h2>
       <div class="grid gap-4">
         <details class="rounded-xl border border-line bg-surface px-3 py-2">
           <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Is it really free?</summary>
@@ -142,7 +146,8 @@ const jsonLd = [
         </details>
       </div>
     </section>
-  </article>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Widgets' }]} />
+  </GuideLayout>
 </BaseLayout>
 
 <script is:inline>

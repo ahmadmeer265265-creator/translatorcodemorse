@@ -3,6 +3,7 @@
  * Article under the image translator. Wording follows the corrected source.
  * Pandoc backslashes are not part of the Morse.
  */
+import GuideLayout from '../GuideLayout.astro';
 import RelatedPages from '../RelatedPages.astro';
 import { imageTranslatorFaqs } from './image-faqs';
 
@@ -15,60 +16,9 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
 const code = 'font-mono tracking-wide';
 ---
 
-<article class="mt-12 grid gap-10 rounded-2xl border border-line px-4 py-6 text-[1.0625rem] leading-7 sm:px-8 sm:py-8">
-  <figure class="overflow-hidden rounded-xl border border-line bg-surface">
-    <svg
-      class="block h-auto w-full"
-      viewBox="0 0 1200 630"
-      role="img"
-      aria-label="Illustration of a photograph with a row of Morse code dots and dashes being scanned and decoded into text"
-    >
-      <title>Illustration of a photograph with a row of Morse code dots and dashes being scanned and decoded into text</title>
-      <defs>
-        <linearGradient id="image-illu-shade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="var(--ink)" stop-opacity="0.1"></stop>
-          <stop offset="1" stop-color="var(--ink)" stop-opacity="0"></stop>
-        </linearGradient>
-      </defs>
-      <rect x="48" y="52" width="1104" height="526" rx="32" fill="var(--canvas)" stroke="var(--line)" stroke-width="4"></rect>
-      <rect x="92" y="122" width="676" height="404" rx="24" fill="var(--ink)" opacity="0.08"></rect>
-      <rect x="908" y="170" width="232" height="308" rx="24" fill="var(--ink)" opacity="0.08"></rect>
-      <rect x="80" y="108" width="676" height="404" rx="24" fill="var(--surface)" stroke="var(--ink)" stroke-width="8"></rect>
-      <rect x="112" y="148" width="612" height="324" rx="14" fill="var(--canvas)" stroke="var(--line)" stroke-width="3"></rect>
-      <rect x="115" y="151" width="606" height="72" rx="12" fill="url(#image-illu-shade)"></rect>
-      <g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity="0.45">
-        <path d="M138 174h20M138 174v20"></path>
-        <path d="M698 174h-20M698 174v20"></path>
-        <path d="M138 446h20M138 446v-20"></path>
-        <path d="M698 446h-20M698 446v-20"></path>
-      </g>
-      <rect x="148" y="290" width="420" height="34" rx="8" fill="var(--accent)" opacity="0.14"></rect>
-      <g fill="var(--ink)">
-        <rect x="148" y="292" width="20" height="30" rx="5"></rect>
-        <rect x="178" y="292" width="20" height="30" rx="5"></rect>
-        <rect x="208" y="292" width="20" height="30" rx="5"></rect>
-        <rect x="246" y="292" width="60" height="30" rx="5"></rect>
-        <rect x="316" y="292" width="60" height="30" rx="5"></rect>
-        <rect x="386" y="292" width="60" height="30" rx="5"></rect>
-        <rect x="464" y="292" width="20" height="30" rx="5"></rect>
-        <rect x="494" y="292" width="20" height="30" rx="5"></rect>
-        <rect x="524" y="292" width="20" height="30" rx="5"></rect>
-      </g>
-      <circle cx="646" cy="307" r="46" fill="var(--canvas)" stroke="var(--accent)" stroke-width="8"></circle>
-      <line x1="132" y1="307" x2="646" y2="307" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"></line>
-      <circle cx="646" cy="307" r="26" fill="none" stroke="var(--accent)" stroke-width="6"></circle>
-      <line x1="679" y1="344" x2="701" y2="370" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"></line>
-      <line x1="700" y1="307" x2="844" y2="307" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"></line>
-      <path d="M848 295 L892 307 L848 319" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
-      <rect x="896" y="156" width="232" height="308" rx="24" fill="var(--surface)" stroke="var(--ink)" stroke-width="8"></rect>
-      <text x="1012" y="246" text-anchor="middle" fill="var(--ink)" opacity="0.55" font-family="var(--font-sans)" font-size="16" font-weight="700" letter-spacing="3">TEXT</text>
-      <text x="1012" y="332" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="76" font-weight="700">SOS</text>
-      <circle cx="1012" cy="392" r="26" fill="none" stroke="var(--accent)" stroke-width="7"></circle>
-      <path d="M994 392 l14 14 28-32" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
-    </svg>
-  </figure>
+<GuideLayout title="Image guide" kind="image" links={[['guide-about','About the image tool'],['guide-how-to','Getting started'],['guide-tricky','Why images are tricky'],['guide-features','What the decoder can do'],['guide-formats','Images you can upload'],['guide-who','Who can use it'],['guide-tips','Tips for best results'],['guide-examples','Examples'],['guide-by-hand','Decoding by hand'],['guide-limits','Limitations'],['guide-problems','Common problems'],['guide-timing','Timing reference'],['guide-chart','Morse code chart'],['guide-faq','FAQs']]}>
   <section class="cv grid gap-3">
-    <h2 class={h2}>About Morse Code Image Translator</h2>
+    <h2 id="guide-about" class={h2}>About Morse Code Image Translator</h2>
     <p>
       Morse code Image Translator is an online Morse code image decoder tool that analyze, recognize and extract the
       pattern with accuracy from the Image you upload. Pictures can be from screenshots, flashcards, traditional
@@ -86,7 +36,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>How to use Morse code Image Translator?</h2>
+    <h2 id="guide-how-to" class={h2}>How to use Morse code Image Translator?</h2>
     <p>
       Using Morse Code Image Translator is very easy and simple because it's user friendly and fast, we will guide you
       in four simple steps below.
@@ -113,7 +63,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Why Image Decoding Is Trickier Than It Looks</h2>
+    <h2 id="guide-tricky" class={h2}>Why Image Decoding Is Trickier Than It Looks</h2>
     <p>
       Morse code was built for sound. Every dot and dash is a length of time, measured against one unit: the length of
       a single dot. A dash is three units. The gap between letters is three units, and the gap between words is seven.
@@ -138,7 +88,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>What This Image Decoder Can Do</h2>
+    <h2 id="guide-features" class={h2}>What This Image Decoder Can Do</h2>
     <p>
       Every image tool makes trade-offs between formats, accuracy, and privacy. Here is what this one actually does,
       with nothing added that the tool cannot back up.
@@ -235,7 +185,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Which Type of Image You Can Upload</h2>
+    <h2 id="guide-formats" class={h2}>Which Type of Image You Can Upload</h2>
     <p>This tool works with most images that contain Morse, but the type of image changes how clean the result is. Below are the details:</p>
     <div class="overflow-x-auto">
       <table class={tableClass}>
@@ -297,7 +247,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Who Can Use Morse Code Image Translator</h2>
+    <h2 id="guide-who" class={h2}>Who Can Use Morse Code Image Translator</h2>
     <p>
       Our Morse Code Translator helps historians, teachers, and radio operators to decode Morse from old documents,
       training sheets, and other real images. If you already have plain Morse text to convert, use the main
@@ -352,7 +302,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Tips for Best Results</h2>
+    <h2 id="guide-tips" class={h2}>Tips for Best Results</h2>
     <p>A few small changes to your photo can make a big difference in how clean the result is.</p>
     <h3 class={h3}>Image Quality</h3>
     <div class="overflow-x-auto">
@@ -465,7 +415,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Some Examples</h2>
+    <h2 id="guide-examples" class={h2}>Some Examples</h2>
     <p>Try these examples to see how the tool reads a clean image.</p>
     <div class="overflow-x-auto">
       <table class={tableClass}>
@@ -511,7 +461,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Image Decoder vs Decoding by Hand</h2>
+    <h2 id="guide-by-hand" class={h2}>Image Decoder vs Decoding by Hand</h2>
     <p>
       Reading Morse by eye is a real skill, and a useful one. But when the source is a photo and you just need the
       message, the decoder gets there faster.
@@ -566,7 +516,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Limitations of our Tool</h2>
+    <h2 id="guide-limits" class={h2}>Limitations of our Tool</h2>
     <ul class="grid list-disc gap-2 pl-5">
       <li>Our tool only decodes clear and clean images. A faint, blurry, or low-contrast mark can be misread, as explained above.</li>
       <li>Handwritten and decorative Morse work only when each dot and dash is clearly separated; cursive or stylized marks often fail.</li>
@@ -578,7 +528,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Common Problems and How to Fix Them</h2>
+    <h2 id="guide-problems" class={h2}>Common Problems and How to Fix Them</h2>
     <p>If something does not look right, the cause is almost always the image, not the tool. Start here before trying a different photo.</p>
     <h3 class={h3}>Image Is Not Uploading</h3>
     <ul class="grid list-disc gap-2 pl-5">
@@ -613,7 +563,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Morse Code Timing Reference</h2>
+    <h2 id="guide-timing" class={h2}>Morse Code Timing Reference</h2>
     <p>
       This is the same timing that makes image decoding possible in the first place, from the "Why Image Decoding Is
       Trickier Than It Looks" section above. Every length is a multiple of one unit, the length of a single dot.
@@ -644,7 +594,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv grid gap-3">
-    <h2 class={h2}>Morse Code Chart (Letters, Numbers, and Punctuation)</h2>
+    <h2 id="guide-chart" class={h2}>Morse Code Chart (Letters, Numbers, and Punctuation)</h2>
     <p>
       Use this chart to double-check anything the decoder gives you, or to read Morse yourself without the tool. The
       same letters and punctuation are on the
@@ -736,7 +686,7 @@ const code = 'font-mono tracking-wide';
   </section>
 
   <section class="cv cv-faq grid gap-3">
-    <h2 class={h2}>Frequently Asked Questions</h2>
+    <h2 id="guide-faq" class={h2}>Frequently Asked Questions</h2>
     <div class="grid gap-4">
       {
         imageTranslatorFaqs.map((item) => (
@@ -748,6 +698,58 @@ const code = 'font-mono tracking-wide';
       }
     </div>
   </section>
+
+  <figure class="overflow-hidden rounded-xl border border-line bg-surface">
+    <svg
+      class="block h-auto w-full"
+      viewBox="0 0 1200 630"
+      role="img"
+      aria-label="Illustration of a photograph with a row of Morse code dots and dashes being scanned and decoded into text"
+    >
+      <title>Illustration of a photograph with a row of Morse code dots and dashes being scanned and decoded into text</title>
+      <defs>
+        <linearGradient id="image-illu-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--ink)" stop-opacity="0.1"></stop>
+          <stop offset="1" stop-color="var(--ink)" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <rect x="48" y="52" width="1104" height="526" rx="32" fill="var(--canvas)" stroke="var(--line)" stroke-width="4"></rect>
+      <rect x="92" y="122" width="676" height="404" rx="24" fill="var(--ink)" opacity="0.08"></rect>
+      <rect x="908" y="170" width="232" height="308" rx="24" fill="var(--ink)" opacity="0.08"></rect>
+      <rect x="80" y="108" width="676" height="404" rx="24" fill="var(--surface)" stroke="var(--ink)" stroke-width="8"></rect>
+      <rect x="112" y="148" width="612" height="324" rx="14" fill="var(--canvas)" stroke="var(--line)" stroke-width="3"></rect>
+      <rect x="115" y="151" width="606" height="72" rx="12" fill="url(#image-illu-shade)"></rect>
+      <g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity="0.45">
+        <path d="M138 174h20M138 174v20"></path>
+        <path d="M698 174h-20M698 174v20"></path>
+        <path d="M138 446h20M138 446v-20"></path>
+        <path d="M698 446h-20M698 446v-20"></path>
+      </g>
+      <rect x="148" y="290" width="420" height="34" rx="8" fill="var(--accent)" opacity="0.14"></rect>
+      <g fill="var(--ink)">
+        <rect x="148" y="292" width="20" height="30" rx="5"></rect>
+        <rect x="178" y="292" width="20" height="30" rx="5"></rect>
+        <rect x="208" y="292" width="20" height="30" rx="5"></rect>
+        <rect x="246" y="292" width="60" height="30" rx="5"></rect>
+        <rect x="316" y="292" width="60" height="30" rx="5"></rect>
+        <rect x="386" y="292" width="60" height="30" rx="5"></rect>
+        <rect x="464" y="292" width="20" height="30" rx="5"></rect>
+        <rect x="494" y="292" width="20" height="30" rx="5"></rect>
+        <rect x="524" y="292" width="20" height="30" rx="5"></rect>
+      </g>
+      <circle cx="646" cy="307" r="46" fill="var(--canvas)" stroke="var(--accent)" stroke-width="8"></circle>
+      <line x1="132" y1="307" x2="646" y2="307" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"></line>
+      <circle cx="646" cy="307" r="26" fill="none" stroke="var(--accent)" stroke-width="6"></circle>
+      <line x1="679" y1="344" x2="701" y2="370" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"></line>
+      <line x1="700" y1="307" x2="844" y2="307" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"></line>
+      <path d="M848 295 L892 307 L848 319" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="896" y="156" width="232" height="308" rx="24" fill="var(--surface)" stroke="var(--ink)" stroke-width="8"></rect>
+      <text x="1012" y="246" text-anchor="middle" fill="var(--ink)" opacity="0.55" font-family="var(--font-sans)" font-size="16" font-weight="700" letter-spacing="3">TEXT</text>
+      <text x="1012" y="332" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="76" font-weight="700">SOS</text>
+      <circle cx="1012" cy="392" r="26" fill="none" stroke="var(--accent)" stroke-width="7"></circle>
+      <path d="M994 392 l14 14 28-32" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </figure>
 
   <RelatedPages
     links={[
@@ -772,4 +774,4 @@ const code = 'font-mono tracking-wide';
       { href: '/', label: 'Translate text to Morse code' },
     ]}
   />
-</article>
+</GuideLayout>

@@ -1,4 +1,6 @@
 ---
+import '../styles/tool-desk.css';
+import IllustratedHeading from '../components/IllustratedHeading.astro';
 import AmericanArticle from '../components/american-translator/AmericanArticle.astro';
 import { americanTranslatorFaqs } from '../components/american-translator/american-faqs';
 import AmericanTranslator from '../components/american-translator/AmericanTranslator.astro';
@@ -90,10 +92,12 @@ const jsonLd = [
   image="/og/american-morse-code-translator.jpg"
   imageAlt="American Morse Code Translator"
 >
-  <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">American Morse Code Translator</h1>
-  <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
-    Type text or railroad Morse and play it back on this device. A microphone or an audio file can be decoded here too.
-  </p>
+  <IllustratedHeading scene="rail" variant="tool">
+    <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">American Morse Code Translator</h1>
+    <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
+      Type text or railroad Morse and play it back on this device. A microphone or an audio file can be decoded here too.
+    </p>
+  </IllustratedHeading>
   <div class="mt-2 sm:mt-4">
     <AmericanTranslator />
   </div>

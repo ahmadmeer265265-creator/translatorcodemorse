@@ -1,0 +1,10 @@
+<g>
+<g class="float"><path d="M203 118V83a55 55 0 0 1 110 0v35h-20V83a35 35 0 0 0-70 0v35Z" fill="url(#gold)"/>
+<path d="M210 97V82a48 48 0 0 1 96 0v15" stroke="#ffe2a6" stroke-width="3"/></g>
+<rect x="180" y="93" width="169" height="118" rx="17" fill="url(#oak)"/>
+<rect x="172" y="96" width="163" height="116" rx="17" fill="url(#gold)"/>
+<rect x="182" y="106" width="143" height="96" rx="11" fill="url(#engrave)"/>
+<circle cx="253" cy="153" r="43" fill="url(#oak)"/><circle cx="253" cy="153" r="36" fill="url(#gold)"/>
+<path d="M248 152a11 11 0 1 1 10 0l5 23h-20Z" fill="#42281a"/>
+<path d="M193 119h1m116 0h1M193 190h1m116 0h1" stroke-width="7"/>
+</g>

@@ -232,6 +232,12 @@ export function createAmericanRunTracker(initial: number, locked = false) {
       gaps.length = 0;
       markUnit = initial;
     },
+    /** Starts over from a dot that is known. */
+    restart: (dot: number) => {
+      marks.splice(0, marks.length, dot);
+      gaps.length = 0;
+      markUnit = dot;
+    },
   };
 }
 

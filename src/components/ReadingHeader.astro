@@ -1,0 +1,71 @@
+---
+import PlateObject from './PlateObject.astro';
+import ReadingSignals from './ReadingSignals.astro';
+import '../styles/edition.css';
+import '../styles/reading.css';
+
+const scenes = {
+  flag: ['Field guide', 'No. 02', 'Signal flag'],
+  love: ['Field guide', 'No. 03', 'Love letter'],
+  clock: ['Field guide', 'No. 04', 'Pocket watch'],
+  abacus: ['Quick reference', '0–9', 'Counting frame'],
+  speed: ['Field study', 'WPM', 'Speed dial'],
+  panels: ['Developer tools', 'Widgets', 'Widget panels'],
+  compass: ['Mir Labs', 'About', 'Compass'],
+  mail: ['Mir Labs', 'Contact', 'Postcard'],
+  journal: ['Mir Labs', 'Journal', 'Notebook'],
+  speaker: ['Site information', 'Access', 'Loudspeaker'],
+  lock: ['Site information', 'Privacy', 'Padlock'],
+  scroll: ['Site information', 'Terms', 'Scroll'],
+  lost: ['Site information', '404', 'Signpost'],
+} as const;
+
+interface Props {
+  scene: keyof typeof scenes;
+  long?: boolean;
+}
+const { scene, long } = Astro.props;
+const [section, label, object] = scenes[scene];
+const phrase = scene === 'flag' ? 'YES' : scene === 'love' ? 'I LOVE YOU' : scene === 'clock' ? 'ET' : '';
+const chart = scene === 'abacus';
+const hasSignal = !!phrase || chart;
+---
+<div
+  class:list={['edition', 'folio', 'reading-head', phrase ? 'sos' : 'alphabet']}
+  data-scene={scene}
+  data-long={long || undefined}
+  data-reading-signal={hasSignal || undefined}
+>
+  <div class="hero">
+    <div class="heading">
+      <div class="eyebrow"><b>{section}</b><u></u>{label}</div>
+      <slot />
+    </div>
+    {Astro.slots.has('deck') && <div class="deck"><slot name="deck" /></div>}
+    <figure>
+      <PlateObject scene={scene} edition />
+      <button type="button" class="folio-touch" aria-label={'Animate the ' + object.toLowerCase()}></button>
+      {phrase && <figcaption>Fig. {label.slice(-2)} &nbsp;·&nbsp; {object}</figcaption>}
+    </figure>
+  </div>
+  {hasSignal && <ReadingSignals phrase={phrase} />}
+</div>
+
+<script>
+  const page = document.querySelector<HTMLElement>('.reading-head');
+  const trigger = page?.querySelector<HTMLButtonElement>('.folio-touch');
+  if (page && trigger) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let end = 0;
+    const animate = () => {
+      if (reduced.matches) return;
+      clearTimeout(end);
+      page.classList.add('is-engaged');
+      end = window.setTimeout(() => page.classList.remove('is-engaged'), 950);
+    };
+    trigger.addEventListener('click', animate);
+    trigger.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') animate();
+    });
+  }
+</script>

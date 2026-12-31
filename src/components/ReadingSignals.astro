@@ -1,0 +1,85 @@
+---
+import Icon from './DeskIcon.astro';
+import SignalControls from './SignalControls.astro';
+import { encode, MORSE_ALPHABET } from '../lib/morse';
+
+interface Props { phrase: 'YES' | 'I LOVE YOU' | 'ET' | '' }
+const { phrase } = Astro.props;
+const words = phrase === 'I LOVE YOU';
+const tokens = words ? phrase.split(' ') : [...phrase];
+const code = encode(phrase).output;
+const digits = MORSE_ALPHABET.filter(entry => entry.group === 'digit');
+const first = digits[0]!;
+const title = words ? 'I love you' : phrase === 'ET' ? 'Dot and dash' : 'The YES signal';
+---
+{phrase ? (
+  <section class:list={['panel', 'guide', { words }]} data-phrase={phrase} data-pattern={code}>
+    <div class="row">
+      <strong>{title}</strong>
+      <button type="button" class="copy" data-copy="code" data-clip aria-label="Copy Morse code">
+        <Icon name="copy" /> Copy
+      </button>
+    </div>
+    <div class="folio-marks" id="result" role="img" aria-label={code}>
+      {tokens.map(token => (
+        <span class="token">
+          <b>{token}</b>
+          <span class="marks">
+            {[...token].map(char => (
+              <span class="letter-marks">
+                {[...encode(char).output].map(m => <i class:list={['mark', { d: m === '-' }]} />)}
+              </span>
+            ))}
+          </span>
+          <small>
+            {words ? token.length + (token.length === 1 ? ' letter' : ' letters')
+              : [...encode(token).output].map(m => m === '.' ? 'dit' : 'dah').join(' ')}
+          </small>
+        </span>
+      ))}
+    </div>
+    <div class="controls">
+      <SignalControls mode="sos" sample={phrase} />
+    </div>
+  </section>
+) : (
+  <section class="chartPanel" aria-label="Morse digits">
+    <div class="refHead">
+      <strong>International Morse code</strong>
+      <label>Digit
+        <select data-character aria-label="Morse character">
+          {digits.map(({code, char}) => <option value={code}>{char}</option>)}
+        </select>
+      </label>
+    </div>
+    <div class="soundstrip">
+      <div class="notation">
+        <strong id="chosen">{first.char}</strong>
+        <div id="result" class="marks folio-marks" role="img" aria-label={first.code}>
+          {[...first.code].map(m => <i class:list={['mark',{ d: m === '-' }]} />)}
+        </div>
+      </div>
+      <button type="button" class="copy" data-copy="code" data-clip aria-label="Copy Morse code">
+        <Icon name="copy" /><span>Copy</span>
+      </button>
+      <SignalControls mode="alphabet" sample={first.char} />
+    </div>
+    <div id="grid">
+      {digits.map(({char, code}, i) => (
+        <button type="button" data-ch={char} data-code={code} data-set="Numbers"
+          aria-label={'Play ' + char + ' ' + code} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <strong>{char}</strong>
+          <span class="marks">{[...code].map(m => <i class:list={['mark',{ d: m === '-' }]} />)}</span>
+          <Icon name="play" />
+        </button>
+      ))}
+    </div>
+  </section>
+)}
+<output class="edition-note folio-message" hidden></output>
+
+<script>
+  import { mountReference } from '../lib/reference-panel';
+  const root = document.querySelector<HTMLElement>('[data-reading-signal]');
+  if (root) mountReference(root);
+</script>

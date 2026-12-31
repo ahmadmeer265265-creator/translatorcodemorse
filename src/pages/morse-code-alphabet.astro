@@ -1,4 +1,6 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
+import ReferencePanel from '../components/ReferencePanel.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import MorseChart from '../components/MorseChart.astro';
 import RelatedPages from '../components/RelatedPages.astro';
@@ -58,10 +60,12 @@ const jsonLd = supportingJsonLd({
   image="/og/morse-code-alphabet.jpg"
   imageAlt="Morse Code Alphabet"
 >
-  <article class="alphabet-page grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
+  <ReferencePanel chart />
+  <GuideLayout title="Reference notes" kind="abc" timing links={[['guide-characters','Letters and punctuation'],['guide-reading','Dots and dashes'],['guide-units','Timing in units'],['guide-sound','Learning by sound'],['guide-groups','Letter groups'],['guide-faq','Questions']]}>
+
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Morse Code Alphabet' }]} />
     <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Morse Code Alphabet</h1>
+
       <p>
         The Morse code alphabet is the set of patterns this site uses for letters, numbers, and punctuation. Each pattern is a short run of dots and dashes. A dot is the short mark. A dash is the long mark. The chart on this page is the same mapping the translator uses, so a letter you look up here is the letter you will hear if you play that text.
       </p>
@@ -76,7 +80,7 @@ const jsonLd = supportingJsonLd({
           ))
         }
       </nav>
-      <h2 class="text-2xl font-semibold tracking-tight">Letters, numbers, and punctuation</h2>
+      <h2 id="guide-characters" class="text-2xl font-semibold tracking-tight">Letters, numbers, and punctuation</h2>
       <p>
         Letters A to Z and digits 0 to 9 follow Recommendation ITU-R M.1677-1. The punctuation marks named in that recommendation are included as well. Four signs are not given codes there. They are the exclamation mark, the semicolon, the underscore, and the dollar sign. They are listed because most written Morse charts use these patterns: exclamation mark <span class="font-mono">-.-.--</span>, semicolon <span class="font-mono">-.-.-.</span>, underscore <span class="font-mono">..--.-</span>, and dollar sign <span class="font-mono">...-..-</span>. The ampersand uses <span class="font-mono">.-...</span>, which the recommendation lists as the Wait signal rather than as a punctuation mark.
       </p>
@@ -84,7 +88,7 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">How to read dots and dashes</h2>
+      <h2 id="guide-reading" class="text-2xl font-semibold tracking-tight">How to read dots and dashes</h2>
       <p>
         Read a pattern from left to right. A dot or a dash is one mark. Marks that belong to the same character are written with no space between them. When you write a word, a single space separates one character from the next. A slash, with a space on each side, separates words.
       </p>
@@ -97,7 +101,7 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Timing in units</h2>
+      <h2 id="guide-units" class="text-2xl font-semibold tracking-tight">Timing in units</h2>
       <p>
         The chart shows shape, not time. Sound needs both. Timing is counted in units. A dot is one unit. A dash is three units. The gap between two marks inside one character is one unit. The gap between two characters is three units. The gap between two words is seven units.
       </p>
@@ -111,7 +115,7 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Learn the alphabet by sound</h2>
+      <h2 id="guide-sound" class="text-2xl font-semibold tracking-tight">Learn the alphabet by sound</h2>
       <p>
         A chart is the right tool when you need to look a letter up. It is a weak way to learn to hear Morse. Counting dots on a page is slower than the sound, and the count falls apart once the speed rises. Learn the rhythm of each character instead of a picture of marks.
       </p>
@@ -129,8 +133,18 @@ const jsonLd = supportingJsonLd({
       </p>
     </section>
 
+    <section class="cv grid gap-3">
+      <h2 id="guide-groups" class="text-2xl font-semibold tracking-tight">Learn the letters in groups</h2>
+      <p>
+        It is easier to learn the alphabet by code length than in A to Z order. Two letters use one signal: E (<code class="font-mono" style="white-space:nowrap">.</code>) and T (<code class="font-mono" style="white-space:nowrap">-</code>). Four letters use two signals: I (<code class="font-mono" style="white-space:nowrap">..</code>), A (<code class="font-mono" style="white-space:nowrap">.-</code>), N (<code class="font-mono" style="white-space:nowrap">-.</code>) and M (<code class="font-mono" style="white-space:nowrap">--</code>). Eight letters use three signals: S, U, R, W, D, K, G and O. The other twelve letters use four signals: H, V, F, L, P, J, B, X, C, Y, Z and Q.
+      </p>
+      <p>
+        A good way to start is with the first two groups: E, T, I, A, N and M. Learn them two at a time, beginning with E and T. Say each pattern out loud, using "dit" for a dot and "dah" for a dash, so A becomes "di-dah".
+      </p>
+    </section>
+
     <section class="cv cv-faq grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Questions</h2>
+      <h2 id="guide-faq" class="text-2xl font-semibold tracking-tight">Questions</h2>
       <div class="grid gap-4">
         {
           faqs.map((item) => (
@@ -162,7 +176,8 @@ const jsonLd = supportingJsonLd({
         { href: '/how-morse-code-works/', label: 'How Morse code works' },
       ]}
     />
-  </article>
+
+</GuideLayout>
 </BaseLayout>
 
 <style is:global>

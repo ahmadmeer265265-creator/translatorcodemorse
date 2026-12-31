@@ -34,11 +34,6 @@ function fillThemeSlot(root: Element | null, theme: SiteTheme) {
   slot.replaceChildren(tpl.content.cloneNode(true));
 }
 
-function featureIsNear(root: Element) {
-  const box = root.getBoundingClientRect();
-  return box.top < (window.innerHeight || 0) + 80 && box.bottom > -80;
-}
-
 export function initSiteThemeAssets() {
   const logo = document.querySelector('[data-theme-logo]');
   const features = [...document.querySelectorAll('[data-article-feature]')];
@@ -53,26 +48,18 @@ export function initSiteThemeAssets() {
     }
   };
 
-  for (const feature of features) {
-    if (!(feature instanceof HTMLElement)) continue;
-    const arm = () => {
-      if (ready.has(feature) || !featureIsNear(feature)) return;
-      ready.add(feature);
-      io.disconnect();
-      window.removeEventListener('scroll', arm);
-      window.removeEventListener('resize', arm);
-      apply();
-    };
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) arm();
-      },
-      { rootMargin: '80px' },
-    );
-    io.observe(feature);
-    window.addEventListener('scroll', arm, { passive: true });
-    window.addEventListener('resize', arm);
-    arm();
+  // IntersectionObserver supplies the near-viewport check after layout. Avoid
+  // measuring every article when the header initializes or the page scrolls.
+  if (features.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        ready.add(target);
+        io.unobserve(target);
+        fillThemeSlot(target, siteTheme());
+      }
+    }, { rootMargin: '80px' });
+    for (const feature of features) io.observe(feature);
   }
 
   apply();

@@ -1,196 +1,115 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import ringDark from '../assets/brand/header-ring-dark.png';
-import ringLight from '../assets/brand/header-ring-light.png';
-import SocialLinks from './SocialLinks.astro';
-import { headerTopNav, headerToolsNav } from '../config/nav';
+import MorseMark from './MorseMark.astro';
+import { headerToolsNav } from '../config/nav';
 import { SITE_NAME } from '../config/site';
+import '../styles/masthead.css';
 
 const pathname = Astro.url.pathname;
 const posts = await getCollection('blog', ({ data }) => !data.draft);
-const topLinks = posts.length > 0 ? [...headerTopNav, { href: '/blog/', label: 'Blog' }] : [...headerTopNav];
-const homeLink = topLinks[0]!;
-const restTop = topLinks.slice(1);
+const mainLinks = [
+  ['/', 'Home'],
+  ['/morse-code-audio-translator/', 'Audio Tool'],
+  ['/sos-in-morse-code/', 'SOS Article'],
+  ['/morse-code-alphabet/', 'Alphabet'],
+] as const;
+/** Everything that is not in the bar, in two groups. Every heading carries its first letter in Morse. */
+const more = [
+  {
+    title: 'Tools',
+    letter: '-',
+    links: [
+      ...headerToolsNav.filter((item) => !mainLinks.some(([href]) => item.href === href)),
+      { href: '/widgets/', label: 'Widgets' },
+    ],
+  },
+  {
+    title: 'Guides',
+    letter: '--.',
+    links: [
+      { href: '/morse-code-numbers/', label: 'Numbers' },
+      { href: '/morse-code-speed-statistics/', label: 'Speed study' },
+      { href: '/how-morse-code-works/', label: 'How Morse code works' },
+      { href: '/i-love-you-in-morse-code/', label: 'I love you in Morse' },
+      { href: '/yes-in-morse-code/', label: 'Yes in Morse' },
+      ...(posts.length ? [{ href: '/blog/', label: 'Blog' }] : []),
+    ],
+  },
+];
 ---
 
-<header class="site-header" data-site-header>
-  {/*
-    Mobile (<md): Logo → Socials (left) ····· Theme → Hamburger (rightmost).
-    Desktop (md+): Logo → Nav (ml-auto) → Socials → Theme (hamburger hidden).
-    SocialLinks sit after the desktop-only nav in the DOM so they land next to
-    the logo on mobile (nav is display:none) and after the nav on desktop.
-  */}
-  <div class="mx-auto flex min-h-11 w-full max-w-5xl items-center gap-x-1 px-4 sm:gap-x-2">
-    <a class="inline-flex min-h-11 min-w-0 shrink items-center gap-2 font-semibold text-ink" href="/">
-      <span class="site-logo-mark shrink-0" data-theme-logo>
-        <template data-theme-src="light">
-          <Image
-            src={ringLight}
-            alt=""
-            width={32}
-            height={32}
-            densities={[2]}
-            loading="eager"
-            decoding="async"
-            class="size-8"
-            data-theme-src="light"
-          />
-        </template>
-        <template data-theme-src="dark">
-          <Image
-            src={ringDark}
-            alt=""
-            width={32}
-            height={32}
-            densities={[2]}
-            loading="eager"
-            decoding="async"
-            class="size-8"
-            data-theme-src="dark"
-          />
-        </template>
-        <span data-theme-slot></span>
-      </span>
-      <span class="min-w-0 leading-5 sm:leading-normal" data-site-name>{SITE_NAME}</span>
+<header id="trip" data-site-header>
+  <section>
+    <a href="/" class="logo">
+      <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#bd4517"></rect>
+        <path
+          d="M9.5 12h.2m7 0h13.8M9.5 20h7m7 0h.2m6.9 0h.2M9.5 28h.2m7 0h.2m7 0h6.6"
+          stroke-width="4.1"
+          stroke-linecap="round"
+          stroke="white"
+        ></path>
+      </svg>
+      <span data-site-name>{SITE_NAME}</span>
     </a>
-    <nav class="ml-auto hidden min-w-0 flex-1 flex-nowrap justify-end md:flex" aria-label="Primary">
-      <a
-        class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm text-ink sm:px-3"
-        href={homeLink.href}
-        aria-current={pathname === homeLink.href ? 'page' : undefined}
-      >
-        {homeLink.label}
-      </a>
-      <details class="nav-tools" data-nav-tools>
-        <summary class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm sm:px-3" aria-expanded="false" aria-haspopup="menu">Morse Tools</summary>
-        <div class="nav-tools__menu" role="group" aria-label="Morse Tools">
-          {
-            headerToolsNav.map((link) => (
-              <a
-                class="inline-flex min-h-11 items-center px-2 text-sm text-ink sm:px-3"
-                href={link.href}
-                aria-current={pathname === link.href ? 'page' : undefined}
-              >
-                {link.label}
-              </a>
-            ))
-          }
+    <nav class="links" aria-label="Primary">
+      {mainLinks.map(([href, label]) => (
+        <a
+          href={href}
+          title={label === 'Audio Tool' ? 'Audio Translator' : undefined}
+          aria-current={pathname === href ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+      <details class="more" data-nav-tools>
+        <summary aria-label="More tools and guides" data-label="More">Morse Tools</summary>
+        <div class="directory">
+          {more.map(({ title, letter, links }) => (
+            <div role="group" aria-labelledby={`more-${title.toLowerCase()}`}>
+              <p id={`more-${title.toLowerCase()}`}>
+                {title}
+                <MorseMark code={letter} />
+              </p>
+              {links.map(({ href, label }) => (
+                <a href={href} aria-current={pathname === href ? 'page' : undefined}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          ))}
         </div>
       </details>
-      {
-        restTop.map((link) => (
-          <a
-            class="inline-flex min-h-11 shrink-0 items-center px-2 text-sm text-ink sm:px-3"
-            href={link.href}
-            aria-current={pathname === link.href ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
     </nav>
-    <SocialLinks />
-    <div class="ml-auto flex shrink-0 items-center md:ml-0">
-      <button
-        class="theme-toggle size-11 shrink-0 items-center justify-center rounded-md text-ink"
-        type="button"
-        data-theme-toggle
-        aria-pressed="false"
-        aria-label="Toggle color theme"
+    <button
+      type="button"
+      class="theme"
+      data-theme-toggle
+      title="Change theme"
+      aria-label="Toggle color theme"
+      aria-pressed="false"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        fill="none"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       >
-        <svg class="icon-sun size-5" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-          ></path>
-        </svg>
-        <svg class="icon-moon size-5" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linejoin="round"
-            d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"></path>
-        </svg>
-      </button>
-      <button
-        class="inline-flex size-11 items-center justify-center rounded-md text-ink md:hidden"
-        type="button"
-        data-nav-toggle
-        aria-expanded="false"
-        aria-controls="primary-nav-mobile"
-        aria-label="Open menu"
-      >
-        <svg class="icon-menu size-5" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
-        <svg class="icon-close size-5" viewBox="0 0 24 24" aria-hidden="true" hidden>
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
-  <nav
-    id="primary-nav-mobile"
-    class="border-t border-line md:hidden"
-    aria-label="Primary"
-    data-nav-panel
-    hidden
-  >
-    <div class="mx-auto grid max-w-5xl px-4 py-2">
-      <a
-        class="flex min-h-11 items-center text-ink"
-        href={homeLink.href}
-        aria-current={pathname === homeLink.href ? 'page' : undefined}
-      >
-        {homeLink.label}
-      </a>
-      <p class="nav-tools__heading">Morse Tools</p>
-      {
-        headerToolsNav.map((link) => (
-          <a
-            class="flex min-h-11 items-center text-ink"
-            href={link.href}
-            aria-current={pathname === link.href ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
-      {
-        restTop.map((link) => (
-          <a
-            class="flex min-h-11 items-center text-ink"
-            href={link.href}
-            aria-current={pathname === link.href ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
-    </div>
-  </nav>
+        <path
+          class="sun"
+          d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.6 1.6M17.4 17.4L19 19M5 19l1.6-1.6M17.4 6.6L19 5M16 12a4 4 0 1 0-8 0a4 4 0 1 0 8 0"
+        ></path>
+        <path class="moon" d="M20 14a8.9 8.9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"></path>
+      </svg>
+    </button>
+  </section>
 </header>
 
 <script>
   import { initSiteThemeAssets } from '../lib/site-theme-assets';
   import { initSiteHeaderNav } from '../lib/site-header-nav';
-
   initSiteThemeAssets();
   initSiteHeaderNav();
 </script>

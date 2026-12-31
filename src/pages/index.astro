@@ -1,6 +1,9 @@
 ---
 import HomeArticle from '../components/HomeArticle.astro';
 import Translator from '../components/Translator.astro';
+import VintageDesk from '../components/VintageDesk.astro';
+import telegraph from '../assets/telegraph.svg?raw';
+import '../styles/vintage.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { homeFaqs } from '../data/faq';
 import { lastUpdatedIso } from '../config/pages';
@@ -58,16 +61,21 @@ const jsonLd = [
   image="/og/home-mir-labs.jpg"
   imageAlt={homeOgAlt}
 >
-  <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Morse Code Translator</h1>
-  <p class="mx-auto mt-1 max-w-2xl text-center text-sm text-muted sm:text-base">
-    This free Morse code converter handles text to Morse code and Morse code to text, and plays the result as sound.
-  </p>
-  <p class="mx-auto mt-0.5 max-w-2xl text-center text-sm text-muted sm:text-base">
-    Type in either panel. The other one updates as you go.
-  </p>
-  <div class="mt-2 sm:mt-4">
-    <Translator />
+  <div class="vt-home">
+    <div class="vt-hero">
+      <h1>Morse Code Translator</h1>
+      <p><span>Convert text to Morse code and back. Listen, copy, or download the audio.</span><span>Translate, listen, and download Morse audio.</span></p>
+      <div class="vt-art"><Fragment set:html={telegraph} /></div>
+    </div>
+    <Translator><VintageDesk /></Translator>
   </div>
-
-  <HomeArticle />
+  <div class="vt-reading">
+    <HomeArticle />
+  </div>
+  {/* Inside the layout, so it runs before the script that switches the buttons on. */}
+  <script>
+    import { mountDesk } from '../lib/vintage-desk';
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mountDesk());
+    else mountDesk();
+  </script>
 </BaseLayout>

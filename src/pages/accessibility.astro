@@ -1,4 +1,6 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedFor, lastUpdatedIso } from '../config/pages';
@@ -31,11 +33,12 @@ const jsonLd = supportingJsonLd({
   image="/og/accessibility.jpg"
   imageAlt="Accessibility"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Accessibility' }]} />
-    <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Accessibility</h1>
-      <p class="text-sm text-muted">Last updated: {lastUpdated}</p>
+  <ReadingHeader scene="speaker">
+    <h1 class="text-3xl font-semibold tracking-tight">Accessibility</h1>
+    <span slot="deck">Last updated: {lastUpdated}</span>
+  </ReadingHeader>
+  <GuideLayout title="Accessibility statement" kind="access" links={[['section-1','What is in place'],['section-2','Microphone and tap modes'],['section-3','Report a barrier']]}>
+    <header class="reading-intro grid gap-3">
       <p>
         This accessibility statement applies to translatorcodemorse.com, published by {PUBLISHER_NAME}. If you have trouble using any part of the site, email
         <a class="text-accent underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -47,7 +50,7 @@ const jsonLd = supportingJsonLd({
     </header>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What is in place</h2>
+      <h2 id="section-1" class="text-2xl font-semibold tracking-tight">What is in place</h2>
       <ul class="list-disc space-y-2 pl-5">
         <li>A skip link to jump to the main content.</li>
         <li>Keyboard-operable controls with visible focus styles and large enough tap targets on primary actions.</li>
@@ -59,14 +62,14 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Microphone and tap modes</h2>
+      <h2 id="section-2" class="text-2xl font-semibold tracking-tight">Microphone and tap modes</h2>
       <p>
-        Listen (mic) and Tap input are optional modes. Microphone access is requested only when you start listening, and it can be denied or revoked in the browser. If a mode is hard to use with your assistive technology, say so when you write in so the barrier can be fixed.
+        Mic and Tap input are optional modes. Microphone access is requested only when you start listening, and it can be denied or revoked in the browser. If a mode is hard to use with your assistive technology, say so when you write in so the barrier can be fixed.
       </p>
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Report a barrier</h2>
+      <h2 id="section-3" class="text-2xl font-semibold tracking-tight">Report a barrier</h2>
       <p>
         Email
         <a class="text-accent underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -78,5 +81,6 @@ const jsonLd = supportingJsonLd({
         <a class="text-accent underline underline-offset-4" href="/terms/">Terms of Use</a>.
       </p>
     </section>
-  </article>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Accessibility' }]} />
+  </GuideLayout>
 </BaseLayout>

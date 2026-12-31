@@ -1,0 +1,58 @@
+---
+interface Props {
+  /** The table can come before the first section heading of a page. Screen readers then hear it as level 2. */
+  level?: 2 | 3;
+}
+const { level = 3 } = Astro.props;
+---
+<aside>
+  <h3 aria-level={level === 3 ? undefined : level}>
+    <svg
+      viewBox="0 0 24 24"
+      width="19"
+      height="19"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2"></path>
+    </svg>{' '}
+    Morse timing
+  </h3>
+  <table>
+    <tbody>
+      <tr>
+        <th>Dot</th>
+        <td>
+          <i class="mark"></i>
+        </td>
+        <td>1 unit</td>
+      </tr>
+      <tr>
+        <th>Dash</th>
+        <td>
+          <i class="mark d"></i>
+        </td>
+        <td>3 units</td>
+      </tr>
+      <tr>
+        <th>Gap between marks</th>
+        <td></td>
+        <td>1 unit</td>
+      </tr>
+      <tr>
+        <th>Gap between letters</th>
+        <td></td>
+        <td>3 units</td>
+      </tr>
+      <tr>
+        <th>Word gap</th>
+        <td></td>
+        <td>7 units</td>
+      </tr>
+    </tbody>
+  </table>
+</aside>

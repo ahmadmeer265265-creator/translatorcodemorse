@@ -1,4 +1,7 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
+import RelatedPages from '../components/RelatedPages.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/i-love-you-in-morse-code-featured-dark.webp';
 import featuredLight from '../assets/brand/i-love-you-in-morse-code-featured.webp';
 import jewelryDark from '../assets/brand/i-love-you-in-morse-code-jewelry-dark.webp';
@@ -114,10 +117,12 @@ if (webPage) webPage.image = imageUrl;
   image={imagePath}
   imageAlt={imageAlt}
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'I Love You in Morse Code' }]} />
-    <header class="grid gap-3 text-center">
-      <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">I Love You in Morse Code (The Exact Pattern, Plus How to Actually Send It)</h1>
+  <ReadingHeader scene="love" long>
+    <h1 class="text-center text-2xl font-semibold tracking-tight sm:text-3xl">I Love You in Morse Code (The Exact Pattern, Plus How to Actually Send It)</h1>
+    <span slot="deck">Follow the dots and dashes, one word at a time.</span>
+  </ReadingHeader>
+  <GuideLayout title="Signal notes" kind="love" timing="full" links={[['section-1','The exact pattern'],['section-2','Quick facts'],['section-3','Phrase variants'],['section-4','Why charts go wrong'],['section-5','Morse love letters'],['section-6','Jewelry and tattoos'],['section-7','How to send it'],['section-8','Practice'],['section-9','FAQs']]}>
+    <header class="reading-intro grid gap-3">
       <p>
         “I love you” in Morse code is <span class={codeClass}>{phrase}</span>, with a forward slash marking the space
         between words. It is one of the most searched Morse phrases online, usually for a bracelet, a tattoo, or a
@@ -125,13 +130,9 @@ if (webPage) webPage.image = imageUrl;
         interesting facts most sites skip, and real ways to send it yourself rather than just stare at dots and dashes
         on a screen.
       </p>
-      <div class="rounded-2xl border border-line px-4 py-6 sm:px-8 sm:py-8">
-        <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
-      </div>
     </header>
-
     <section class="grid gap-3">
-      <h2 class={h2}>What Is “I Love You” in Morse Code?</h2>
+      <h2 id="section-1" class={h2}>What Is “I Love You” in Morse Code?</h2>
       <p>
         Each letter in “I love you” has its own fixed pattern in International Morse code, and stringing them together
         with the right spacing gives you the full phrase. A single space separates the dots and dashes within one letter
@@ -168,7 +169,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Quick Facts</h2>
+      <h2 id="section-2" class={h2}>Quick Facts</h2>
       <div class="rounded-xl border border-line bg-surface px-4 py-3">
         <ul class="grid list-disc gap-2 pl-5">
           <li>
@@ -194,7 +195,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Romantic Phrase Variants</h2>
+      <h2 id="section-3" class={h2}>Romantic Phrase Variants</h2>
       <p>
         Most people landing on this page want exactly one thing: the three words. “I love you” in Morse code is{' '}
         <span class={codeClass}>{phrase}</span>, six letters split into three words by the standard forward-slash word
@@ -245,7 +246,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Why So Many Charts Are Wrong</h2>
+      <h2 id="section-4" class={h2}>Why So Many Charts Are Wrong</h2>
       <p>
         Type “I love you in morse code” into Pinterest or a jewelry-tutorial site and you’ll find dozens of ready-made
         code strings for romantic words. Most of them don’t actually decode back to anything. One widely shared beading
@@ -288,7 +289,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Secret History of Morse Code Love Letters</h2>
+      <h2 id="section-5" class={h2}>Secret History of Morse Code Love Letters</h2>
       <p>
         Long before dots and dashes showed up on Etsy rings, Morse code was already the world’s first long-distance love
         language, and one proposal in particular is the best-documented example of it.
@@ -344,7 +345,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Jewelry, Tattoos &amp; Gifts (With the Exact Bead Count)</h2>
+      <h2 id="section-6" class={h2}>Jewelry, Tattoos &amp; Gifts (With the Exact Bead Count)</h2>
       <p>
         Most people shopping for Morse code jewelry never actually see a bead count before they buy. That’s a problem,
         because “I love you” is longer than it looks once it’s translated into dots, dashes, and the spacers that
@@ -423,7 +424,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>How to Send It Yourself</h2>
+      <h2 id="section-7" class={h2}>How to Send It Yourself</h2>
       <p>
         Typing “I love you” into a translator gets you the correct code instantly, but actually sending it, by hand, to
         someone standing in front of you, is where the phrase becomes a moment instead of a lookup. The good news is that
@@ -463,7 +464,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class={h2}>Practice Sending It</h2>
+      <h2 id="section-8" class={h2}>Practice Sending It</h2>
       <p>
         Learning to send “I love you” well enough that someone can actually understand it takes less time than most
         people expect, but the practice method matters more than the amount of time put in. The standard advice from
@@ -506,7 +507,7 @@ if (webPage) webPage.image = imageUrl;
     </section>
 
     <section class="cv cv-faq grid gap-3">
-      <h2 class={h2}>FAQ</h2>
+      <h2 id="section-9" class={h2}>FAQ</h2>
       <div class="grid gap-4">
         {
           faqs.map((item) => (
@@ -521,42 +522,54 @@ if (webPage) webPage.image = imageUrl;
 
     <DemoVideo />
 
-    <section class="grid gap-3">
-      <h2 class={h2}>Related Tools</h2>
+    <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
+
+    <RelatedPages
+      heading="Related Tools"
+      id="section-10"
+      joint=" — "
+      links={[
+        {
+          href: '/',
+          label: 'Morse Code Translator',
+          description: 'the full text-to-Morse and Morse-to-text converter this page’s “I love you” box is built on, for any other word or phrase.',
+        },
+        {
+          href: '/morse-code-machine/',
+          label: 'Morse Code Machine',
+          description: 'a real tap key and iambic paddle for practicing how to send phrases like this one by hand, with adjustable speed and sidetone.',
+        },
+        {
+          href: '/morse-code-audio-translator/',
+          label: 'Morse Code Audio Translator',
+          description: 'decode Morse you hear (or record someone sending it back to you) straight from a microphone or an uploaded file.',
+        },
+        {
+          href: '/morse-code-alphabet/',
+          label: 'Morse Code Alphabet Chart',
+          description: 'the full A-Z and 0-9 reference, including the exact letter and number spacing covered in this article.',
+        },
+        {
+          href: '/morse-code-numbers/',
+          label: 'Morse Code Numbers',
+          description: 'the full 0-9 reference, including the exact zero-vs-O distinction covered in this article.',
+        },
+        {
+          href: '/sos-in-morse-code/',
+          label: 'SOS in Morse Code',
+          description: 'the other three letters everyone already half-knows, and the real history behind them.',
+        },
+        {
+          href: '/yes-in-morse-code/',
+          label: 'Yes in Morse Code',
+          description: 'the pattern for yes, plus American Morse and the telegraph shortcut C.',
+        },
+      ]}
+    >
       <p>
-        This page covers one phrase in depth, but the dots and dashes behind it work the same way for anything else you
-        want to say. A few places to go next:
+        This page covers one phrase in depth, but the dots and dashes behind it work the same way for anything else you want to say. A few places to go next:
       </p>
-      <ul class="grid list-disc gap-2 pl-5">
-        <li>
-          <a class={link} href="/">Morse Code Translator</a> — the full text-to-Morse and Morse-to-text converter this
-          page’s “I love you” box is built on, for any other word or phrase.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-machine/">Morse Code Machine</a> — a real tap key and iambic paddle for
-          practicing how to send phrases like this one by hand, with adjustable speed and sidetone.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-audio-translator/">Morse Code Audio Translator</a> — decode Morse you hear (or
-          record someone sending it back to you) straight from a microphone or an uploaded file.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-alphabet/">Morse Code Alphabet Chart</a> — the full A-Z and 0-9 reference,
-          including the exact letter and number spacing covered in this article.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-numbers/">Morse Code Numbers</a> — the full 0-9 reference, including the exact
-          zero-vs-O distinction covered in this article.
-        </li>
-        <li>
-          <a class={link} href="/sos-in-morse-code/">SOS in Morse Code</a> — the other three letters everyone already
-          half-knows, and the real history behind them.
-        </li>
-        <li>
-          <a class={link} href="/yes-in-morse-code/">Yes in Morse Code</a> — the pattern for yes, plus American Morse and
-          the telegraph shortcut C.
-        </li>
-      </ul>
-    </section>
-  </article>
+    </RelatedPages>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'I Love You in Morse Code' }]} />
+  </GuideLayout>
 </BaseLayout>

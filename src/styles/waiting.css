@@ -1,0 +1,89 @@
+/*
+ * The page can be read before its scripts have run. Until then the tools say so: buttons are served as
+ * aria-disabled (scripts/waiting-buttons.ts) and look switched off. Nothing changes size, so nothing moves
+ * when they switch on, and a button that has the focus keeps it.
+ */
+#main button[aria-disabled][aria-disabled] {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  #main button[aria-disabled][aria-disabled] {
+    cursor: progress;
+  }
+}
+#main .edition button[aria-disabled][aria-disabled]:active {
+  transform: none;
+}
+/* The charts stay fully readable. A character is flat until it can be pressed. */
+#main :is(#grid, .pairs, .vt-chart) button[aria-disabled][aria-disabled] {
+  opacity: 1;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+#main :is(#grid, .pairs, .vt-chart) button[aria-disabled] svg {
+  visibility: hidden;
+}
+/* Named only when the wait is long enough to notice. */
+.js #main .wave:empty::before {
+  content: 'Loading sound…';
+  margin: auto;
+  color: var(--sub);
+  font-size: 13px;
+  white-space: nowrap;
+  animation: waiting 0s 0.4s both;
+}
+.js #main button[aria-disabled]:is(.play, [data-play], [data-pad]) svg {
+  animation: waiting 0.7s 0.4s ease-in-out infinite alternate;
+}
+@keyframes waiting {
+  from {
+    opacity: 0.15;
+  }
+}
+.js[data-tools='failed'] #main .wave:empty::before {
+  content: 'Sound did not load';
+}
+.js[data-tools='failed'] #main button[aria-disabled] svg {
+  animation: none;
+}
+#tool-note {
+  position: fixed;
+  z-index: 30;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 91%;
+  padding: 12px 19px;
+  border-radius: 15px;
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: 15px;
+}
+#tool-note a {
+  display: inline-block;
+  padding-block: 10px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js #main button[aria-disabled] svg {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  #main button[aria-disabled] {
+    opacity: 1;
+    color: GrayText;
+  }
+}
+@media print {
+  #main button[aria-disabled] {
+    opacity: 1;
+  }
+  #tool-note {
+    display: none;
+  }
+}

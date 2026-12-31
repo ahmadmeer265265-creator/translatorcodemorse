@@ -212,3 +212,35 @@ describe('flash lamp timeline', () => {
     vi.useRealTimers();
   });
 });
+
+describe('letter highlight', () => {
+  it('is asked for when the letter changes, not on every frame', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      (cb: FrameRequestCallback) => setTimeout(() => cb(0), 16) as unknown as number,
+    );
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
+
+    const groups: number[] = [];
+    const ctx = fakeCtx();
+    createPlayback(ctx, buildEnrichedTimeline('.- -', { wpm: 20 }), settings, {
+      status: () => {},
+      setState: () => {},
+      onGroup: (index) => groups.push(index),
+      onFlash: () => {},
+      vibrate: () => {},
+    });
+    // 700 ms of signal, about 44 frames.
+    for (let i = 0; i < 44; i += 1) {
+      ctx.advance(0.016);
+      vi.advanceTimersByTime(16);
+    }
+
+    // A, the gap, T, then the end of the message.
+    expect(groups.slice(0, 3)).toEqual([0, -1, 1]);
+    expect(groups.length).toBeLessThanOrEqual(5);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});

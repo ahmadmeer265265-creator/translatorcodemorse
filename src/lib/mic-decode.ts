@@ -1,5 +1,6 @@
 import {
   DASH_RATIO,
+  DASH_TO_GAP,
   UNIT_WINDOW,
   classifyGap,
   classifyMark,
@@ -164,6 +165,14 @@ export function createMicDecoder(
   /** True once a word space was emitted since the last mark began. */
   let pendingWordBoundary = false;
 
+  /**
+   * One long tone is a dash at 20 WPM and a dot at 7, so the first marks are a
+   * guess. They are kept until a short and a long mark have both been heard,
+   * and then read again with the real dot.
+   */
+  const guessing = (): Segment[] | null => (options.lockUnitMs === undefined ? [] : null);
+  let opening = guessing();
+
   const rebuildMorse = () => formatMorseTokens(words, wordSep);
 
   const snap = (): MicDecoderState => ({
@@ -196,33 +205,62 @@ export function createMicDecoder(
     pendingWordBoundary = true;
   };
 
+  const clear = () => {
+    marks = [];
+    text = '';
+    words = [[]];
+    events = [];
+    pendingLetterBoundary = false;
+    pendingWordBoundary = false;
+  };
+
+  const read = (segment: Segment) => {
+    if (segment.type === 'mark') {
+      // Noise blip: ignore, do not disturb the current letter.
+      if (segment.durationMs < MIN_MARK_MS) return;
+      const mark = classifyMark(segment.durationMs, unit.mark());
+      marks.push(mark);
+      events.push({ kind: 'mark', mark });
+      learnMark(segment.durationMs);
+      pendingLetterBoundary = false;
+      pendingWordBoundary = false;
+      return;
+    }
+
+    // Space segment. The dot unit anchors both boundaries. A run's
+    // nominal gaps are 1 / 3 / 7 units, so intra ends below ~2u and a
+    // word gap begins at ~5u. An explicit gap model overrides the unit.
+    const gap = gapOf(segment.durationMs);
+    unit.learnGap(segment.durationMs);
+    if (gap === 'word') {
+      closeLetter();
+      if (!pendingWordBoundary) openWord();
+    } else if (gap === 'letter') {
+      if (!pendingLetterBoundary) closeLetter();
+    }
+    // 'intra' gaps do nothing: the next mark extends the current letter.
+  };
+
+  const readAgain = (dotMs: number, fix = false) => {
+    const heard = opening ?? [];
+    opening = null;
+    clear();
+    unit.restart(dotMs, fix);
+    heard.forEach(read);
+  };
+
+  const openingLengths = (type: SegmentKind) =>
+    (opening ?? []).filter((run) => run.type === type && run.durationMs >= MIN_MARK_MS).map((run) => run.durationMs);
+
   return {
     push(segment) {
-      if (segment.type === 'mark') {
-        if (segment.durationMs < MIN_MARK_MS) {
-          // Noise blip: ignore, do not disturb the current letter.
-          return snap();
-        }
-        const mark = classifyMark(segment.durationMs, unit.mark());
-        marks.push(mark);
-        events.push({ kind: 'mark', mark });
-        learnMark(segment.durationMs);
-        pendingLetterBoundary = false;
-        pendingWordBoundary = false;
-        return snap();
+      read(segment);
+      if (opening) {
+        opening.push(segment);
+        const lengths = openingLengths('mark');
+        const dot = Math.min(...lengths);
+        if (Math.max(...lengths) >= dot * DASH_RATIO) readAgain(dot);
       }
-
-      // Space segment. The dot unit anchors both boundaries. A run's
-      // nominal gaps are 1 / 3 / 7 units, so intra ends below ~2u and a
-      // word gap begins at ~5u. An explicit gap model overrides the unit.
-      const gap = gapOf(segment.durationMs);
-      if (gap === 'word') {
-        closeLetter();
-        if (!pendingWordBoundary) openWord();
-      } else if (gap === 'letter') {
-        if (!pendingLetterBoundary) closeLetter();
-      }
-      // 'intra' gaps do nothing: the next mark extends the current letter.
       return snap();
     },
     silence(durationMs) {
@@ -239,18 +277,18 @@ export function createMicDecoder(
       return snap();
     },
     flush() {
+      // Every mark had one length. Marks clearly longer than the gaps inside a letter are dashes.
+      const lengths = openingLengths('mark');
+      const mark = Math.min(...lengths);
+      if (lengths.length > 0 && mark > Math.min(...openingLengths('space')) * DASH_TO_GAP) readAgain(mark / 3, true);
       closeLetter();
       return snap();
     },
     snapshot: snap,
     reset() {
-      marks = [];
+      clear();
       unit.reset();
-      text = '';
-      words = [[]];
-      events = [];
-      pendingLetterBoundary = false;
-      pendingWordBoundary = false;
+      opening = guessing();
       return snap();
     },
   };

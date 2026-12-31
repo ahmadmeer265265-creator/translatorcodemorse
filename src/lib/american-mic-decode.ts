@@ -24,6 +24,9 @@ const MORSE_TO_CHAR = new Map(AMERICAN_MORSE_ALPHABET.map((entry) => [entry.code
 export const MIN_MARK_MS = 20;
 /** Seed for the adaptive dot-unit estimate before any mark is seen. */
 export const INITIAL_UNIT_MS = 200;
+/** A dash is twice a dot, and L’s dash twice a dash. 0’s dash is only 1.5 times L’s. */
+const SHORTER = 1.75;
+const OPENING_MARKS = 8;
 
 /**
  * Relative durations used by the envelope simulator only. Not a historical
@@ -141,6 +144,15 @@ export function createAmericanMicDecoder(
   let pendingLetterBoundary = false;
   let pendingWordBoundary = false;
   let seenMark = false;
+  /**
+   * One long tone is a dash at 20 WPM and a dot at 7, so the first marks are a
+   * guess. They are kept until a short and a long mark have both been heard,
+   * and then read again with the real dot. L and T alone look like a dash and a
+   * dot, so a still shorter mark among the first few corrects them once more.
+   */
+  const guessing = (): Segment[] | null => (options.lockUnitMs === undefined ? [] : null);
+  let opening = guessing();
+  let dot: number | null = null;
 
   const snap = (): AmericanMicDecoderState => ({
     marks: code,
@@ -179,24 +191,51 @@ export function createAmericanMicDecoder(
     }
   };
 
+  const clear = () => {
+    code = '';
+    text = '';
+    words = [[]];
+    events = [];
+    pendingLetterBoundary = false;
+    pendingWordBoundary = false;
+    seenMark = false;
+  };
+
+  const read = (segment: Segment) => {
+    if (segment.type === 'mark') {
+      if (segment.durationMs < MIN_MARK_MS) return;
+      const mark = unit.classifyMark(segment.durationMs);
+      code += mark;
+      events.push({ kind: 'mark', mark });
+      unit.learnMark(segment.durationMs);
+      seenMark = true;
+      pendingLetterBoundary = false;
+      pendingWordBoundary = false;
+      return;
+    }
+
+    if (!seenMark) return;
+    applyGap(gapOf(segment.durationMs));
+    unit.learnGap(segment.durationMs);
+  };
+
   return {
     push(segment) {
-      if (segment.type === 'mark') {
-        if (segment.durationMs < MIN_MARK_MS) return snap();
-        const mark = unit.classifyMark(segment.durationMs);
-        code += mark;
-        events.push({ kind: 'mark', mark });
-        unit.learnMark(segment.durationMs);
-        seenMark = true;
-        pendingLetterBoundary = false;
-        pendingWordBoundary = false;
-        return snap();
+      read(segment);
+      if (opening) {
+        opening.push(segment);
+        const lengths = opening
+          .filter((run) => run.type === 'mark' && run.durationMs >= MIN_MARK_MS)
+          .map((run) => run.durationMs);
+        const shortest = Math.min(...lengths);
+        if ((dot ?? Math.max(...lengths)) >= shortest * SHORTER) {
+          dot = shortest;
+          clear();
+          unit.restart(dot);
+          opening.forEach(read);
+        }
+        if (dot !== null && lengths.length >= OPENING_MARKS) opening = null;
       }
-
-      if (!seenMark) return snap();
-      const gap = gapOf(segment.durationMs);
-      applyGap(gap);
-      unit.learnGap(segment.durationMs);
       return snap();
     },
     silence(durationMs) {
@@ -210,14 +249,10 @@ export function createAmericanMicDecoder(
     },
     snapshot: snap,
     reset() {
-      code = '';
+      clear();
       unit.reset();
-      text = '';
-      words = [[]];
-      events = [];
-      pendingLetterBoundary = false;
-      pendingWordBoundary = false;
-      seenMark = false;
+      opening = guessing();
+      dot = null;
       return snap();
     },
   };

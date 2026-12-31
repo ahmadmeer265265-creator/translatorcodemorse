@@ -1,0 +1,578 @@
+@font-face {
+  font-family: DM;
+  src: url('../assets/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: News;
+  src: url('../assets/fonts/newsreader.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+/*
+ * Text shows in a system font until these two arrive. The stand-ins are scaled
+ * to the same width, measured on the text of all 18 pages, so lines break in the
+ * same places and nothing moves. Arial covers Windows, Mac and iPhone, Roboto
+ * and Noto Serif cover Android, Liberation Sans covers Linux.
+ */
+@font-face {
+  font-family: Arial;
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  font-weight: 400 500;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: Arial;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600 800;
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: 'News wait';
+  src: local('Georgia Bold'), local('Georgia-Bold'), local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 88%;
+}
+
+html:root[data-edition],
+#trip,
+.site-footer {
+  --canvas: var(--paper);
+  --paper: #faf7f0;
+  --card: #fffefa;
+  --ink: #30241e;
+  --sub: #726154;
+  --edge: #e6d9c9;
+  --rim: #e2d2bf;
+  --accent: #b44112;
+  --glow: #f8eae0;
+  --btn: #b64010;
+  --over: #f5efe5;
+  --player: #fcf8f1;
+  --shadow: 0 12px 30px -11px #68361220, 0 2px 4px #64351108;
+  --wave: #be9e7c;
+  --on: #fff;
+  --lineart: #593220;
+  --etch: #d58248;
+  --serif: News, 'News wait', Georgia, serif;
+  color-scheme: light;
+}
+html:root[data-edition][data-theme='dark'],
+[data-theme='dark'] #trip,
+[data-theme='dark'] .site-footer {
+  --paper: #191713;
+  --card: #26211b;
+  --ink: #fbefdd;
+  --sub: #d1bda7;
+  --edge: #483b30;
+  --rim: #635241;
+  --accent: #ffae65;
+  --glow: #4e2f1b;
+  --btn: #f6a052;
+  --over: #362d25;
+  --player: #211b17;
+  --shadow: 0 8px 22px #0002;
+  --wave: #b69b7d;
+  --on: #2a1708;
+  --lineart: #cdae8d;
+  --etch: #ec9d68;
+  color-scheme: dark;
+}
+
+html:root[data-translator-home] {
+  --bg: #faf7f0;
+  --card: #fffefa;
+  --ink: #30241e;
+  --sub: #716457;
+  --mute: #796f64;
+  --edge: #e5ddd0;
+  --edged: #d9cbbb;
+  --accent: #b84617;
+  --hi: #ce511b;
+  --hot: #a83b10;
+  --glow: #fbeddf;
+  --btn: #c34b16;
+  --over: #f5efe5;
+  --player: #fbf7ef;
+  --shadow: 0 12px 32px -13px #65341020, 0 2px 4px #64351108;
+  --wave: #b7a18c;
+  --track: #9b8c7c;
+  --on: #fff;
+  --texture: #50300003;
+  color-scheme: light;
+}
+html:root[data-translator-home][data-theme='dark'] {
+  --bg: #181512;
+  --card: #251f1a;
+  --ink: #fbefdd;
+  --sub: #d1bda7;
+  --mute: #c8b7a4;
+  --edge: #443932;
+  --edged: #605044;
+  --accent: #ffae65;
+  --hot: #ffb572;
+  --hi: #ffad5e;
+  --glow: #4e2f1b;
+  --btn: #f6a052;
+  --over: #362d25;
+  --player: #211b17;
+  --shadow: 0 8px 22px #0002;
+  --wave: #ac8e73;
+  --track: #ad957d;
+  --on: #2a1708;
+  --texture: #ffeaaf03;
+  color-scheme: dark;
+}
+
+html[data-edition] body.font-sans {
+  background-color: var(--canvas);
+  font-family: DM, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#trip {
+  font-family: DM, Arial, sans-serif;
+  flex: none;
+}
+/* As high as the bar, so the menu hangs from its lower edge. */
+#trip .links {
+  position: relative;
+  align-self: stretch;
+}
+#trip .logo [data-site-name] {
+  font: inherit;
+  letter-spacing: inherit;
+}
+#trip .theme {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#trip :is(.theme, .logo):hover {
+  color: var(--accent);
+}
+#trip .more {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+#trip .more summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0;
+  list-style: none;
+  height: 100%;
+  min-height: 42px;
+}
+#trip .more summary::-webkit-details-marker {
+  display: none;
+}
+#trip .more summary::before {
+  content: attr(data-label);
+  font:
+    680 15px/1.25 DM,
+    Arial,
+    sans-serif;
+}
+#trip .more summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  transform: translateY(-2px) rotate(45deg);
+  border: solid;
+  border-width: 0 1.5px 1.5px 0;
+}
+#trip .narrow {
+  display: none;
+}
+#trip .more[open] summary,
+#trip .more:has([aria-current]:not(.narrow)) summary {
+  color: var(--accent);
+}
+#trip .directory {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  display: grid;
+  grid-template-columns: auto auto;
+  background: var(--card);
+  color: var(--ink);
+  padding: 16px 8px 10px;
+  border: 1px solid var(--rim);
+  border-top-color: var(--edge);
+  border-radius: 0 0 14px 14px;
+  box-shadow: var(--shadow);
+  width: max-content;
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  z-index: 10;
+}
+#trip .directory > div {
+  min-width: 0;
+  padding: 0 8px;
+}
+#trip .directory > div + div {
+  border-left: 1px solid var(--edge);
+}
+#trip .directory p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 10px 6px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--accent);
+  font:
+    720 11.5px/1.5 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+#trip .directory a {
+  justify-content: start;
+  box-shadow: none;
+  font:
+    600 14px/1.3 DM,
+    Arial,
+    sans-serif;
+  padding: 8px 10px;
+  border-radius: 8px;
+  min-height: 42px;
+}
+#trip .directory a:hover,
+#trip .directory a[aria-current] {
+  background: var(--glow);
+  color: var(--accent);
+}
+#trip .directory a:active {
+  background: var(--over);
+}
+#trip .directory a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#trip {
+  background: #fffefa;
+  color: #30241e;
+  border-bottom: 1px solid #e6d9c9;
+  padding: 0;
+  position: relative;
+  z-index: 20;
+}
+[data-theme='dark'] #trip {
+  background: #26211b;
+  color: #fbefdd;
+  border-bottom-color: #483b30;
+}
+#trip section {
+  max-width: 1100px;
+  width: 91%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#trip a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: inherit;
+  line-height: 1.25;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#trip .logo {
+  font:
+    800 20px/1.2 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+  gap: 9px;
+  min-height: 44px;
+  margin-right: auto;
+}
+#trip .logo svg {
+  width: 39px;
+  height: 39px;
+}
+#trip .links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#trip .links > a {
+  box-shadow: none;
+  padding: 13px 9px;
+  border-bottom: 2px solid transparent;
+  font:
+    680 15px/1.25 DM,
+    Arial,
+    sans-serif;
+}
+#trip .links > a:hover,
+#trip .links > a[aria-current] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+#trip .theme {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+#trip .theme:hover {
+  background: var(--over);
+}
+#trip .theme svg {
+  width: 20px;
+  height: 20px;
+}
+#trip .theme .moon,
+[data-theme='dark'] #trip .theme .sun {
+  display: none;
+}
+[data-theme='dark'] #trip .theme .moon {
+  display: block;
+}
+
+@media (max-width: 1000px) {
+  #trip section {
+    gap: 14px;
+    height: 68px;
+  }
+  #trip .links {
+    gap: 3px;
+  }
+  #trip .links > a {
+    font-size: 14px;
+    padding: 12px 8px;
+  }
+  #trip .logo {
+    font-size: 17px;
+    gap: 7px;
+  }
+  #trip .logo svg {
+    height: 34px;
+    width: 34px;
+  }
+}
+@media (max-width: 810px) {
+  #trip .links .wide {
+    display: none;
+  }
+  #trip .directory .narrow {
+    display: flex;
+  }
+  #trip .more:has(.narrow[aria-current]) summary {
+    color: var(--accent);
+  }
+}
+@media (max-width: 760px) {
+  #trip section {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 52px 44px;
+    height: 96px;
+    gap: 0;
+  }
+  #trip .theme {
+    grid-area: 1/2;
+  }
+  #trip .logo {
+    justify-self: start;
+  }
+  #trip .links {
+    grid-area: 2/1/3/3;
+    height: 100%;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  #trip .links > a {
+    height: 100%;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 420px) {
+  #trip .links > a {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  #trip .links {
+    gap: 0;
+  }
+}
+@media (max-width: 360px) {
+  #trip .links > a {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+  #trip .logo {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1000px) {
+  #trip .more summary::before {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  #trip .links > a {
+    padding-inline: 2px;
+  }
+  #trip .more summary::before,
+  #trip .links > a {
+    font-size: clamp(11.5px, 3.33vw, 14px);
+  }
+  #trip .more summary {
+    gap: 4px;
+  }
+  #trip .links {
+    gap: 0;
+  }
+  #trip .links > a:first-child {
+    padding-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  /* The menu takes the width of the bar, so all of it is in sight, on the smallest phones too. */
+  #trip .directory {
+    left: 0;
+    width: auto;
+    grid-template-columns: 1fr 1fr;
+    padding: 14px 4px 10px;
+  }
+  #trip .directory > div {
+    padding: 0 4px;
+  }
+  #trip .directory p {
+    margin-inline: 8px;
+    letter-spacing: 0.1em;
+  }
+  #trip .directory a {
+    min-height: 46px;
+    padding: 6px 8px;
+    white-space: normal;
+  }
+}
+@media (max-width: 760px) {
+  /* Short labels stay where they are, but answer to a wider touch. */
+  #trip .links > a {
+    position: relative;
+  }
+  #trip .links > a::after {
+    content: '';
+    position: absolute;
+    inset: 0 -7px;
+  }
+  #trip .more summary {
+    margin-left: -8px;
+    padding-left: 8px;
+  }
+}
+@media (max-width: 350px) {
+  #trip .more summary::after {
+    display: none;
+  }
+  #trip .links > a {
+    padding-inline: 0;
+  }
+}
+.morse-letter {
+  white-space: nowrap;
+}
+
+/* A few dots and dashes as ornament, see MorseMark.astro. */
+.morse-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+}
+.morse-mark i {
+  width: 4px;
+  height: 4px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.morse-mark .dah {
+  width: 12px;
+}
+.morse-mark b {
+  width: 6px;
+}
+
+/*
+ * Drawn small, touched large: compact controls answer to at least 44px without changing their look.
+ * :where() keeps this rule weak, so a control with a place of its own (such as Swap) stays there.
+ */
+:where(#main)
+  :where(
+    .copy,
+    .next,
+    .clear,
+    .examples button,
+    .refTabs button,
+    .pairs button,
+    .at-seg__opt,
+    .vt-examples button,
+    .vt-reference > a,
+    .vt .vt-row button,
+    .vt .vt-tools summary,
+    .am-card :is(button, label, a),
+    .it-source button,
+    nav[aria-label='Breadcrumb'] a
+  ) {
+  position: relative;
+}
+#main
+  :is(
+    .copy,
+    .next,
+    .clear,
+    .examples button,
+    .refTabs button,
+    .pairs button,
+    .at-seg__opt,
+    .vt-examples button,
+    .vt-reference > a,
+    .vt .vt-row button,
+    .vt [data-swap],
+    .vt .vt-tools summary,
+    .am-card :is(button:not(.am-in-copy), label, a),
+    .it-source button,
+    nav[aria-label='Breadcrumb'] a
+  )::before,
+/* This button draws its icon with ::before. */
+#main .am-card .am-in-copy::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+@media print {
+  #trip {
+    display: none;
+  }
+}

@@ -1,0 +1,24 @@
+<g>
+<path d="M123 173l97-19 175 12v29l-93 24-179-21Z" fill="url(#oak)"/>
+<path d="M123 173l100-20 172 13-94 23Z" fill="url(#gold)"/>
+<path d="M127 183l175 20 89-23M127 189l175 20 89-23M301 190v26" stroke-width="1.6"/>
+<path d="M149 170v-71l24-8 18 6v75Z" fill="url(#gold)"/>
+<path d="M174 101v67m-17-60v54" stroke-width="1.4"/>
+<path d="M318 170v-87q1-10 16-10h15v94Z" fill="url(#gold)"/>
+<path d="M326 91v64m13-67v70" stroke-width="1.6"/>
+<g transform="translate(223 118)">
+<ellipse cy="52" rx="30" ry="8" fill="url(#gold)"/>
+<path d="M-29 0v49q29 10 58 0V0Z" fill="url(#oak)"/>
+<path stroke="#e69654" stroke-width="1.1" d="M-27 5q27 9 54 0M-27 9q27 9 54 0M-27 13q27 9 54 0M-27 17q27 9 54 0M-27 21q27 9 54 0M-27 25q27 9 54 0M-27 29q27 9 54 0M-27 33q27 9 54 0M-27 37q27 9 54 0M-27 41q27 9 54 0M-27 45q27 9 54 0"/>
+<ellipse rx="30" ry="8" fill="url(#gold)"/><path d="M-16-11h32V1q-16 6-32 0Z" fill="#986134"/><ellipse cy="-11" rx="16" ry="4" fill="#ffc576"/></g><g transform="translate(285 113)">
+<ellipse cy="52" rx="30" ry="8" fill="url(#gold)"/>
+<path d="M-29 0v49q29 10 58 0V0Z" fill="url(#oak)"/>
+<path stroke="#e69654" stroke-width="1.1" d="M-27 5q27 9 54 0M-27 9q27 9 54 0M-27 13q27 9 54 0M-27 17q27 9 54 0M-27 21q27 9 54 0M-27 25q27 9 54 0M-27 29q27 9 54 0M-27 33q27 9 54 0M-27 37q27 9 54 0M-27 41q27 9 54 0M-27 45q27 9 54 0"/>
+<ellipse rx="30" ry="8" fill="url(#gold)"/><path d="M-16-11h32V1q-16 6-32 0Z" fill="#986134"/><ellipse cy="-11" rx="16" ry="4" fill="#ffc576"/></g>
+<g class="lever"><path d="M132 84l201-34 16 7v17l-204 35-13-7Z" fill="url(#gold)"/>
+<path d="M133 85l14 7 200-34M147 92v16m20-7 154-26" stroke-width="1.4"/>
+<path d="M129 86q-16 7-22-3l-7-15q-4-13 30-17t30 13l-3 15Z" fill="#38261f"/>
+<ellipse cx="130" cy="61" rx="29" ry="10" fill="#5b3925"/><path d="M110 60q12-8 33-4" stroke="#ecab6c"/>
+</g><circle cx="332" cy="77" r="17" fill="url(#gold)"/><circle cx="332" cy="77" r="9" fill="#ac6937"/><path d="M327 80l9-6"/>
+<path d="M350 169v-37h14v35Z" fill="url(#gold)"/><rect x="345" y="130" width="24" height="10" rx="2" fill="url(#gold)"/>
+</g>

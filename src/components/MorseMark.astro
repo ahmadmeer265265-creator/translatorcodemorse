@@ -1,0 +1,11 @@
+---
+/** A few dots and dashes as ornament, in the colour of the text around them. Read aloud, they say nothing. */
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+---
+
+<span class="morse-mark" aria-hidden="true">{
+  [...code].map((sign) => (sign === ' ' ? <b /> : <i class={sign === '-' ? 'dah' : undefined} />))
+}</span>

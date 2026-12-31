@@ -1,0 +1,466 @@
+/* Long-form pages share the SOS and Alphabet components and type scale. */
+#main:has(> .reading-head) {
+  --surface: var(--card);
+  --muted: var(--sub);
+  --line: var(--edge);
+}
+#main .reading-head .heading {
+  min-width: 0;
+}
+#main .reading-head .hero .eyebrow {
+  flex-wrap: wrap;
+}
+#main .reading-head .hero h1:not(.studio-heading) {
+  margin: 0;
+  text-align: left;
+}
+#main .reading-head[data-long] .hero h1:not(.studio-heading) {
+  font-size: clamp(34px, 4.25vw, 57px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  padding-top: 14px;
+}
+#main .reading-head[data-long] .hero {
+  grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+}
+#main .reading-head[data-scene='speed'] .hero {
+  padding-block: 28px;
+}
+#main .reading-head:not([data-reading-signal], [data-scene='speed']) .hero {
+  border-bottom: 3px double var(--ink);
+  padding-block: 20px;
+  grid-template-columns: 60% 40%;
+}
+#main .reading-head .folio-touch {
+  position: absolute;
+  inset: 0 6%;
+  border-radius: 12px;
+  background: none;
+}
+html:not(.js) #main .reading-head .folio-touch {
+  display: none;
+}
+#main .reading-head .art {
+  height: auto;
+}
+#main .reading-head .vt-icon {
+  width: 18px;
+  height: 18px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+#main .reading-head .guide .letter-marks {
+  display: inline-flex;
+  gap: inherit;
+}
+#main .reading-head .guide .marks {
+  gap: clamp(3px, 0.5vw, 7px);
+}
+#main .reading-head .guide .mark {
+  width: clamp(8px, 1vw, 13px);
+  height: clamp(8px, 1vw, 13px);
+}
+#main .reading-head .guide .mark.d {
+  width: clamp(21px, 2.6vw, 36px);
+}
+#main .reading-head .guide small {
+  white-space: nowrap;
+}
+
+/* Give each word room for all its marks, even in the half-width desktop panel. */
+#main .reading-head .guide.words #result {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 15fr 44fr 41fr;
+}
+#main .reading-head .guide.words .token {
+  width: 100%;
+  min-width: 0;
+}
+#main .reading-head .guide.words .token + .token::before {
+  left: 0;
+}
+#main .reading-head .guide.words .marks {
+  gap: 1.6cqw;
+}
+#main .reading-head .guide.words .letter-marks {
+  gap: 0.5cqw;
+}
+#main .reading-head .guide.words .mark {
+  width: 1.15cqw;
+  height: 1.15cqw;
+}
+#main .reading-head .guide.words .mark.d {
+  width: 3cqw;
+}
+#main .reading-head .guide.words b {
+  font-size: clamp(20px, 6.8cqw, 37px);
+}
+#main .reading-head .guide.words .mark.active {
+  box-shadow: 0 0 0 1.5px var(--glow);
+}
+#main .reading-head .guide .controls {
+  min-width: 0;
+}
+#main .reading-head .guide .row strong {
+  white-space: nowrap;
+}
+#main .reading-head .guide .row .copy {
+  flex: none;
+}
+#main .reading-head[data-scene='abacus'] .heading h1 span {
+  display: block;
+}
+#main .reading-head .refHead strong {
+  font: 600 32px/1.05 var(--serif);
+  letter-spacing: -0.04em;
+}
+#main .reading-head .refHead label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 15px DM, Arial, sans-serif;
+  color: var(--sub);
+}
+#main .reading-head .refHead select {
+  min-height: 44px;
+  min-width: 74px;
+}
+#main .reading-head .notation .marks {
+  flex-wrap: nowrap;
+}
+#main .reading-head .notation .mark.d {
+  width: clamp(18px, 2.3vw, 33px);
+}
+#main .reading-head .notation .mark {
+  flex: none;
+}
+#main .reading-head #grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#main .reading-head #grid button {
+  min-width: 0;
+}
+#main .reading-head #grid svg {
+  height: 17px;
+  width: 17px;
+}
+#main .reading-head #grid .mark.d {
+  width: clamp(16px, 2vw, 28px);
+}
+#main .reading-head #grid .mark {
+  flex: none;
+}
+#main .reading-head .notation {
+  min-width: 0;
+}
+#main .reading-head .chartPanel .copy {
+  gap: 8px;
+}
+@media (min-width: 1050px) {
+  #main .reading-head #grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #main .reading-head #grid button {
+    padding-inline: 13px;
+    gap: 9px;
+  }
+  #main .reading-head #grid .mark {
+    width: 6px;
+    height: 6px;
+  }
+  #main .reading-head #grid .mark.d {
+    width: 15px;
+  }
+  #main .reading-head #grid .marks {
+    gap: 4px;
+  }
+}
+
+/* Parts that only these pages have. The article itself is styled in fieldnotes.css. */
+#main .paper-text :is(button, summary, .text-sm, .text-xs, figcaption) {
+  font-family: DM, Arial, sans-serif;
+}
+#main .paper-text .folio-row {
+  color: var(--accent);
+  background: none;
+  min-height: 44px;
+  padding: 2px 24px 2px 0;
+  cursor: pointer;
+  font:
+    700 21px/1 ui-monospace,
+    monospace;
+  letter-spacing: 0.07em;
+}
+#main .paper-text .folio-row::after {
+  content: '';
+  display: inline-block;
+  border: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  margin-left: 18px;
+}
+#main .paper-text .folio-row:hover {
+  color: var(--ink);
+}
+#main .paper-text .morse-chart th {
+  font-size: 16px;
+}
+#main .paper-text .morse-chart table {
+  background: var(--card);
+  border-radius: 12px;
+}
+#main .paper-text .morse-chart :is(th, td) {
+  padding-inline: 15px;
+}
+#main .paper-text details {
+  border-radius: 10px;
+  font-size: 16px;
+}
+#main .paper-text summary {
+  gap: 10px;
+}
+#main .paper-text summary::after {
+  content: '+';
+  font: 500 22px/1 DM, Arial, sans-serif;
+  color: var(--accent);
+  margin-left: auto;
+}
+#main .paper-text details[open] summary::after {
+  content: '−';
+}
+#main .paper-text .cv-faq div {
+  gap: 9px;
+}
+#main .paper-text > nav[aria-label='Breadcrumb'] {
+  font: 500 14px DM, Arial, sans-serif;
+  color: var(--sub);
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+#main .paper-text [data-embed-copy] {
+  background: var(--btn);
+  color: var(--on);
+  border-radius: 24px;
+  padding-inline: 18px;
+}
+#main .paper-text iframe {
+  width: 100%;
+  max-width: 100%;
+}
+#main .speed-study .speed-hero {
+  background: var(--card);
+  border: 1px solid var(--rim);
+  border-top: 3px solid var(--ink);
+  border-radius: 5px;
+  box-shadow:
+    0 5px 0 -2px var(--paper),
+    0 6px 0 -2px var(--rim);
+}
+#main .speed-study .speed-hero__num {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+#main .speed-study .speed-hero__caption {
+  font:
+    19px/1.5 Georgia,
+    serif;
+}
+#main .speed-study .speed-card {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+}
+#main .speed-study .speed-section {
+  min-width: 0;
+}
+#main .speed-study .speed-card__value {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+#main .reading-head[data-scene='lost'] + p a {
+  font: 650 16px DM, Arial, sans-serif;
+  color: var(--on);
+  background: var(--btn);
+  padding: 3px 24px;
+  border-radius: 24px;
+  text-decoration: none;
+}
+#main .reading-head[data-scene='journal'] + p {
+  font: 600 27px/1.3 var(--serif);
+}
+
+@media (max-width: 1000px) {
+  #main .reading-head .guide .row strong {
+    font-size: 21px;
+  }
+}
+@media (max-width: 660px) {
+  #main .edition.reading-head .hero {
+    padding: 17px 0;
+    grid-template-columns: 56% 44%;
+  }
+  #main .reading-head .hero .eyebrow {
+    font-size: clamp(9px, 2.5vw, 11px);
+    letter-spacing: 0.1em;
+    gap: 6px;
+  }
+  #main .edition.reading-head .hero figure {
+    width: 104%;
+    margin: 0;
+    justify-self: center;
+  }
+  #main .reading-head[data-long] .hero h1:not(.studio-heading) {
+    font-size: clamp(21px, 5.55vw, 35px);
+    padding-top: 8px;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+  #main .edition.reading-head[data-long] .hero {
+    grid-template-columns: 61% 39%;
+  }
+  #main .reading-head .guide .mark.d {
+    width: clamp(14px, 4.4vw, 23px);
+  }
+  #main .reading-head .guide .mark {
+    height: clamp(5px, 1.6vw, 8px);
+    width: clamp(5px, 1.6vw, 8px);
+  }
+  #main .reading-head .guide small {
+    font-size: clamp(10px, 2.7vw, 13px);
+  }
+
+  #main .reading-head .guide .row strong {
+    font-size: clamp(18px, 5vw, 22px);
+  }
+  #main .reading-head .chartPanel .refHead {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  #main .reading-head .refHead strong {
+    font-size: 21px;
+  }
+  #main .reading-head .refHead label {
+    font-size: 13px;
+    gap: 6px;
+  }
+  #main .reading-head .refHead select {
+    min-width: 54px;
+    padding: 0 5px;
+  }
+  #main .reading-head #grid .mark {
+    width: 1.27vw;
+    height: 1.27vw;
+  }
+  #main .reading-head #grid .mark.d {
+    width: 3.38vw;
+  }
+  #main .reading-head #grid .marks {
+    gap: 0.78vw;
+  }
+  #main .reading-head .notation .mark.d {
+    width: 5.4vw;
+  }
+  #main .reading-head .notation .marks {
+    gap: 4px;
+  }
+  #main .reading-head .chartPanel #grid button {
+    gap: 7px;
+    padding: 6px 10px;
+  }
+  #main .reading-head .chartPanel #grid svg {
+    width: 12px;
+  }
+  #main .speed-study .speed-hero__caption {
+    font-size: 16px;
+  }
+}
+@media (max-width: 400px) {
+  #main .reading-head .refHead strong {
+    font-size: clamp(16px, 5.1vw, 20px);
+  }
+  #main .reading-head .hero .eyebrow u {
+    width: 10px;
+  }
+  #main .reading-head .hero .eyebrow {
+    gap: 4px;
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-head .art [data-counting-row] rect {
+    transition: x 0.22s ease;
+  }
+  .reading-head .art :is(.float, .swing, .shift, .needle, .clockhand, .wheel, .waves) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 0.28s ease,
+      opacity 0.2s;
+  }
+  .reading-head .art .clockhand {
+    transform-box: view-box;
+    transform-origin: 252px 128px;
+  }
+  .reading-head .art .needle {
+    transform-box: view-box;
+    transform-origin: 261px 147px;
+  }
+  .reading-head .art .waves {
+    opacity: 0.55;
+  }
+  .reading-head.is-engaged .clockhand {
+    transform: rotate(130deg);
+  }
+  .reading-head .art.tuning .clockhand {
+    animation: tick-around 2s linear infinite;
+  }
+  .reading-head.is-engaged .needle {
+    transform: rotate(-74deg);
+  }
+  .reading-head.is-engaged .wheel {
+    transform: rotate(135deg);
+    transition-duration: 0.74s;
+  }
+  .reading-head.is-engaged .waves {
+    opacity: 1;
+    transform: translateX(10px);
+  }
+  .reading-head.is-engaged .float,
+  .reading-head .pulse .float {
+    transform: translateY(-11px);
+  }
+  .reading-head.is-engaged .swing,
+  .reading-head .pulse .swing {
+    transform: rotate(7deg);
+  }
+  .reading-head.is-engaged .shift,
+  .reading-head .pulse .shift {
+    transform: translateX(20px);
+  }
+  .reading-head .art.pulse :is(.float, .shift, .swing) {
+    transition-duration: 55ms;
+  }
+  @keyframes tick-around {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main .reading-head .folio-touch {
+    display: none;
+  }
+}
+@media print {
+  #main .reading-head .folio-touch {
+    display: none;
+  }
+  #main .paper-text .folio-row::after {
+    content: none;
+  }
+}

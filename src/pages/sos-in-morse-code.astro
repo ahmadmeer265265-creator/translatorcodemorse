@@ -1,4 +1,6 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
+import ReferencePanel from '../components/ReferencePanel.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import RelatedPages from '../components/RelatedPages.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -55,17 +57,16 @@ const jsonLd = supportingJsonLd({
   image="/og/sos-in-morse-code.jpg"
   imageAlt="SOS in Morse Code"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'SOS in Morse Code' }]} />
-    <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">SOS in Morse Code</h1>
-      <p>
-        SOS is the distress signal in Morse code. The pattern is three dots, three dashes, and three dots: <span class="font-mono">... --- ...</span>. It is sent as one signal, in a single run. It is not three words, and it is not three separate transmissions.
-      </p>
-    </header>
+  <ReferencePanel>
+    <p>
+      SOS is the distress signal in Morse code. The pattern is three dots, three dashes, and three dots: <span class="font-mono whitespace-nowrap">... --- ...</span>. It is sent as one signal, in a single run. It is not three words, and it is not three separate transmissions.
+    </p>
+  </ReferencePanel>
+  <GuideLayout title="Distress signals" kind="sos" links={[['guide-sequence','The sequence'],['guide-meaning','What the signal means'],['guide-send','How people signal it'],['guide-questions','Questions']]}>
 
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'SOS in Morse Code' }]} />
     <section class="cv grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">The sequence</h2>
+      <h2 id="guide-sequence" class="text-2xl font-semibold tracking-tight">The sequence</h2>
       <p>
         Write the groups from left to right. Three dots, then three dashes, then three dots again. On this site the translator encodes the text SOS as one word, so the written Morse has a space between the groups and no slash. A slash would mean a new word. SOS is not S, then a word gap, then O, then a word gap, then S.
       </p>
@@ -81,7 +82,7 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What the signal means</h2>
+      <h2 id="guide-meaning" class="text-2xl font-semibold tracking-tight">What the signal means</h2>
       <p>
         SOS is not an abbreviation. “Save Our Souls” and “Save Our Ship” are popular backronyms. They were fitted to the letters later. They are not the origin of the signal. The letters were chosen because the pattern is unmistakable: three short marks, three long marks, three short marks, with no extra word break in the middle.
       </p>
@@ -94,7 +95,7 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="cv grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">How people signal it</h2>
+      <h2 id="guide-send" class="text-2xl font-semibold tracking-tight">How people signal it</h2>
       <p>
         Any way of making a short mark and a long mark can carry the pattern. A short sound is a dot and a long sound, about three times as long, is a dash. A whistle, a horn, or a tapped coin on a pipe can do that. The same idea works with light: a short flash, then a long flash. It also works by knocking, with a short knock and a longer knock. The listener needs the rhythm of three short, three long, and three short, sent as one run.
       </p>
@@ -113,7 +114,7 @@ const jsonLd = supportingJsonLd({
     </section>
 
     <section class="cv cv-faq grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Questions</h2>
+      <h2 id="guide-questions" class="text-2xl font-semibold tracking-tight">Questions</h2>
       <div class="grid gap-4">
         {
           faqs.map((item) => (
@@ -140,5 +141,6 @@ const jsonLd = supportingJsonLd({
         { href: '/how-morse-code-works/', label: 'How Morse code works' },
       ]}
     />
-  </article>
+
+</GuideLayout>
 </BaseLayout>

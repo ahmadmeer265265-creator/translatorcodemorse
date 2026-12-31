@@ -11,6 +11,7 @@ import {
 } from './mic-decode';
 // MIN_MARK_MS used to floor jittered durations above the noise gate.
 import { encode } from './morse';
+import { buildTimeline } from './morse-audio';
 
 /** Encode text to Morse, then decode it back through the envelope simulator. */
 const roundTrip = (text: string, unitMs: number | ((i: number) => number), showSlash = true) =>
@@ -195,5 +196,59 @@ describe('robustness', () => {
     decoder.silence(250); // close the letter
     decoder.silence(600); // past the 5x word boundary
     expect(decoder.snapshot().text).toBe('E ');
+  });
+});
+
+describe('the opening of a message', () => {
+  const hear = (text: string, wpm: number) => {
+    const decoder = createMicDecoder({});
+    for (const { on, ms } of buildTimeline(encode(text).output, { wpm })) {
+      decoder.push({ type: on ? 'mark' : 'space', durationMs: ms });
+    }
+    return decoder.flush().text;
+  };
+
+  it.each([5, 8, 10, 15, 20, 30])('reads messages that begin with a dash at %i WPM', (wpm) => {
+    for (const text of ['CQ CQ', 'GOOD MORNING', 'THANK YOU', 'MAYDAY', 'TEST', 'OK', 'NO', '73', 'HELLO', 'SOS']) {
+      expect(hear(text, wpm)).toBe(text);
+    }
+  });
+
+  it.each([8, 20, 30])('reads long runs of dashes at %i WPM', (wpm) => {
+    for (const text of ['ALL 100', '2000 10000 7', 'E MOTTO TOM OMMO T E']) expect(hear(text, wpm)).toBe(text);
+  });
+
+  it('follows a sender who slows down to a third of the speed', () => {
+    const decoder = createMicDecoder({});
+    const send = (text: string, wpm: number) => {
+      for (const { on, ms } of buildTimeline(encode(text).output, { wpm })) {
+        decoder.push({ type: on ? 'mark' : 'space', durationMs: ms });
+      }
+      decoder.push({ type: 'space', durationMs: 8400 / wpm });
+    };
+    send('PARIS', 24);
+    send('SISSI HISSES HELLO', 8);
+    expect(decoder.flush().text).toMatch(/^PARIS .*HELLO/);
+  });
+
+  it('tells dashes from dots when a message has only one of them', () => {
+    expect(hear('MOTTO TOM MOM TOMTOM', 20)).toBe('MOTTO TOM MOM TOMTOM');
+    expect(hear('HIS SHE HISS', 20)).toBe('HIS SHE HISS');
+  });
+
+  it('corrects the first letter while listening, and starts afresh after a reset', () => {
+    const decoder = createMicDecoder({});
+    const mark = (durationMs: number) => decoder.push({ type: 'mark', durationMs }).marks;
+    // N at 20 WPM: the dash can only be a guess until the dot arrives.
+    expect(mark(180)).toBe('.');
+    decoder.push({ type: 'space', durationMs: 60 });
+    expect(mark(60)).toBe('-.');
+    decoder.reset();
+    expect(mark(180)).toBe('.');
+  });
+
+  it('keeps a speed that was set by hand', () => {
+    const decoder = createMicDecoder({ lockUnitMs: 60 });
+    expect(decoder.push({ type: 'mark', durationMs: 180 }).marks).toBe('-');
   });
 });

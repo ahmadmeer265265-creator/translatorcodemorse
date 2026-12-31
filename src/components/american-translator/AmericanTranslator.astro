@@ -10,6 +10,7 @@ import {
   LONG_DASH_LABEL,
   LONG_DASH_TOKEN,
 } from '../../lib/american-translator-ui';
+import Icon from '../DeskIcon.astro';
 import '../../styles/american-translator.css';
 ---
 
@@ -18,15 +19,46 @@ import '../../styles/american-translator.css';
     <div class="am-tabs" role="radiogroup" aria-label="Input mode">
       <label class="am-tab">
         <input class="sr-only" type="radio" name="am-view" value="type" checked />
-        <span>Type</span>
+        <Icon name="translate" /><span>Type</span>
       </label>
       <label class="am-tab">
         <input class="sr-only" type="radio" name="am-view" value="listen" />
-        <span>Listen</span>
+        <Icon name="mic" /><span>Listen</span>
       </label>
     </div>
 
     <div class="am-type">
+      <details class="am-settings">
+        <summary><Icon name="settings" />Playback settings</summary>
+        <div class="am-settings__body">
+          <label class="am-slider" for="am-speed">
+            <span>Speed</span>
+            <input id="am-speed" type="range" min="5" max="40" value="15" step="1" data-speed />
+          </label>
+          <label class="am-slider" for="am-volume">
+            <span>Volume</span>
+            <input id="am-volume" type="range" min="0" max="100" value="70" step="1" data-volume />
+          </label>
+          <label class="am-slider" for="am-pitch" data-pitch-wrap data-disabled="true">
+            <span>Pitch</span>
+            <input id="am-pitch" type="range" min="200" max="1200" value="700" step="10" data-pitch disabled />
+          </label>
+          <label class="am-choice">
+            <input type="checkbox" data-vibrate checked />
+            Vibrate with the marks
+          </label>
+          <label class="am-slider" for="am-waveform" data-waveform-wrap data-disabled="true">
+            <span>Waveform</span>
+            <select id="am-waveform" class="am-select" data-waveform disabled>
+              <option value="sine" selected>Sine</option>
+              <option value="square">Square</option>
+            </select>
+          </label>
+          <p class="am-legend" data-waveform-note>Waveform applies to CW tone only.</p>
+          <p class="am-legend">No sound on iPhone? Turn off silent mode.</p>
+          <p class="am-legend am-flash-note">The dock border pulses with the CW tone only, never the page. Not suitable for people sensitive to flashing lights.</p>
+        </div>
+      </details>
       <div class="am-pair" data-direction="text">
         <div class="am-col am-col--text" data-text-col>
           <label class="am-label" for="am-text">Plain text</label>
@@ -93,6 +125,10 @@ import '../../styles/american-translator.css';
           </label>
         </div>
         <div class="am-transport">
+          <div class="am-track" aria-hidden="true">
+            <div class="am-wave"><div class="am-fill"></div></div>
+            <span class="am-time">0:00</span>
+          </div>
           <button class="am-btn am-btn--primary" type="button" data-play data-phase="stopped" aria-label="Play">
             <svg class="am-icon" data-icon="play" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.8v10.4L13.2 8z"></path></svg>
             <svg class="am-icon" data-icon="pause" viewBox="0 0 16 16" aria-hidden="true" hidden><path fill="currentColor" d="M3.2 2.5h3.2v11H3.2zm6.4 0h3.2v11H9.6z"></path></svg>
@@ -118,40 +154,30 @@ import '../../styles/american-translator.css';
         <a class="am-chart-link" href="#american-morse-chart">Full character chart</a>
       </div>
 
-      <details class="am-settings">
-        <summary>Playback settings</summary>
-        <div class="am-settings__body">
-          <label class="am-slider" for="am-speed">
-            <span>Speed</span>
-            <input id="am-speed" type="range" min="5" max="40" value="15" step="1" data-speed />
-          </label>
-          <label class="am-slider" for="am-volume">
-            <span>Volume</span>
-            <input id="am-volume" type="range" min="0" max="100" value="70" step="1" data-volume />
-          </label>
-          <label class="am-slider" for="am-pitch" data-pitch-wrap data-disabled="true">
-            <span>Pitch</span>
-            <input id="am-pitch" type="range" min="200" max="1200" value="700" step="10" data-pitch disabled />
-          </label>
-          <label class="am-choice">
-            <input type="checkbox" data-vibrate checked />
-            Vibrate with the marks
-          </label>
-          <label class="am-slider" for="am-waveform" data-waveform-wrap data-disabled="true">
-            <span>Waveform</span>
-            <select id="am-waveform" class="am-select" data-waveform disabled>
-              <option value="sine" selected>Sine</option>
-              <option value="square">Square</option>
-            </select>
-          </label>
-          <p class="am-legend" data-waveform-note>Waveform applies to CW tone only.</p>
-          <p class="am-legend">No sound on iPhone? Turn off silent mode.</p>
-          <p class="am-legend am-flash-note">The dock border pulses with the CW tone only, never the page. Not suitable for people sensitive to flashing lights.</p>
-        </div>
-      </details>
     </div>
 
     <div class="am-listen">
+      <details class="am-settings">
+        <summary><Icon name="settings" />Listening settings</summary>
+        <div class="am-settings__body">
+          <label class="am-slider" for="am-sensitivity">
+            <span>Microphone pickup</span>
+            <input
+              id="am-sensitivity"
+              type="range"
+              min="0"
+              max="100"
+              value="70"
+              step="1"
+              data-sensitivity
+              aria-describedby="am-sensitivity-note"
+            />
+          </label>
+          <p class="am-legend" id="am-sensitivity-note">
+            Higher pickup hears quieter signals. Lower pickup ignores more room noise.
+          </p>
+        </div>
+      </details>
       <p class="am-legend">
         Listening and file decoding stay on this device. The audio is not recorded or uploaded.
       </p>
@@ -180,32 +206,12 @@ import '../../styles/american-translator.css';
       <p class="am-note am-mono" data-audio-morse></p>
       <label class="am-label" for="am-heard">Heard as text</label>
       <textarea id="am-heard" class="am-field" data-heard rows="2" readonly aria-live="polite"></textarea>
-      <details class="am-settings">
-        <summary>Listening settings</summary>
-        <div class="am-settings__body">
-          <label class="am-slider" for="am-sensitivity">
-            <span>Microphone pickup</span>
-            <input
-              id="am-sensitivity"
-              type="range"
-              min="0"
-              max="100"
-              value="70"
-              step="1"
-              data-sensitivity
-              aria-describedby="am-sensitivity-note"
-            />
-          </label>
-          <p class="am-legend" id="am-sensitivity-note">
-            Higher pickup hears quieter signals. Lower pickup ignores more room noise.
-          </p>
-        </div>
-      </details>
     </div>
   </div>
 </section>
 
 <script>
+  import { mountWave } from '../../lib/desk-wave';
   import { createAmericanMicDecoder } from '../../lib/american-mic-decode';
   import { decodeFilteredPcm } from '../../lib/american-file-decode';
   import {
@@ -235,6 +241,8 @@ import '../../styles/american-translator.css';
     notationWarning,
     unsupportedWarning,
   } from '../../lib/american-translator-ui';
+  import { openMicrophone } from '../../lib/microphone-session';
+  import { createToneReader } from '../../lib/tone-reader';
   import {
     americanPuzzleUrl,
     americanShareUrl,
@@ -341,9 +349,20 @@ import '../../styles/american-translator.css';
       el.hidden = message.length === 0;
     };
 
+    const drawWave = mountWave(root.querySelector<HTMLElement>('.am-wave')!, true);
+    const fill = root.querySelector<HTMLElement>('.am-fill')!;
+    const time = root.querySelector<HTMLElement>('.am-time')!;
+    const refreshTrack = () => {
+      const spans = buildAmericanTimeline(morseEl.value, clampSpeed(Number(speedInput.value)));
+      drawWave(spans);
+      const duration = Math.ceil(timelineDuration(spans) / 1000);
+      time.textContent = Math.floor(duration / 60) + ':' + String(duration % 60).padStart(2, '0');
+    };
+
     const syncFromText = () => {
       const result = convertText(textEl.value);
       morseEl.value = result.output;
+      refreshTrack();
       textNote.textContent = unsupportedWarning(result.unsupported);
       morseNote.textContent = '';
     };
@@ -351,6 +370,7 @@ import '../../styles/american-translator.css';
     const syncFromMorse = () => {
       const result = convertMorse(morseEl.value);
       textEl.value = result.output;
+      refreshTrack();
       morseNote.textContent = notationWarning(morseEl.value);
       textNote.textContent = result.unknown > 0 ? `${result.unknown} Morse group${result.unknown === 1 ? '' : 's'} could not be read and became #.` : '';
     };
@@ -375,22 +395,12 @@ import '../../styles/american-translator.css';
       });
     });
 
-    const rms = (samples: Float32Array) => {
-      let sum = 0;
-      for (const sample of samples) sum += sample * sample;
-      return Math.sqrt(sum / samples.length);
-    };
-
     let decoder = createAmericanMicDecoder();
-    let stream: MediaStream | null = null;
-    let ctx: AudioContext | null = null;
-    let analyser: AnalyserNode | null = null;
+    // Set from the tap until the microphone is released, so a pending permission can be cancelled too.
+    let mic: AbortController | null = null;
+    let reader: ReturnType<typeof createToneReader> | null = null;
     let source: MediaStreamAudioSourceNode | null = null;
     let rafId = 0;
-    let running = false;
-    let markStart: number | null = null;
-    let spaceStart: number | null = null;
-    let sampleBuf: Float32Array<ArrayBuffer> | null = null;
     let stopPlayback = () => {};
 
     const applyHeard = (text: string, morse: string) => {
@@ -399,69 +409,45 @@ import '../../styles/american-translator.css';
     };
 
     const setListening = (on: boolean) => {
-      running = on;
       micButton.setAttribute('aria-pressed', on ? 'true' : 'false');
       micButton.textContent = on ? 'Stop listening' : 'Start listening';
     };
 
-    const stopTracks = () => {
-      stream?.getTracks().forEach((track) => track.stop());
-      stream = null;
+    const stopMic = () => {
+      if (!mic) return;
+      cancelAnimationFrame(rafId);
+      if (reader) {
+        reader.finish();
+        const state = decoder.flush();
+        applyHeard(state.text, state.morse);
+      }
       source?.disconnect();
       source = null;
-      analyser = null;
-      if (ctx) void ctx.close().catch(() => {});
-      ctx = null;
-    };
-
-    const stopMic = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
-      const now = performance.now();
-      if (markStart !== null) decoder.push({ type: 'mark', durationMs: now - markStart });
-      if (spaceStart !== null) decoder.push({ type: 'space', durationMs: now - spaceStart });
-      markStart = null;
-      spaceStart = null;
-      const state = decoder.flush();
-      if (running || state.text) applyHeard(state.text, state.morse);
-      stopTracks();
+      mic.abort();
+      mic = null;
+      reader = null;
       setListening(false);
       meterBar.style.width = '0';
       meter.setAttribute('aria-valuenow', '0');
     };
 
-    const tick = (now: number) => {
-      if (!running || !analyser) return;
-      if (!sampleBuf || sampleBuf.length !== analyser.fftSize) sampleBuf = new Float32Array(analyser.fftSize);
-      analyser.getFloatTimeDomainData(sampleBuf);
-      const level = rms(sampleBuf);
-      const pct = Math.min(100, Math.round((level / 0.25) * 100));
-      meterBar.style.width = `${pct}%`;
-      meter.setAttribute('aria-valuenow', String(pct));
-      const isMark = level >= micThresholdFor(Number(sensitivityInput.value));
-      if (isMark) {
-        if (spaceStart !== null) {
-          decoder.push({ type: 'space', durationMs: now - spaceStart });
-          spaceStart = null;
-        }
-        if (markStart === null) markStart = now;
-      } else {
-        if (markStart !== null) {
-          decoder.push({ type: 'mark', durationMs: now - markStart });
-          markStart = null;
-        }
-        if (spaceStart === null) spaceStart = now;
-        else decoder.silence(now - spaceStart);
+    const tick = () => {
+      if (!reader) return;
+      const heard = reader.read(micThresholdFor(Number(sensitivityInput.value)));
+      if (heard) {
+        const pct = Math.min(100, Math.round((heard.peak / 0.25) * 100));
+        meterBar.style.width = `${pct}%`;
+        meter.setAttribute('aria-valuenow', String(pct));
+        if (heard.silenceMs > 0) decoder.silence(heard.silenceMs);
+        const state = decoder.snapshot();
+        applyHeard(state.text, state.morse);
       }
-      const state = decoder.snapshot();
-      applyHeard(state.text, state.morse);
       rafId = requestAnimationFrame(tick);
     };
 
     const startMic = async () => {
       showAlert(micError, '');
       stopPlayback();
-      stopMic();
       if (!navigator.mediaDevices?.getUserMedia) {
         showAlert(micError, micErrorMessage('unsupported'));
         return;
@@ -470,49 +456,46 @@ import '../../styles/american-translator.css';
         showAlert(micError, micErrorMessage('insecure'));
         return;
       }
+      const current = new AbortController();
+      mic = current;
+      micButton.textContent = 'Starting… Cancel';
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        });
+        const { ctx, stream } = await openMicrophone(current.signal);
+        if (current.signal.aborted) return;
+        const analyser = ctx.createAnalyser();
+        decoder = createAmericanMicDecoder();
+        reader = createToneReader(analyser, (run) => decoder.push(run));
+        source = ctx.createMediaStreamSource(stream);
+        source.connect(analyser);
+        stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+          if (!current.signal.aborted) stopMic();
+        }, { once: true });
       } catch (error) {
-        const name = error instanceof DOMException ? error.name : '';
-        showAlert(micError, micErrorMessage(micErrorKind(name)));
-        stream = null;
+        if (current.signal.aborted) return;
+        stopMic();
+        showAlert(micError, micErrorMessage(micErrorKind(error instanceof DOMException ? error.name : '')));
         return;
       }
-      const AudioCtx =
-        window.AudioContext ??
-        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) {
-        showAlert(micError, micErrorMessage('unsupported'));
-        stopTracks();
-        return;
-      }
-      ctx = new AudioCtx();
-      await ctx.resume().catch(() => {});
-      source = ctx.createMediaStreamSource(stream);
-      analyser = ctx.createAnalyser();
-      analyser.fftSize = 1024;
-      source.connect(analyser);
-      decoder = createAmericanMicDecoder();
-      decoder.reset();
       applyHeard('', '');
       fileName.textContent = '';
-      markStart = null;
-      spaceStart = null;
       setListening(true);
       rafId = requestAnimationFrame(tick);
     };
 
     micButton.addEventListener('click', () => {
-      if (running) stopMic();
+      if (mic) stopMic();
       else void startMic();
+    });
+    // The microphone never stays on where the visitor cannot see it.
+    root.querySelectorAll('[name="am-view"]').forEach((input) => input.addEventListener('change', stopMic));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopMic();
     });
 
     const readFile = async (file: File) => {
       showAlert(fileError, '');
       stopPlayback();
-      if (running) stopMic();
+      stopMic();
       if (!isAudioFileName(file.name)) {
         showAlert(fileError, fileErrorMessage('type', file.name));
         return;
@@ -612,6 +595,7 @@ import '../../styles/american-translator.css';
     const paintTransport = () => {
       const label = transportLabel(phase);
       playButton.dataset.phase = phase;
+      if (phase === 'stopped') fill.style.transform = 'scaleX(0)';
       playButton.setAttribute('aria-label', label);
       playLabel.textContent = label;
       playIcon.toggleAttribute('hidden', phase === 'playing');
@@ -664,8 +648,11 @@ import '../../styles/american-translator.css';
     const paintLamp = (now: number) => {
       if (!playing) return;
       const elapsed = now - playOrigin;
+      const duration = timelineDuration(activeTimeline);
+      const fraction = Math.min(1, Math.max(0, elapsed / (duration || 1)));
+      fill.style.transform = 'scaleX(' + fraction + ')';
       setFlash(dockFlashOn(activeMode, activeTimeline, elapsed));
-      if (elapsed < timelineDuration(activeTimeline) + 40) lampRaf = requestAnimationFrame(paintLamp);
+      if (elapsed < duration + 40) lampRaf = requestAnimationFrame(paintLamp);
       else stopPlayback();
     };
 
@@ -711,7 +698,7 @@ import '../../styles/american-translator.css';
       if (starting) return;
       starting = true;
       try {
-        if (running) stopMic();
+        stopMic();
         stopPlayback();
         const token = playToken;
         const timeline = buildAmericanTimeline(morseEl.value, clampSpeed(Number(speedInput.value)));
@@ -848,6 +835,7 @@ import '../../styles/american-translator.css';
       if (graph?.osc && type) graph.osc.type = type;
     });
     speedInput.addEventListener('input', () => {
+      refreshTrack();
       if (phase !== 'stopped') stopPlayback();
     });
     vibrateInput.addEventListener('change', () => {
@@ -984,6 +972,7 @@ import '../../styles/american-translator.css';
       const cleared = clearedPair();
       textEl.value = cleared.text;
       morseEl.value = cleared.morse;
+      refreshTrack();
       textNote.textContent = '';
       morseNote.textContent = '';
       concealText(false);
@@ -995,11 +984,13 @@ import '../../styles/american-translator.css';
       const pair = examplePair(phrase);
       textEl.value = pair.text;
       morseEl.value = pair.morse;
+      refreshTrack();
       textNote.textContent = '';
       morseNote.textContent = '';
       concealText(false);
     });
 
+    refreshTrack();
     const opened = readAmericanLink(location.hash);
     if (opened?.text) {
       textEl.value = opened.text;
@@ -1007,12 +998,17 @@ import '../../styles/american-translator.css';
     } else if (opened?.morse) {
       morseEl.value = opened.morse;
       syncFromMorse();
+    } else if (textEl.value) {
+      // Typed before this script arrived.
+      syncFromText();
+    } else if (morseEl.value) {
+      syncFromMorse();
     }
     if (opened?.hide) concealText(true);
 
     window.addEventListener('pagehide', () => {
       stopPlayback();
-      if (running) stopMic();
+      stopMic();
     });
   }
 </script>

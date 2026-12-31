@@ -1,0 +1,33 @@
+---
+interface Props { scene: string; edition?: boolean }
+const { scene, edition } = Astro.props;
+// These static fragments share one palette, drawing scale and background.
+// Resolving them at build time keeps other pages' artwork out of the browser.
+const drawings = import.meta.glob<string>('../assets/plates/*.svg', {
+  query: '?raw', import: 'default', eager: true,
+});
+const drawing = drawings[`../assets/plates/${scene}.svg`];
+if (!drawing) throw new Error(`Missing plate: ${scene}`);
+---
+{['beacon', 'radio', 'cards'].includes(scene) ? <Fragment set:html={drawing.replace('class="folio-art"', 'class="folio-art art"')} /> : (
+  <svg class:list={['folio-art', { art: edition }]} viewBox="0 0 520 248" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="dawn" x2=".2" y2="1"><stop stop-color="#f2a15e"/><stop offset="1" stop-color="#ffdf9f"/></linearGradient>
+      <linearGradient id="gold" x2=".55" y2="1"><stop stop-color="#ffe9b2"/><stop offset=".33" stop-color="#fab867"/><stop offset=".64" stop-color="#b76c34"/><stop offset=".83" stop-color="#e6994d"/><stop offset="1" stop-color="#ffdf99"/></linearGradient>
+      <linearGradient id="oak" x2=".2" y2="1"><stop stop-color="#ce7f42"/><stop offset=".42" stop-color="#934421"/><stop offset="1" stop-color="#612f21"/></linearGradient>
+      <linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#fff6db"/><stop offset="1" stop-color="#f9d497"/></linearGradient>
+      <pattern id="stipples" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M1 1h.1M3 3h.1" stroke="#95471a" stroke-width=".74"/></pattern>
+      <pattern id="engrave" width="4" height="4" patternTransform="rotate(32)" patternUnits="userSpaceOnUse"><path d="M0 0V4" stroke="#3d2219" stroke-width="1.2"/></pattern>
+    </defs>
+    <circle cx="311" cy="117" r="101" fill="url(#dawn)"/>
+    <circle cx="311" cy="117" r="101" fill="url(#stipples)" opacity=".45"/>
+    <g stroke="var(--etch)" stroke-width="1.4">
+      <path d="M202 118a109 109 0 1 1 218 0" stroke-dasharray=".8 5"/>
+      <path d="M36 166h108m-67 7h69m254-19h85m-67 7h80M90 192h91M356 183h102"/>
+      <path d="M12 133h119M397 121h110" stroke-width="3.8" stroke-dasharray=".2 10 .2 10 18 10 .2 9 15 10"/>
+      <path d="M116 92l-15-5m25-9-10-13m24 3-1-12" stroke-width="2.6"/>
+    </g>
+    <g stroke="var(--lineart)" stroke-width="1.35"><path d="M63 213h391m-317 8h214m-190 8h58m148-7h42m-44-17h57m-336-2h15"/><ellipse cx="264" cy="211" rx="157" ry="10" fill="#4b2418" opacity=".17" stroke="none"/></g>
+    <g stroke="#422619" stroke-width="2.7" set:html={drawing} />
+  </svg>
+)}

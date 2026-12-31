@@ -1,8 +1,10 @@
+import { openMicrophone } from './microphone-session';
 import {
   createMicDecoder,
   type MicDecoder,
   type MicDecoderState,
 } from './mic-decode';
+import { createToneReader } from './tone-reader';
 
 export type MicMountOptions = {
   root: HTMLElement;
@@ -16,6 +18,7 @@ export type MicMountOptions = {
 
 export type MicModeHandle = {
   focusStart: () => void;
+  stop: () => void;
   destroy: () => void;
   clear: () => void;
 };
@@ -35,23 +38,17 @@ const thresholdFor = (sensitivity: number) => 0.02 + ((100 - sensitivity) / 100)
 export function mountMicMode(options: MicMountOptions): MicModeHandle {
   const { root, text, morse, announce, showSlash, onOutput, haltAudio } = options;
 
-  let decoder: MicDecoder = createMicDecoder({ showSlash: showSlash() });
-  let stream: MediaStream | null = null;
-  let ctx: AudioContext | null = null;
+  const decoder: MicDecoder = createMicDecoder({ showSlash: showSlash() });
+  let session: AbortController | null = null;
   let analyser: AnalyserNode | null = null;
   let source: MediaStreamAudioSourceNode | null = null;
   let rafId = 0;
   let running = false;
-  /** Currently-open mark start time (performance.now ms), null when silent. */
-  let markStart: number | null = null;
-  /** Last emitted amplitude sample time, for segment durations. */
-  let lastTick = 0;
-  let wasMark = false;
+  let reader: ReturnType<typeof createToneReader> | null = null;
   /** Announce throttle: avoid spamming the live region on every frame. */
   let lastAnnounce = 0;
   /** Recent letter count for "still listening" heartbeat announcements. */
   let lettersSinceHeartbeat = 0;
-  let sampleBuf: Float32Array<ArrayBuffer> | null = null;
 
   const shell = document.createElement('div');
   shell.dataset.micShell = '';
@@ -117,45 +114,17 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     announce(message);
   };
 
-  const stopTracks = () => {
-    if (stream) {
-      for (const track of stream.getTracks()) {
-        try {
-          track.stop();
-        } catch {
-          // ignore
-        }
-      }
-    }
-    stream = null;
-  };
-
-  const teardownAudio = async () => {
+  const teardownAudio = () => {
+    session?.abort();
+    session = null;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
     running = false;
-    markStart = null;
-    try {
-      source?.disconnect();
-    } catch {
-      // ignore
-    }
-    try {
-      analyser?.disconnect();
-    } catch {
-      // ignore
-    }
+    source?.disconnect();
+    analyser?.disconnect();
     source = null;
     analyser = null;
-    stopTracks();
-    if (ctx) {
-      try {
-        await ctx.close();
-      } catch {
-        // ignore
-      }
-    }
-    ctx = null;
+    reader = null;
     bar.style.width = '0%';
     meter.setAttribute('aria-valuenow', '0');
   };
@@ -165,17 +134,7 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     toggle.setAttribute('aria-pressed', listening ? 'true' : 'false');
   };
 
-  const rms = (buf: Float32Array) => {
-    let sum = 0;
-    for (let i = 0; i < buf.length; i += 1) {
-      const v = buf[i]!;
-      sum += v * v;
-    }
-    return Math.sqrt(sum / buf.length);
-  };
-
   const feedMark = (durationMs: number) => {
-    const before = decoder.snapshot().text.length;
     decoder.push({ type: 'mark', durationMs });
     const state = decoder.snapshot();
     applyState(state);
@@ -195,7 +154,6 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     } else if (lastEvent?.kind === 'word') {
       announceNow('Word break');
     }
-    void before;
   };
 
   const feedSpace = (durationMs: number) => {
@@ -212,52 +170,24 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     }
   };
 
-  const tick = (now: number) => {
-    if (!running || !analyser) return;
-    if (!sampleBuf || sampleBuf.length !== analyser.fftSize) {
-      sampleBuf = new Float32Array(analyser.fftSize);
+  const readInput = () => {
+    const heard = reader?.read(thresholdFor(Number(sens.value)));
+    if (!heard) return;
+    if (heard.silenceMs > 0) {
+      const before = decoder.snapshot();
+      const after = decoder.silence(heard.silenceMs);
+      if (after.text !== before.text || after.marks !== before.marks) applyState(after);
     }
-    analyser.getFloatTimeDomainData(sampleBuf);
-    const level = rms(sampleBuf);
-    const threshold = thresholdFor(Number(sens.value));
-
-    // Level meter (visual only; width change does not shift layout).
-    const pct = Math.min(100, Math.round((level / 0.25) * 100));
+    const pct = Math.min(100, Math.round(heard.peak * 400));
     bar.style.width = `${pct}%`;
     meter.setAttribute('aria-valuenow', String(pct));
-
-    const isMark = level >= threshold;
-
-    if (isMark) {
-      // Tone present. Close any accumulated silence as ONE space segment,
-      // then open (or continue) the current mark.
-      if (spaceStart !== null) {
-        feedSpace(now - spaceStart);
-        spaceStart = null;
-      }
-      if (markStart === null) markStart = now;
-    } else {
-      // Silence. Close any open mark, then accumulate silence. Resolve any
-      // trailing letter/word live via silence() (which does not consume the
-      // gap); the full gap is still fed as one segment when the next mark
-      // arrives.
-      if (markStart !== null) {
-        feedMark(now - markStart);
-        markStart = null;
-      }
-      if (spaceStart === null) spaceStart = now;
-      else {
-        const before = decoder.snapshot();
-        decoder.silence(now - spaceStart);
-        const after = decoder.snapshot();
-        if (after.text !== before.text || after.marks !== before.marks) applyState(after);
-      }
-    }
-    wasMark = isMark;
-    rafId = requestAnimationFrame(tick);
   };
 
-  let spaceStart: number | null = null;
+  const tick = () => {
+    if (!running) return;
+    readInput();
+    rafId = requestAnimationFrame(tick);
+  };
 
   const start = async () => {
     setError('');
@@ -272,11 +202,26 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
       announceNow('A secure connection is required for the microphone.');
       return;
     }
+    const current = new AbortController();
+    session = current;
+    toggle.textContent = 'Starting… Cancel';
+    announceNow('Starting microphone. Allow access if prompted.');
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      });
+      const { ctx, stream } = await openMicrophone(current.signal);
+      if (current.signal.aborted) return;
+      source = ctx.createMediaStreamSource(stream);
+      analyser = ctx.createAnalyser();
+      reader = createToneReader(analyser, ({ type, durationMs }) => (type === 'mark' ? feedMark : feedSpace)(durationMs));
+      source.connect(analyser);
+      stream.getAudioTracks()[0]?.addEventListener('ended', () => {
+        if (current.signal.aborted) return;
+        stop(true);
+        setError('Microphone disconnected. Check your device and try again.');
+      }, { once: true });
     } catch (err) {
+      if (current.signal.aborted) return;
+      teardownAudio();
+      setListeningUi(false);
       const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: unknown }).name) : '';
       if (name === 'NotAllowedError' || name === 'SecurityError') {
         setError('Microphone access was denied. Allow microphone access in your browser’s site settings to use this mode.');
@@ -288,55 +233,39 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
         setError('Could not start the microphone. Check that no other app is using it and try again.');
         announceNow('Could not start the microphone.');
       }
-      stream = null;
       return;
     }
-
-    const Ctx =
-      window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) {
-      setError('This browser does not support the Web Audio API needed to decode the microphone.');
-      announceNow('Web Audio is not supported.');
-      stopTracks();
-      return;
-    }
-    ctx = new Ctx();
-    await ctx.resume().catch(() => {});
-    source = ctx.createMediaStreamSource(stream);
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    source.connect(analyser);
 
     decoder.reset();
     applyState(decoder.snapshot());
     marksEl.textContent = ' ';
     running = true;
-    markStart = null;
-    spaceStart = null;
-    wasMark = false;
-    lastTick = performance.now();
     setListeningUi(true);
     announceNow('Listening. Send Morse code near the microphone.');
     rafId = requestAnimationFrame(tick);
   };
 
-  const stop = async (silent = false) => {
-    if (!running && !stream) return;
-    // Flush any trailing mark/space so the last letter resolves.
-    const now = performance.now();
-    if (markStart !== null) feedMark(now - markStart);
-    if (spaceStart !== null) feedSpace(now - spaceStart);
-    markStart = null;
-    spaceStart = null;
-    decoder.flush();
-    applyState(decoder.snapshot());
-    await teardownAudio();
+  const stop = (silent = false, flush = true) => {
+    if (!session) return;
+    if (running && reader && flush) {
+      // Flush the last signal only when capture actually started.
+      readInput();
+      reader.finish();
+      decoder.flush();
+      applyState(decoder.snapshot());
+    }
+    teardownAudio();
     setListeningUi(false);
     if (!silent) announceNow('Stopped listening.');
   };
 
+  // Manual edits take precedence over the last microphone snapshot.
+  const onEdit = () => stop(false, false);
+  text.addEventListener('input', onEdit);
+  morse.addEventListener('input', onEdit);
+
   toggle.addEventListener('click', () => {
-    if (running) void stop();
+    if (session) stop();
     else void start();
   });
 
@@ -347,8 +276,10 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
   // Stop the mic if the tab is hidden while listening (covers navigation
   // away / minimize), so the microphone is never held in the background.
   const onVisibility = () => {
-    if (document.visibilityState === 'hidden' && running) void stop(true);
+    if (document.visibilityState === 'hidden') stop(true);
   };
+  const onPageHide = () => stop(true);
+  window.addEventListener('pagehide', onPageHide);
   document.addEventListener('visibilitychange', onVisibility);
 
   marksEl.textContent = ' ';
@@ -357,9 +288,13 @@ export function mountMicMode(options: MicMountOptions): MicModeHandle {
     focusStart() {
       toggle.focus();
     },
+    stop,
     destroy() {
+      text.removeEventListener('input', onEdit);
+      morse.removeEventListener('input', onEdit);
+      window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onVisibility);
-      void stop(true);
+      stop(true);
       shell.remove();
     },
     clear() {

@@ -1,4 +1,6 @@
 ---
+import GuideLayout from '../components/GuideLayout.astro';
+import ReadingHeader from '../components/ReadingHeader.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { lastUpdatedIso } from '../config/pages';
@@ -39,15 +41,14 @@ const link = 'text-accent underline underline-offset-4';
   image="/og/terms.jpg"
   imageAlt="Terms of Use"
 >
-  <article class="grid max-w-3xl gap-8 text-[1.0625rem] leading-7">
-    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Terms of Use' }]} />
-    <header class="grid gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight">Terms of Use</h1>
-      <p class="text-sm text-muted">Last updated: {lastUpdated}</p>
-    </header>
+  <ReadingHeader scene="scroll">
+    <h1 class="text-3xl font-semibold tracking-tight">Terms of Use</h1>
+    <span slot="deck">Last updated: {lastUpdated}</span>
+  </ReadingHeader>
+  <GuideLayout title="Website terms" kind="terms" links={[['section-1','Who we are'],['section-2','What the site is'],['section-3','Use of the tools'],['section-4','Accuracy'],['section-5','The Morse speed study']]}>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Who we are</h2>
+      <h2 id="section-1" class="text-2xl font-semibold tracking-tight">Who we are</h2>
       <p>
         These terms apply to the website translatorcodemorse.com, called {SITE_NAME}, which is published by
         {PUBLISHER_NAME}. The founder is {AUTHOR_NAME}. Contact:
@@ -56,7 +57,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">What the site is</h2>
+      <h2 id="section-2" class="text-2xl font-semibold tracking-tight">What the site is</h2>
       <p>
         {SITE_NAME} is a free set of online tools and reference pages for Morse code. It includes a translator, an audio
         decoder, an image decoder, an American Morse translator, a Morse Code Machine for practice, and pages on the
@@ -65,7 +66,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Use of the tools</h2>
+      <h2 id="section-3" class="text-2xl font-semibold tracking-tight">Use of the tools</h2>
       <p>
         The tools are free to use. Do not rely on them in emergencies, for navigation or safety, or in any situation
         where a wrong result could cause harm. If you are in danger, contact local emergency services.
@@ -73,7 +74,7 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">Accuracy</h2>
+      <h2 id="section-4" class="text-2xl font-semibold tracking-tight">Accuracy</h2>
       <p>
         We try to keep the charts and the tool results correct. If you find a mistake, please tell us at
         <a class={link} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
@@ -81,11 +82,12 @@ const link = 'text-accent underline underline-offset-4';
     </section>
 
     <section class="grid gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">The Morse speed study</h2>
+      <h2 id="section-5" class="text-2xl font-semibold tracking-tight">The Morse speed study</h2>
       <p>
         The aggregate dataset behind the speed statistics page is published on Zenodo (DOI 10.5281/zenodo.24540914) under
         the CC BY 4.0 license.
       </p>
     </section>
-  </article>
+    <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Terms of Use' }]} />
+  </GuideLayout>
 </BaseLayout>
