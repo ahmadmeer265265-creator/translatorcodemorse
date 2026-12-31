@@ -1,3 +1,5 @@
+import { fftInPlace } from './audio-frequency';
+
 export type ToneRun = { type: 'mark' | 'space'; durationMs: number };
 /** A pitch set by hand, and how sharply to listen around it. Without one, every pitch is heard. */
 export type Tuning = { frequencyHz?: number; filterQ?: number };
@@ -20,49 +22,43 @@ const FAINT = 0.3;
 /** A loud tone is forgotten by half every 400 ms, so a weaker sender is heard soon. */
 const FADE = 2 ** (-STEP_MS / 400);
 
-/** A pitch may waver by this many steps of 25 Hz within a mark, as in a whistle. */
-const WAVER = 3;
+const LINES = 512;
+const re = new Float64Array(LINES);
+const im = new Float64Array(LINES);
 
 /**
  * How much of a sound its two strongest pitches hold from start to end: most of
  * a beep, a buzzer or a whistle, but little of a knock, a hiss or a word.
  */
 function pitchShare(sound: Float32Array, sampleRate: number, lowHz: number, highHz: number) {
-  // 16,000 samples a second are plenty here, and a few short looks say enough about a long mark.
-  const every = Math.max(1, Math.round(sampleRate / 16_000));
+  // 8,000 samples a second are plenty here, and a few short looks say enough about a long mark.
+  const every = Math.max(1, Math.round(sampleRate / 8000));
+  const lineHz = sampleRate / every / LINES;
   const size = Math.round((sampleRate / every) * 0.02);
   const looks = Math.floor(sound.length / every / size);
-  const part = new Float32Array(size);
-  const powers: number[][] = [];
+  const low = Math.floor(lowHz / lineHz);
+  const high = Math.min(LINES / 2, Math.ceil(highHz / lineHz) + 1);
+  const powers: Float64Array[] = [];
   let all = 0;
   for (let look = 0; look < looks; look += Math.max(1, Math.floor(looks / 5))) {
+    re.fill(0);
+    im.fill(0);
     for (let i = 0; i < size; i += 1) {
-      let sum = 0;
-      for (let j = 0; j < every; j += 1) sum += sound[(look * size + i) * every + j]!;
-      part[i] = sum;
-      all += sum ** 2;
+      for (let j = 0; j < every; j += 1) re[i]! += sound[(look * size + i) * every + j]!;
+      all += re[i]! ** 2;
     }
-    const power: number[] = [];
-    for (let hz = lowHz; hz <= highHz; hz += 25) {
-      const turn = 2 * Math.cos((2 * Math.PI * hz * every) / sampleRate);
-      let last = 0;
-      let before = 0;
-      for (let i = 0; i < size; i += 1) {
-        const now = part[i]! + turn * last - before;
-        before = last;
-        last = now;
-      }
-      power.push((2 / size) * (last ** 2 + before ** 2 - turn * last * before));
-    }
-    powers.push(power);
+    fftInPlace(re, im);
+    powers.push(re.slice(low, high).map((x, k) => (x ** 2 + im[low + k]! ** 2) * (2 / size)));
   }
   if (all === 0) return 1;
+  // A pitch may waver by 75 Hz within a mark, as in a whistle.
+  const waver = Math.round(75 / lineHz);
   const total = powers[0]!.map((_, k) => powers.reduce((sum, power) => sum + power[k]!, 0));
-  /** The strongest pitch overall, followed through every look. Taken out, so that the next call finds another one. */
+  /** The strongest pitch, followed through every look. Taken out, so that the next call finds another one. */
   const takeStrongest = () => {
     const k = total.indexOf(Math.max(...total));
-    total.fill(0, Math.max(0, k - 2 * WAVER), k + 2 * WAVER + 1);
-    return powers.reduce((sum, power) => sum + Math.max(...power.slice(Math.max(0, k - WAVER), k + WAVER + 1)), 0);
+    total.fill(0, Math.max(0, k - 2 * waver), k + 2 * waver + 1);
+    return powers.reduce((sum, power) => sum + Math.max(...power.subarray(Math.max(0, k - waver), k + waver + 1)), 0);
   };
   return (takeStrongest() + takeStrongest()) / all;
 }
@@ -101,10 +97,10 @@ export function createToneReader(analyser: AnalyserNode, push: (run: ToneRun) =>
     const sound = samples.subarray(Math.max(0, from - first), to - first);
     // After a long stall there may be nothing left to look at.
     if (sound.length < step * 4) return true;
-    if (!hz) return pitchShare(sound, sampleRate, 200, 5000) >= 0.6;
+    if (!hz) return pitchShare(sound, sampleRate, 200, 4000) >= 0.65;
     // The filter copes with other sounds beside the tone, so it may be a smaller part of the whole.
     const near = Math.max(25, hz / q / 2);
-    return pitchShare(sound, sampleRate, hz - near, hz + near) >= 0.35;
+    return pitchShare(sound, sampleRate, hz - near, hz + near) >= 0.4;
   };
 
   const endMark = () => {

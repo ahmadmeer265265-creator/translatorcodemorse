@@ -197,6 +197,22 @@ describe('audio translator page', () => {
     expect(await microphones()).toBe(0);
   }, IN_REAL_TIME);
 
+  it('reads on while the page is touched again and again', async () => {
+    await withMicrophone('... --- ...');
+    await page.click('[data-mic-toggle]');
+    // The drawing waits after every touch. The reading may not.
+    const touches = await page.evaluate(async () => {
+      let count = 0;
+      for (const end = performance.now() + 3200; performance.now() < end; count += 1) {
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        await new Promise((done) => setTimeout(done, 150));
+      }
+      return count;
+    });
+    expect(touches).toBeGreaterThan(10);
+    await expect.poll(text).toBe('SOS');
+  }, IN_REAL_TIME);
+
   it('switches off the settings that the chosen source does not use', async () => {
     await open();
     await page.click('[data-config] summary');

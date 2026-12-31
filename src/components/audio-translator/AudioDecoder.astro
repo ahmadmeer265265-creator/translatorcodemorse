@@ -189,7 +189,7 @@ const D = DECODER_CONFIG_DEFAULTS;
     let stopFilePlayback: (() => void) | null = null;
     let fileBytes: ArrayBuffer | null = null;
     let decodedBuffer: { channels: Float32Array[]; sampleRate: number } | null = null;
-    let specDrawer: { reset: () => void; pushFileSpec: (buf: { channels: Float32Array[]; sampleRate: number }) => void; pushLive: (mags: Float32Array) => void } | null = null;
+    let specDrawer: { reset: () => void; pushFileSpec: (buf: { channels: Float32Array[]; sampleRate: number }) => void; pushLive: (decibels: Float32Array) => void } | null = null;
 
     const readout = $('[data-readout]');
     const screen = $('.scope-screen');
@@ -339,16 +339,19 @@ const D = DECODER_CONFIG_DEFAULTS;
           }
           ctx2d.putImageData(img, 0, 0);
         },
-        pushLive(mags) {
-          const norm = mod.normalizeMagnitudes(mags);
+        // This runs on every picture, so only the lines that are drawn are worked out.
+        pushLive(decibels) {
+          const strength = (db: number) => Math.max(0, (db + 100) / 70);
+          const peak = strength(decibels.reduce((most, db) => Math.max(most, db), -100));
           ctx2d.globalCompositeOperation = 'copy';
           ctx2d.drawImage(canvas, -1, 0);
           ctx2d.globalCompositeOperation = 'source-over';
           ctx2d.clearRect(W - 1, 0, 1, H);
           for (let y = 0; y < H; y += 1) {
-            const bin = Math.floor(((H - 1 - y) / H) * norm.length);
-            const alpha = Math.pow(norm[bin] ?? 0, 0.85);
-            ctx2d.fillStyle = `rgba(174,59,9,${alpha})`;
+            const bin = Math.floor(((H - 1 - y) / H) * decibels.length);
+            const share = peak && strength(decibels[bin]!) / peak;
+            if (!share) continue;
+            ctx2d.fillStyle = `rgba(174,59,9,${(Math.log1p(10 * share) / Math.log1p(10)) ** 0.85})`;
             ctx2d.fillRect(W - 1, y, 1, 1);
           }
         },
@@ -427,11 +430,20 @@ const D = DECODER_CONFIG_DEFAULTS;
         const spec = spectrogram();
 
         let raf = 0;
+        let touched = -Infinity;
+        window.addEventListener('pointerdown', () => (touched = performance.now()), { capture: true, signal: current.signal });
         let level = -1;
         let running = true;
         const threshold = 0.02;
 
-        // This runs on every picture. Write only what has changed, so a tap on Stop does not wait for more.
+        // These run on every picture. Write only what has changed, so a tap on Stop does not wait for more.
+        const showLevel = (peak: number) => {
+          const pct = Math.min(100, Math.round((peak / 0.25) * 100));
+          if (pct === level) return;
+          level = pct;
+          needle.style.transform = 'rotate(' + (pct * 0.68 - 34) + 'deg)';
+          micMeter.setAttribute('aria-valuenow', String(pct));
+        };
         const applyState = () => {
           const snap = decoder.snapshot();
           const marks = snap.marks || ' ';
@@ -443,17 +455,13 @@ const D = DECODER_CONFIG_DEFAULTS;
 
         const tick = () => {
           if (!running) return;
-          analyser.getFloatFrequencyData(freqBuf);
-          spec.pushLive(Float32Array.from(freqBuf, (db) => Math.max(0, (db + 100) / 70)));
           const heard = reader.read(threshold, options);
-          if (heard) {
-            const pct = Math.min(100, Math.round((heard.peak / 0.25) * 100));
-            if (pct !== level) {
-              level = pct;
-              needle.style.transform = 'rotate(' + (pct * 0.68 - 34) + 'deg)';
-              micMeter.setAttribute('aria-valuenow', String(pct));
-            }
-            if (heard.silenceMs > 0) decoder.silence(heard.silenceMs);
+          if (heard && heard.silenceMs > 0) decoder.silence(heard.silenceMs);
+          // A press comes first: just after a finger went down the picture waits, while the reading goes on.
+          if (performance.now() - touched > 250) {
+            analyser.getFloatFrequencyData(freqBuf);
+            spec.pushLive(freqBuf);
+            if (heard) showLevel(heard.peak);
             applyState();
           }
           raf = requestAnimationFrame(tick);
