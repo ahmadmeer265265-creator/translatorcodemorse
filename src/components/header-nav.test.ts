@@ -104,7 +104,10 @@ describe('header nav structure', () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(Header as never);
     const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
-    const links = (part: string) => [...part.matchAll(/<a[^>]*href="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/g)].map(([, href, label]) => [href, label]);
+    // On a phone the second word is hidden from sight only, so it stays part of the link.
+    expect(nav).toContain('<span>Audio<span class="rest"> Tool</span></span>');
+    expect(nav).toContain('<span>SOS<span class="rest"> Article</span></span>');
+    const links = (part: string) => [...part.replace(/<\/?span[^>]*>/g, '').matchAll(/<a[^>]*href="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/g)].map(([, href, label]) => [href, label]);
     const [bar, more] = nav.split('<details') as [string, string];
     expect(links(bar)).toEqual([
       ['/', 'Home'],
@@ -217,6 +220,57 @@ describe('header nav layout and dark borders', () => {
       };
     });
     expect(seen).toEqual({ left: true, right: true, bottom: true, scrolls: false, gap: true, cut: [], low: 0 });
+    await page.close();
+  });
+
+  it.each([320, 360, 390, 430])('fits a phone of %i px with short names, and wraps when the text is enlarged', async (width) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    for (const scale of [1, 1.5, 2]) {
+      await page.goto(`${server.url}/morse-code-audio-translator/`, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      const bar = await page.evaluate((scale) => {
+        const parts = [...document.querySelectorAll<HTMLElement>('#trip .links > a, #trip .more summary')];
+        const text = (part: HTMLElement) => (part.tagName === 'SUMMARY' ? getComputedStyle(part, '::before') : getComputedStyle(part)).fontSize;
+        const sizes = parts.map(text);
+        if (scale > 1) {
+          // What "larger text" does on a phone: every size of text times the same number.
+          const style = document.createElement('style');
+          const logo = parseFloat(getComputedStyle(document.querySelector('#trip .logo')!).fontSize);
+          style.textContent = `#trip .logo { font-size: ${logo * scale}px !important } #trip .links > a, #trip .more summary::before { font-size: ${parseFloat(sizes[0]!) * scale}px !important }`;
+          document.head.append(style);
+        }
+        const boxes = parts.map((part) => part.getBoundingClientRect());
+        return {
+          sizes: [...new Set(sizes)],
+          shown: parts.map((part) => (part.tagName === 'SUMMARY' ? part.dataset.label : (part.querySelector('span') ?? part).firstChild!.textContent!.trim())),
+          rest: [...document.querySelectorAll('#trip .rest')].map((word) => Math.round(word.getBoundingClientRect().width)),
+          low: boxes.filter((box) => box.height < 44).length,
+          outside: boxes.filter((box) => box.left < 0 || box.right > innerWidth).length,
+          overlaps: boxes.filter((box, i) => boxes.some((other, j) => j > i && box.left < other.right - 1 && other.left < box.right - 1 && box.top < other.bottom - 1 && other.top < box.bottom - 1)).length,
+          rows: new Set(boxes.map((box) => Math.round(box.top))).size,
+          height: Math.round(document.querySelector('#trip section')!.getBoundingClientRect().height),
+          sideways: document.documentElement.scrollWidth - innerWidth,
+        };
+      }, scale);
+      expect(bar, `text × ${scale}`).toMatchObject({ shown: ['Home', 'Audio', 'SOS', 'Alphabet', 'More'], rest: [1, 1], low: 0, outside: 0, overlaps: 0, sideways: 0 });
+      expect(bar.sizes).toEqual([width < 340 ? '12.5px' : '13.5px']);
+      if (scale === 1) expect(bar).toMatchObject({ rows: 1, height: 96 });
+    }
+    for (const name of ['Home', 'Audio Tool', 'SOS Article', 'Alphabet']) expect(await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true }).count()).toBe(1);
+    // The menu hangs from the lower edge of the bar, also when that has two rows.
+    await page.tap('#trip .more summary');
+    const [bar, menu] = await page.evaluate(() => [document.querySelector('#trip .links')!, document.querySelector('#trip .directory')!].map((part) => part.getBoundingClientRect().toJSON()));
+    expect(Math.abs(menu.top - bar.bottom)).toBeLessThan(2);
+    expect(menu.left).toBeGreaterThanOrEqual(0);
+    expect(menu.right).toBeLessThanOrEqual(width);
+    await page.close();
+  });
+
+  it('keeps the full names on wider screens', async () => {
+    const page = await browser.newPage({ viewport: { width: 761, height: 800 } });
+    await page.goto(`${server.url}/`, { waitUntil: 'load' });
+    expect(await page.locator('#trip .links > a').allInnerTexts()).toEqual(['Home', 'Audio Tool', 'SOS Article', 'Alphabet']);
+    expect(await page.locator('#trip .rest').first().evaluate((word) => word.getBoundingClientRect().width)).toBeGreaterThan(20);
     await page.close();
   });
 

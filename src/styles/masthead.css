@@ -439,7 +439,7 @@ html[data-edition] body.font-sans {
   }
   #trip .more summary::before,
   #trip .links > a {
-    font-size: clamp(11.5px, 3.33vw, 14px);
+    font-size: 13.5px;
   }
   #trip .more summary {
     gap: 4px;
@@ -487,12 +487,37 @@ html[data-edition] body.font-sans {
     padding-left: 8px;
   }
 }
-@media (max-width: 350px) {
-  #trip .more summary::after {
-    display: none;
+@media (max-width: 760px) {
+  /* "Audio Tool" and "SOS Article" show their first word. The rest is still there to be read out. */
+  #trip .links .rest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
+  /* Enlarged text makes the bar taller: the name breaks and the links go on in a second row. */
+  #trip section {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(52px, auto) auto;
+    height: auto;
+  }
+  #trip .logo {
+    white-space: normal;
+  }
+  #trip .links {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  #trip .links > :is(a, .more) {
+    height: auto;
+    min-height: 44px;
+  }
+}
+@media (max-width: 340px) {
+  #trip .more summary::before,
   #trip .links > a {
-    padding-inline: 0;
+    font-size: 12.5px;
   }
 }
 .morse-letter {
