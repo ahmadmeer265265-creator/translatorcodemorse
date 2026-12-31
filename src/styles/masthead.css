@@ -439,6 +439,28 @@ html[data-edition] body.font-sans {
 .morse-letter {
   white-space: nowrap;
 }
+
+/* A few dots and dashes as ornament, see MorseMark.astro. */
+.morse-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+}
+.morse-mark i {
+  width: 4px;
+  height: 4px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.morse-mark .dah {
+  width: 12px;
+}
+.morse-mark b {
+  width: 6px;
+}
+
 /*
  * Drawn small, touched large: compact controls answer to at least 44px without changing their look.
  * :where() keeps this rule weak, so a control with a place of its own (such as Swap) stays there.
