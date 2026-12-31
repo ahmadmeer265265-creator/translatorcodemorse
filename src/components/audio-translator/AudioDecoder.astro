@@ -98,15 +98,15 @@ const D = DECODER_CONFIG_DEFAULTS;
           </label>
           <label class="grid min-h-11 content-center gap-1">
             <span class="font-medium">Filter Q</span>
-            <input class={numInput} type="number" min={L.filterQ.min} max={L.filterQ.max} step="1" value={D.filterQ} data-cfg-q />
+            <input class={numInput} type="number" min={L.filterQ.min} max={L.filterQ.max} step="1" value={D.filterQ} data-cfg-q disabled={D.automaticFrequencyTracking} />
           </label>
           <label class="grid min-h-11 content-center gap-1">
-            <span class="font-medium">Vol dB Min</span>
-            <input class={numInput} type="number" min={L.volumeDb.min} max={L.volumeDb.max} step="1" placeholder="Auto" data-cfg-volmin />
+            <span class="font-medium">Vol dB Min <small>File only</small></span>
+            <input class={numInput} type="number" min={L.volumeDb.min} max={L.volumeDb.max} step="1" placeholder="Auto" data-cfg-volmin disabled />
           </label>
           <label class="grid min-h-11 content-center gap-1">
-            <span class="font-medium">Vol dB Max</span>
-            <input class={numInput} type="number" min={L.volumeDb.min} max={L.volumeDb.max} step="1" placeholder="Auto" data-cfg-volmax />
+            <span class="font-medium">Vol dB Max <small>File only</small></span>
+            <input class={numInput} type="number" min={L.volumeDb.min} max={L.volumeDb.max} step="1" placeholder="Auto" data-cfg-volmax disabled />
           </label>
         </div>
         <label class="toggle-row">
@@ -173,10 +173,13 @@ const D = DECODER_CONFIG_DEFAULTS;
     const canvas = $<HTMLCanvasElement>('[data-spectrogram]');
     const aft = $<HTMLInputElement>('[data-cfg-aft]');
     const freqInput = $<HTMLInputElement>('[data-cfg-freq]');
+    const qInput = $<HTMLInputElement>('[data-cfg-q]');
 
     let uiState: DecoderUiState = 'idle';
     let source: 'mic' | 'file' = 'mic';
     let stopMic: (() => void) | null = null;
+    /** Takes a setting that was changed while listening. */
+    let retune: (() => void) | null = null;
     let stopFilePlayback: (() => void) | null = null;
     let fileBytes: ArrayBuffer | null = null;
     let decodedBuffer: { channels: Float32Array[]; sampleRate: number } | null = null;
@@ -217,9 +220,19 @@ const D = DECODER_CONFIG_DEFAULTS;
       return Number.isFinite(n) ? n : undefined;
     }
 
-    aft.addEventListener('change', () => {
-      const enabled = frequencyInputEnabled({ ...config(), automaticFrequencyTracking: aft.checked });
-      freqInput.disabled = !enabled;
+    /** A setting that the chosen source does not use is switched off. */
+    const showSettings = () => {
+      freqInput.disabled = !frequencyInputEnabled(config());
+      // The microphone filters around a pitch set by hand, a file also around the one found in it.
+      qInput.disabled = source === 'mic' && freqInput.disabled;
+      root.querySelectorAll<HTMLInputElement>('[data-cfg-volmin], [data-cfg-volmax]').forEach((input) => {
+        input.disabled = source === 'mic';
+      });
+    };
+    showSettings();
+    $('[data-config]').addEventListener('change', () => {
+      showSettings();
+      retune?.();
     });
 
     root.querySelectorAll<HTMLInputElement>('[data-source]').forEach((radio) => {
@@ -233,6 +246,7 @@ const D = DECODER_CONFIG_DEFAULTS;
           panels[key].setAttribute('aria-hidden', on ? 'false' : 'true');
         }
         stopAll();
+        showSettings();
       };
       radio.addEventListener('change', show);
       // Picked before this script arrived, or put back by the browser.
@@ -306,7 +320,7 @@ const D = DECODER_CONFIG_DEFAULTS;
         needle.style.transform = 'rotate(-34deg)';
         micMeter.setAttribute('aria-valuenow', '0');
         setState(output.value.length > 0 ? 'result' : 'idle');
-        stopMic = null;
+        stopMic = retune = null;
       };
       stopMic = release;
       try {
@@ -315,11 +329,26 @@ const D = DECODER_CONFIG_DEFAULTS;
         stream.getAudioTracks()[0]?.addEventListener('ended', () => {
           if (!current.signal.aborted) stopMic?.();
         }, { once: true });
-        const cfg = config();
-        const decoder = createMicDecoder({
-          lockUnitMs: cfg.wpmRate && cfg.wpmRate > 0 ? 1200 / cfg.wpmRate : undefined,
-          gapModel: cfg.wpmRate && cfg.wpmRate > 0 ? gapModelFor(cfg.wpmRate, cfg.farnsworthWpm) : undefined,
-        });
+        let options = configToDecodeOptions(config());
+        const newDecoder = () => {
+          const { wpmRate, farnsworthWpm } = options;
+          return createMicDecoder({
+            lockUnitMs: wpmRate && 1200 / wpmRate,
+            gapModel: wpmRate ? gapModelFor(wpmRate, farnsworthWpm) : undefined,
+          });
+        };
+        let decoder = newDecoder();
+        /** What was read before the speed was changed. */
+        let earlier = '';
+        // The pitch counts from the next tone, a new speed from the next letter. The text so far stays.
+        retune = () => {
+          const { wpmRate, farnsworthWpm } = options;
+          options = configToDecodeOptions(config());
+          if (options.wpmRate === wpmRate && options.farnsworthWpm === farnsworthWpm) return;
+          const text = (earlier + decoder.flush().text).trimEnd();
+          earlier = text && `${text} `;
+          decoder = newDecoder();
+        };
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 2048;
         const levels = ctx.createAnalyser();
@@ -340,15 +369,16 @@ const D = DECODER_CONFIG_DEFAULTS;
           const snap = decoder.snapshot();
           const marks = snap.marks || ' ';
           if (marksEl.textContent !== marks) marksEl.textContent = marks;
-          if (output.value !== snap.text) output.value = snap.text;
-          if (snap.text.length > 0 && uiState === 'listening') setState('decoding');
+          const text = earlier + snap.text;
+          if (output.value !== text) output.value = text;
+          if (text.length > 0 && uiState === 'listening') setState('decoding');
         };
 
         const tick = () => {
           if (!running) return;
           analyser.getFloatFrequencyData(freqBuf);
           spec.pushLive(Float32Array.from(freqBuf, (db) => Math.max(0, (db + 100) / 70)));
-          const heard = reader.read(threshold);
+          const heard = reader.read(threshold, options);
           if (heard) {
             const pct = Math.min(100, Math.round((heard.peak / 0.25) * 100));
             if (pct !== level) {
@@ -368,6 +398,8 @@ const D = DECODER_CONFIG_DEFAULTS;
         setState('listening');
 
         stopMic = () => {
+          // The microphone goes off first, whatever is left to do on the page.
+          current.abort();
           running = false;
           cancelAnimationFrame(raf);
           decoder.flush();

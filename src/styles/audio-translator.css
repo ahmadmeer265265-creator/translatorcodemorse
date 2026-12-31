@@ -336,3 +336,6 @@
 #main .receiver [data-panel="file"]{min-height:172px}
 #main .receiver [data-panel="file"].at-panel--inactive{min-height:0}
 @media(max-width:760px){#main .receiver [data-panel="file"]{min-height:142px}}
+/* A setting that the chosen source does not use looks switched off. */
+#main .receiver [data-config] input:disabled{opacity:.5}
+#main .receiver [data-config] small{color:var(--sub);white-space:nowrap}
