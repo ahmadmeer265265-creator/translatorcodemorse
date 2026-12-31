@@ -1,0 +1,169 @@
+/* Related pages: the tools as small trade cards, everything else as an index below them. */
+#main .related ul {
+  --plate: color-mix(in srgb, #ec9d55 13%, var(--card));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 14.5px/1.5 DM, Arial, sans-serif;
+  color: var(--sub);
+}
+#main .related li {
+  position: relative;
+}
+#main .related li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+#main .related :is(li p, li span) {
+  display: block;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-wrap: pretty;
+}
+/* The colon or dash of the sentence stays for screen readers. The line below then starts with a capital. */
+#main .related li i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+}
+#main .related li span::first-letter {
+  text-transform: uppercase;
+}
+/* The whole card or line answers, the link stays the name of the page. */
+#main .related li a {
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#main .related li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+#main .related li a:focus-visible {
+  outline: 0;
+}
+#main .related li a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#main .related .tool-cards {
+  gap: 14px;
+}
+#main .related .tool-cards li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: center;
+  min-height: 108px;
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--plate) 115px, var(--rim) 115px 116px, var(--card) 0);
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+#main .related .tool-cards img {
+  justify-self: center;
+  width: 92px;
+  height: 66px;
+  transition: transform 0.22s ease-out;
+}
+#main .related .tool-cards div {
+  padding: 13px 16px 14px;
+}
+#main .related .tool-cards a {
+  display: block;
+  color: var(--accent);
+  font: 600 19px/1.2 News, 'News wait', Georgia, serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+#main .related .tool-cards a:not(:only-child) {
+  margin-bottom: 5px;
+}
+
+#main .related .guide-index {
+  gap: 0 26px;
+}
+#main .related .guide-index li {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 26px 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+#main .related .guide-index li::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: calc(50% - 4px);
+  width: 7px;
+  height: 7px;
+  border: solid var(--accent);
+  border-width: 1.6px 1.6px 0 0;
+  transform: rotate(45deg);
+  transition: right 0.16s;
+}
+#main .related .guide-index a {
+  color: var(--ink);
+  font: 600 15.5px/1.4 DM, Arial, sans-serif;
+}
+
+@media (hover: hover) {
+  #main .related .tool-cards li:hover {
+    border-color: var(--accent);
+    box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  #main .related .guide-index li:hover a {
+    color: var(--accent);
+  }
+  #main .related .guide-index li:hover::after {
+    right: 1px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #main .related .tool-cards li:hover img {
+    transform: translateY(-2px) scale(1.05);
+  }
+}
+/* Touch: the card gives an answer while the finger is down. */
+#main .related .tool-cards li:active {
+  border-color: var(--accent);
+  background: var(--plate);
+}
+#main .related .guide-index li:active a {
+  color: var(--accent);
+}
+
+@media (max-width: 620px) {
+  #main .related .tool-cards {
+    gap: 10px;
+  }
+  #main .related .tool-cards li {
+    grid-template-columns: 100px minmax(0, 1fr);
+    min-height: 92px;
+    background: linear-gradient(90deg, var(--plate) 99px, var(--rim) 99px 100px, var(--card) 0);
+  }
+  #main .related .tool-cards img {
+    width: 82px;
+    height: 59px;
+  }
+  #main .related .tool-cards div {
+    padding: 11px 13px 12px;
+  }
+  #main .related .tool-cards a {
+    font-size: 18px;
+  }
+}
+@media print {
+  #main .related .tool-cards li {
+    background: none;
+  }
+}

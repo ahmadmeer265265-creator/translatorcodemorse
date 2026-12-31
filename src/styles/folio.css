@@ -102,18 +102,6 @@ html:not(.js) :is(.folio-sample,.folio-touch) { display: none; }
 #main article h3 { font-size: clamp(1.22rem,2vw,1.55rem); }
 #main article a { text-underline-offset: .22em; }
 #main article :is(details,pre) { background: var(--surface); }
-#main article section:has(> ul.grid a.inline-flex) > ul.grid {
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,305px),1fr));
-  gap: 10px;
-}
-#main article section:has(> ul.grid a.inline-flex) li:has(>a.inline-flex) {
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 5px 16px;
-  background: var(--surface);
-}
-#main article section:has(> ul.grid a.inline-flex) a { font-weight: 600; text-decoration: none; }
-#main article section:has(> ul.grid a.inline-flex) a:hover { text-decoration: underline; }
 #main > .folio[data-variant="info"] { border-bottom: 1px solid var(--line); }
 #main .speed-head { text-align: left; }
 #main .speed-head .speed-dek { margin-block: 10px; }

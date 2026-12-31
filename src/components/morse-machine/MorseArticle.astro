@@ -1,5 +1,6 @@
 ---
 import GuideLayout from '../GuideLayout.astro';
+import RelatedPages from '../RelatedPages.astro';
 import { Image } from 'astro:assets';
 import featuredImage from '../../assets/brand/morse-machine-featured.webp';
 import { MACHINE_OG_IMAGE_ALT } from '../../lib/morse-machine-ui';
@@ -700,41 +701,55 @@ const tdClass = 'border-b border-line px-3 py-2 align-top';
     />
   </figure>
 
-  <section class="cv grid gap-3">
-    <h2 class={h2}>Related Tools</h2>
-    <p>If Morse code has caught your interest, a few other tools on this site build on what you've practiced here:</p>
-    <ul class="grid list-disc gap-2 pl-5">
-      <li>
-        <a class={link} href="/">Morse Code Translator</a>: convert any text to Morse code or decode Morse back to text
-      </li>
-      <li>
-        <a class={link} href="/morse-code-audio-translator/">Morse Code Audio Translator</a>: decode Morse from a
-        microphone or an uploaded audio file
-      </li>
-      <li>
-        <a class={link} href="/american-morse-code-translator/">American Morse Code Translator</a>: the original
-        railroad-era code, different from the International Morse used on this page
-      </li>
-      <li>
-        <a class={link} href="/sos-in-morse-code/">SOS in Morse Code</a>: how the famous distress signal is sent and
-        where it came from
-      </li>
-      <li>
-        <a class={link} href="/morse-code-alphabet/">Morse Code Alphabet Chart</a>: the complete reference for every
-        letter, number, and symbol
-      </li>
-      <li>
-        <a class={link} href="/i-love-you-in-morse-code/">I Love You in Morse Code</a>: the phrase letter by letter, plus
-        ILY, 143, and how to send it
-      </li>
-      <li>
-        <a class={link} href="/yes-in-morse-code/">Yes in Morse Code</a>: the pattern for yes, the American Morse
-        version, and the telegraph shortcut C
-      </li>
-      <li>
-        <a class={link} href="/how-morse-code-works/">How Morse Code Works</a>: timing, the alphabet, and why the code
-        still works
-      </li>
-    </ul>
-  </section>
+  <RelatedPages
+    heading="Related Tools"
+    class="cv"
+    joint=": "
+    links={[
+      {
+        href: '/',
+        label: 'Morse Code Translator',
+        description: 'convert any text to Morse code or decode Morse back to text',
+      },
+      {
+        href: '/morse-code-audio-translator/',
+        label: 'Morse Code Audio Translator',
+        description: 'decode Morse from a microphone or an uploaded audio file',
+      },
+      {
+        href: '/american-morse-code-translator/',
+        label: 'American Morse Code Translator',
+        description: 'the original railroad-era code, different from the International Morse used on this page',
+      },
+      {
+        href: '/sos-in-morse-code/',
+        label: 'SOS in Morse Code',
+        description: 'how the famous distress signal is sent and where it came from',
+      },
+      {
+        href: '/morse-code-alphabet/',
+        label: 'Morse Code Alphabet Chart',
+        description: 'the complete reference for every letter, number, and symbol',
+      },
+      {
+        href: '/i-love-you-in-morse-code/',
+        label: 'I Love You in Morse Code',
+        description: 'the phrase letter by letter, plus ILY, 143, and how to send it',
+      },
+      {
+        href: '/yes-in-morse-code/',
+        label: 'Yes in Morse Code',
+        description: 'the pattern for yes, the American Morse version, and the telegraph shortcut C',
+      },
+      {
+        href: '/how-morse-code-works/',
+        label: 'How Morse Code Works',
+        description: 'timing, the alphabet, and why the code still works',
+      },
+    ]}
+  >
+    <p>
+      If Morse code has caught your interest, a few other tools on this site build on what you've practiced here:
+    </p>
+  </RelatedPages>
 </GuideLayout>

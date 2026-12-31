@@ -1,24 +1,52 @@
 ---
+import camera from '../assets/marks/camera.svg?url&no-inline';
+import key from '../assets/marks/key.svg?url&no-inline';
+import radio from '../assets/marks/radio.svg?url&no-inline';
+import rail from '../assets/marks/rail.svg?url&no-inline';
+import sounder from '../assets/marks/sounder.svg?url&no-inline';
+import '../styles/related.css';
+
 interface Props {
   heading?: string;
+  id?: string;
+  class?: string;
   links: { href: string; label: string; description?: string }[];
+  /** Where link and description are one sentence: what stands between them. It is read aloud, but not drawn. */
+  joint?: string;
 }
 
-const { links, heading = 'Related pages' } = Astro.props;
+/** The tools, each with a small print of the drawing on its own page. Every other link goes into the index below. */
+const drawings: Record<string, string> = {
+  '/': key,
+  '/morse-code-audio-translator/': radio,
+  '/morse-code-image-translator/': camera,
+  '/american-morse-code-translator/': rail,
+  '/morse-code-machine/': sounder,
+};
+
+const { links, heading = 'Related pages', id, class: extra, joint } = Astro.props;
+const lists = [
+  { name: 'tool-cards', links: links.filter(({ href }) => drawings[href]) },
+  { name: 'guide-index', links: links.filter(({ href }) => !drawings[href]) },
+].filter((list) => list.links.length);
 ---
 
-<section class="grid gap-3">
-  <h2 class="text-2xl font-semibold tracking-tight">{heading}</h2>
-  <ul class="grid gap-1">
-    {
-      links.map((link) => (
-        <li class={link.description ? 'grid gap-0.5' : undefined}>
-          <a class="inline-flex min-h-11 items-center text-accent underline underline-offset-4" href={link.href}>
-            {link.label}
-          </a>
-          {link.description ? <p class="text-sm text-muted">{link.description}</p> : null}
-        </li>
-      ))
-    }
-  </ul>
+<section class:list={['related grid gap-3', extra]}>
+  <h2 id={id}>{heading}</h2>
+  <slot />
+  {
+    lists.map((list) => (
+      <ul class={list.name}>
+        {list.links.map(({ href, label, description }) => (
+          <li>
+            {drawings[href] && <img src={drawings[href]} width="92" height="66" alt="" loading="lazy" decoding="async" />}
+            <div>
+              <a href={href}>{label}</a>{joint && <><i>{joint}</i><span>{description}</span></>}
+              {!joint && description && <p>{description}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    ))
+  }
 </section>

@@ -54,6 +54,6 @@ describe('homepage More Morse tools block', () => {
     const machineArticle = readFileSync(resolve('src/components/morse-machine/MorseArticle.astro'), 'utf8');
     const relatedAt = machineArticle.indexOf('Related Tools');
     expect(relatedAt).toBeGreaterThan(-1);
-    expect(machineArticle.slice(relatedAt)).not.toContain('href="/morse-code-machine/"');
+    expect(machineArticle.slice(relatedAt)).not.toMatch(/href(="|: ')\/morse-code-machine\//);
   });
 });

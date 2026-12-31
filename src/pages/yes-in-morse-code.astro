@@ -1,5 +1,6 @@
 ---
 import GuideLayout from '../components/GuideLayout.astro';
+import RelatedPages from '../components/RelatedPages.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/yes-in-morse-code-featured-dark.webp';
 import featuredLight from '../assets/brand/yes-in-morse-code-featured.webp';
@@ -289,38 +290,57 @@ if (webPage) webPage.image = imageUrl;
 
     <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
 
-    <section class="grid gap-3">
-      <h2 id="section-12" class={h2}>Related Tools</h2>
+    <RelatedPages
+      heading="Related Tools"
+      id="section-12"
+      joint=": "
+      links={[
+        {
+          href: '/',
+          label: 'Morse Code Translator',
+          description: 'convert "yes," or any other word, to Morse code and back, with full audio playback',
+        },
+        {
+          href: '/morse-code-audio-translator/',
+          label: 'Morse Code Audio Translator',
+          description: 'decode Morse from a microphone or an uploaded audio file',
+        },
+        {
+          href: '/american-morse-code-translator/',
+          label: 'American Morse Code Translator',
+          description: 'the older railroad-era code, where "yes" is spelled differently from the modern standard',
+        },
+        {
+          href: '/morse-code-machine/',
+          label: 'Morse Code Machine',
+          description: 'practice sending "yes" yourself with a key, paddle, or keyboard, or test your ear in Listen and Guess mode',
+        },
+        {
+          href: '/morse-code-alphabet/',
+          label: 'Morse Code Alphabet Chart',
+          description: 'the complete reference for every letter, number, and symbol',
+        },
+        {
+          href: '/sos-in-morse-code/',
+          label: 'SOS in Morse Code',
+          description: 'the most famous distress signal, and how it compares to everyday words like "yes"',
+        },
+        {
+          href: '/i-love-you-in-morse-code/',
+          label: 'I Love You in Morse Code',
+          description: 'another short, popular phrase broken down letter by letter',
+        },
+        {
+          href: '/how-morse-code-works/',
+          label: 'How Morse Code Works',
+          description: 'timing, the alphabet, and the full rules behind every pattern in this article',
+        },
+      ]}
+    >
       <p>
         If "yes" has caught your interest, a few other tools and pages on this site build on what you've practiced here:
       </p>
-      <ul class="grid list-disc gap-2 pl-5">
-        <li>
-          <a class={link} href="/">Morse Code Translator</a>: convert "yes," or any other word, to Morse code and back, with full audio playback
-        </li>
-        <li>
-          <a class={link} href="/morse-code-audio-translator/">Morse Code Audio Translator</a>: decode Morse from a microphone or an uploaded audio file
-        </li>
-        <li>
-          <a class={link} href="/american-morse-code-translator/">American Morse Code Translator</a>: the older railroad-era code, where "yes" is spelled differently from the modern standard
-        </li>
-        <li>
-          <a class={link} href="/morse-code-machine/">Morse Code Machine</a>: practice sending "yes" yourself with a key, paddle, or keyboard, or test your ear in Listen and Guess mode
-        </li>
-        <li>
-          <a class={link} href="/morse-code-alphabet/">Morse Code Alphabet Chart</a>: the complete reference for every letter, number, and symbol
-        </li>
-        <li>
-          <a class={link} href="/sos-in-morse-code/">SOS in Morse Code</a>: the most famous distress signal, and how it compares to everyday words like "yes"
-        </li>
-        <li>
-          <a class={link} href="/i-love-you-in-morse-code/">I Love You in Morse Code</a>: another short, popular phrase broken down letter by letter
-        </li>
-        <li>
-          <a class={link} href="/how-morse-code-works/">How Morse Code Works</a>: timing, the alphabet, and the full rules behind every pattern in this article
-        </li>
-      </ul>
-    </section>
+    </RelatedPages>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'Yes in Morse Code' }]} />
   </GuideLayout>
 </BaseLayout>

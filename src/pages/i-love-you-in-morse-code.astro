@@ -1,5 +1,6 @@
 ---
 import GuideLayout from '../components/GuideLayout.astro';
+import RelatedPages from '../components/RelatedPages.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/i-love-you-in-morse-code-featured-dark.webp';
 import featuredLight from '../assets/brand/i-love-you-in-morse-code-featured.webp';
@@ -523,43 +524,52 @@ if (webPage) webPage.image = imageUrl;
 
     <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
 
-    <section class="grid gap-3">
-      <h2 id="section-10" class={h2}>Related Tools</h2>
+    <RelatedPages
+      heading="Related Tools"
+      id="section-10"
+      joint=" — "
+      links={[
+        {
+          href: '/',
+          label: 'Morse Code Translator',
+          description: 'the full text-to-Morse and Morse-to-text converter this page’s “I love you” box is built on, for any other word or phrase.',
+        },
+        {
+          href: '/morse-code-machine/',
+          label: 'Morse Code Machine',
+          description: 'a real tap key and iambic paddle for practicing how to send phrases like this one by hand, with adjustable speed and sidetone.',
+        },
+        {
+          href: '/morse-code-audio-translator/',
+          label: 'Morse Code Audio Translator',
+          description: 'decode Morse you hear (or record someone sending it back to you) straight from a microphone or an uploaded file.',
+        },
+        {
+          href: '/morse-code-alphabet/',
+          label: 'Morse Code Alphabet Chart',
+          description: 'the full A-Z and 0-9 reference, including the exact letter and number spacing covered in this article.',
+        },
+        {
+          href: '/morse-code-numbers/',
+          label: 'Morse Code Numbers',
+          description: 'the full 0-9 reference, including the exact zero-vs-O distinction covered in this article.',
+        },
+        {
+          href: '/sos-in-morse-code/',
+          label: 'SOS in Morse Code',
+          description: 'the other three letters everyone already half-knows, and the real history behind them.',
+        },
+        {
+          href: '/yes-in-morse-code/',
+          label: 'Yes in Morse Code',
+          description: 'the pattern for yes, plus American Morse and the telegraph shortcut C.',
+        },
+      ]}
+    >
       <p>
-        This page covers one phrase in depth, but the dots and dashes behind it work the same way for anything else you
-        want to say. A few places to go next:
+        This page covers one phrase in depth, but the dots and dashes behind it work the same way for anything else you want to say. A few places to go next:
       </p>
-      <ul class="grid list-disc gap-2 pl-5">
-        <li>
-          <a class={link} href="/">Morse Code Translator</a> — the full text-to-Morse and Morse-to-text converter this
-          page’s “I love you” box is built on, for any other word or phrase.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-machine/">Morse Code Machine</a> — a real tap key and iambic paddle for
-          practicing how to send phrases like this one by hand, with adjustable speed and sidetone.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-audio-translator/">Morse Code Audio Translator</a> — decode Morse you hear (or
-          record someone sending it back to you) straight from a microphone or an uploaded file.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-alphabet/">Morse Code Alphabet Chart</a> — the full A-Z and 0-9 reference,
-          including the exact letter and number spacing covered in this article.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-numbers/">Morse Code Numbers</a> — the full 0-9 reference, including the exact
-          zero-vs-O distinction covered in this article.
-        </li>
-        <li>
-          <a class={link} href="/sos-in-morse-code/">SOS in Morse Code</a> — the other three letters everyone already
-          half-knows, and the real history behind them.
-        </li>
-        <li>
-          <a class={link} href="/yes-in-morse-code/">Yes in Morse Code</a> — the pattern for yes, plus American Morse and
-          the telegraph shortcut C.
-        </li>
-      </ul>
-    </section>
+    </RelatedPages>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'I Love You in Morse Code' }]} />
   </GuideLayout>
 </BaseLayout>

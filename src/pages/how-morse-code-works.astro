@@ -1,5 +1,6 @@
 ---
 import GuideLayout from '../components/GuideLayout.astro';
+import RelatedPages from '../components/RelatedPages.astro';
 import ReadingHeader from '../components/ReadingHeader.astro';
 import featuredDark from '../assets/brand/how-morse-code-works-featured-dark.webp';
 import featuredLight from '../assets/brand/how-morse-code-works-featured.webp';
@@ -519,47 +520,57 @@ if (webPage) webPage.image = imageUrl;
 
     <ThemeSwapImage light={featuredLight} dark={featuredDark} altLight={imageAlt} altDark={imageAltDark} />
 
-    <section class="grid gap-3">
-      <h2 id="section-12" class={h2}>Related Tools</h2>
+    <RelatedPages
+      heading="Related Tools"
+      id="section-12"
+      joint=" — "
+      links={[
+        {
+          href: '/',
+          label: 'Morse Code Translator',
+          description: 'the main text-to-Morse and Morse-to-text converter, for turning any of the rules on this page into a real message.',
+        },
+        {
+          href: '/morse-code-audio-translator/',
+          label: 'Morse Code Audio Translator',
+          description: 'decode real Morse you hear or record, straight from a microphone or an uploaded file.',
+        },
+        {
+          href: '/american-morse-code-translator/',
+          label: 'American Morse Code Translator',
+          description: 'the original, more complex code covered in this page’s history and comparison sections.',
+        },
+        {
+          href: '/morse-code-machine/',
+          label: 'Morse Code Machine',
+          description: 'a real tap key and practice modes built for learning by ear, the method this page recommends.',
+        },
+        {
+          href: '/morse-code-alphabet/',
+          label: 'Morse Code Alphabet Chart',
+          description: 'the full A–Z reference, including every letter only briefly shown on this page.',
+        },
+        {
+          href: '/morse-code-numbers/',
+          label: 'Morse Code Numbers',
+          description: 'the full 0–9 reference and the digit rule explained in this page’s alphabet section.',
+        },
+        {
+          href: '/sos-in-morse-code/',
+          label: 'SOS in Morse Code',
+          description: 'a deep dive into the three letters everyone already half-knows.',
+        },
+        {
+          href: '/yes-in-morse-code/',
+          label: 'Yes in Morse Code',
+          description: 'the pattern for yes, including American Morse and the letter C shortcut.',
+        },
+      ]}
+    >
       <p>
-        This page explains the mechanics behind every tool on this site, but the dots and dashes themselves work the
-        same way no matter which one you’re using. A few places to put this into practice:
+        This page explains the mechanics behind every tool on this site, but the dots and dashes themselves work the same way no matter which one you’re using. A few places to put this into practice:
       </p>
-      <ul class="grid list-disc gap-2 pl-5">
-        <li>
-          <a class={link} href="/">Morse Code Translator</a> — the main text-to-Morse and Morse-to-text converter, for
-          turning any of the rules on this page into a real message.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-audio-translator/">Morse Code Audio Translator</a> — decode real Morse you
-          hear or record, straight from a microphone or an uploaded file.
-        </li>
-        <li>
-          <a class={link} href="/american-morse-code-translator/">American Morse Code Translator</a> — the original,
-          more complex code covered in this page’s history and comparison sections.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-machine/">Morse Code Machine</a> — a real tap key and practice modes built
-          for learning by ear, the method this page recommends.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-alphabet/">Morse Code Alphabet Chart</a> — the full A–Z reference, including
-          every letter only briefly shown on this page.
-        </li>
-        <li>
-          <a class={link} href="/morse-code-numbers/">Morse Code Numbers</a> — the full 0–9 reference and the digit rule
-          explained in this page’s alphabet section.
-        </li>
-        <li>
-          <a class={link} href="/sos-in-morse-code/">SOS in Morse Code</a> — a deep dive into the three letters everyone
-          already half-knows.
-        </li>
-        <li>
-          <a class={link} href="/yes-in-morse-code/">Yes in Morse Code</a> — the pattern for yes, including American Morse
-          and the letter C shortcut.
-        </li>
-      </ul>
-    </section>
+    </RelatedPages>
     <Breadcrumb items={[{ href: '/', label: 'Home' }, { label: 'How Morse Code Works' }]} />
   </GuideLayout>
 </BaseLayout>
