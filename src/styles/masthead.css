@@ -36,7 +36,8 @@
 }
 
 html:root[data-edition],
-#trip {
+#trip,
+.site-footer {
   --canvas: var(--paper);
   --paper: #faf7f0;
   --card: #fffefa;
@@ -58,7 +59,8 @@ html:root[data-edition],
   color-scheme: light;
 }
 html:root[data-edition][data-theme='dark'],
-[data-theme='dark'] #trip {
+[data-theme='dark'] #trip,
+[data-theme='dark'] .site-footer {
   --paper: #191713;
   --card: #26211b;
   --ink: #fbefdd;

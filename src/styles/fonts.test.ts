@@ -46,7 +46,7 @@ describe('font stand-ins', () => {
     await devtools.send('DOM.enable');
     await devtools.send('CSS.enable');
     const { root } = await devtools.send('DOM.getDocument');
-    const { nodeId } = await devtools.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'footer p' });
+    const { nodeId } = await devtools.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'footer li a' });
     const { fonts } = await devtools.send('CSS.getPlatformFontsForNode', { nodeId });
     // If this fails, the computer has none of the three fonts and the comparisons below say nothing about visitors.
     expect(fonts.map((font) => font.familyName).join()).toMatch(/^(Arial|Roboto|Liberation Sans)/);

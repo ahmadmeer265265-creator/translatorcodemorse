@@ -1,81 +1,78 @@
 ---
 import { getCollection } from 'astro:content';
+import MorseMark from './MorseMark.astro';
 import SocialLinks from './SocialLinks.astro';
 import { primaryNav } from '../config/nav';
 import { CONTACT_EMAIL, PUBLISHER_NAME, SITE_NAME } from '../config/site';
+import '../styles/colophon.css';
 
 const posts = await getCollection('blog', ({ data }) => !data.draft);
-const toolLinks = [
-  ...primaryNav,
-  ...(posts.length > 0 ? [{ href: '/blog/', label: 'Blog' }] : []),
+const guides = ['/morse-code-alphabet/', '/morse-code-numbers/', '/sos-in-morse-code/', '/morse-code-speed-statistics/'];
+/** Every heading carries its first letter in Morse: T, G and I. */
+const groups = [
+  { id: 'tools', title: 'Tools', letter: '-', links: primaryNav.filter(({ href }) => !guides.includes(href)) },
+  {
+    id: 'guides',
+    title: 'Guides',
+    letter: '--.',
+    links: [
+      ...primaryNav.filter(({ href }) => guides.includes(href)),
+      ...(posts.length > 0 ? [{ href: '/blog/', label: 'Blog' }] : []),
+    ],
+  },
+  {
+    id: 'information',
+    title: 'Information',
+    letter: '..',
+    links: [
+      { href: '/about/', label: 'About' },
+      { href: '/contact/', label: 'Contact' },
+      { href: '/privacy/', label: 'Privacy' },
+      { href: '/terms/', label: 'Terms' },
+      { href: '/accessibility/', label: 'Accessibility' },
+    ],
+  },
 ];
-const legalLinks = [
-  { href: '/about/', label: 'About' },
-  { href: '/privacy/', label: 'Privacy' },
-  { href: '/terms/', label: 'Terms' },
-  { href: '/accessibility/', label: 'Accessibility' },
-  { href: '/contact/', label: 'Contact' },
-];
-
-const heading = 'mb-3 text-xs font-semibold uppercase tracking-wider text-muted';
-const item = 'block min-h-11 min-w-0 py-2 text-sm leading-6 text-ink';
 ---
 
 <footer class="site-footer">
-  <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10">
-    <p class="text-sm leading-6 text-muted">
-      <span class="font-semibold text-ink">{SITE_NAME}</span> turns text into Morse code in your browser. Nothing you type
-      is uploaded.
-    </p>
-    <p class="pb-6 text-sm leading-6 text-muted sm:pb-8">
-      <a class="text-accent underline underline-offset-4" href="/about/">Made by {PUBLISHER_NAME}</a>
-    </p>
-    <div class="grid grid-cols-2 border-t border-line pt-6 sm:grid-cols-3 sm:pt-8">
-      <nav class="min-w-0 pr-3 sm:pr-5" aria-labelledby="footer-tools-heading">
-        <p id="footer-tools-heading" class={heading}>Tools</p>
-        <ul class="grid">
-          {
-            toolLinks.map((link) => (
-              <li>
-                <a class={item} href={link.href}>
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      <nav class="min-w-0 border-l border-line pl-3 sm:pl-5" aria-labelledby="footer-legal-heading">
-        <p id="footer-legal-heading" class={heading}>Legal</p>
-        <ul class="grid">
-          {
-            legalLinks.map((link) => (
-              <li>
-                <a class={item} href={link.href}>
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-          <li>
-            <a
-              class="block min-h-11 min-w-0 py-2 text-sm leading-6 break-words text-muted"
-              href={`mailto:${CONTACT_EMAIL}`}
-            >
-              {CONTACT_EMAIL}
-            </a>
-          </li>
-        </ul>
-      </nav>
-      <nav
-        class="col-span-2 mt-6 border-t border-line pt-6 sm:col-span-1 sm:mt-0 sm:border-t-0 sm:pt-0 sm:pl-8"
-        aria-labelledby="footer-social-heading"
-      >
-        <p id="footer-social-heading" class={heading}>Social</p>
-        <div class="flex flex-wrap items-center">
-          <SocialLinks />
-        </div>
-      </nav>
+  <div class="colophon">
+    <div class="colophon-brand">
+      <svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#bd4517"></rect>
+        <path
+          d="M9.5 12h.2m7 0h13.8M9.5 20h7m7 0h.2m6.9 0h.2M9.5 28h.2m7 0h.2m7 0h6.6"
+          stroke-width="4.1"
+          stroke-linecap="round"
+          stroke="#fff"></path>
+      </svg>
+      <p>
+        <strong>{SITE_NAME}</strong> turns text into Morse code in your browser. Nothing you type is uploaded.
+      </p>
+      <p><a class="colophon-maker" href="/about/">Made by {PUBLISHER_NAME}</a></p>
     </div>
+    {
+      groups.map(({ id, title, letter, links }) => (
+        <nav aria-labelledby={`footer-${id}`}>
+          <p class="colophon-title" id={`footer-${id}`}>
+            {title}
+            <MorseMark code={letter} />
+          </p>
+          <ul>
+            {links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+    <div class="colophon-contact">
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      <SocialLinks />
+    </div>
+    {/* How telegraph operators close a message. */}
+    <p class="colophon-73"><MorseMark code="--... ...--" /> 73, best regards</p>
   </div>
 </footer>

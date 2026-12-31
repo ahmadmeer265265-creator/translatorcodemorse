@@ -272,19 +272,6 @@ nav a[aria-current="page"] {
   }
 }
 
-.site-footer {
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.site-footer a:hover {
-  color: var(--accent);
-}
-
-.site-footer a[href^='mailto:'] {
-  overflow-wrap: anywhere;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
