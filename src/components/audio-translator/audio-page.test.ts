@@ -37,9 +37,93 @@ describe('audio translator page', () => {
     expect(await page.getAttribute('.modes [data-mode="decode"]', 'aria-pressed')).toBe('true');
     const box = (await page.locator('[data-mic-toggle]').boundingBox())!;
     expect(box.y + box.height).toBeLessThan(664);
-    expect(await page.isVisible('text=Audio File')).toBe(true);
+    expect(await page.isVisible('text=Audio file')).toBe(true);
+    expect(await page.isVisible('[data-sample]')).toBe(true);
     expect(await page.isVisible('[data-gen-text]')).toBe(false);
     expect(await page.evaluate(() => (window as Window & { asked?: number }).asked)).toBe(0);
+  });
+
+  it('Try SOS reads the recording of the three letters, without the microphone', async () => {
+    await open();
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+    await page.click('[data-sample]');
+    await expect.poll(() => page.inputValue('[data-output="decode"]')).toBe('SOS');
+    await expect.poll(() => page.textContent('[data-readout]')).toBe('Decoded');
+    expect(requests).toEqual(['/sos-example.wav']);
+    expect(await page.isChecked('[data-source][value="file"]')).toBe(true);
+    expect(await page.textContent('[data-file-name]')).toContain('SOS.wav');
+    expect(await page.evaluate(() => (window as Window & { asked?: number }).asked)).toBe(0);
+    // The picture of the sound is drawn from the recording: three short, three long and three short marks.
+    const marks = await page.locator('[data-spectrogram]').evaluate((element) => {
+      const canvas = element as HTMLCanvasElement;
+      const { data, width, height } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      const rows = Array.from({ length: height }, (_, y) => {
+        let dark = 0;
+        for (let x = 0; x < width; x += 1) if (data[(y * width + x) * 4 + 3]! > 200) dark += 1;
+        return dark;
+      });
+      const y = rows.indexOf(Math.max(...rows));
+      const lengths: number[] = [];
+      for (let x = 0, run = 0; x <= width; x += 1) {
+        if (x < width && data[(y * width + x) * 4 + 3]! > 200) run += 1;
+        else if (run) {
+          lengths.push(run);
+          run = 0;
+        }
+      }
+      return lengths;
+    });
+    expect(marks).toHaveLength(9);
+    const dash = Math.max(...marks);
+    expect(marks.map((length) => (length > dash / 2 ? '-' : '.')).join('')).toBe('...---...');
+  });
+
+  it('leaves the visitor alone when Generate is opened while the recording is still on its way', async () => {
+    await open();
+    let arrive = () => {};
+    const gate = new Promise<void>((done) => (arrive = done));
+    await page.route('**/sos-example.wav', async (request) => {
+      await gate;
+      await request.continue();
+    });
+    await page.click('[data-sample]');
+    await generate();
+    arrive();
+    await page.waitForTimeout(300);
+    expect(await page.isVisible('[data-gen-text]')).toBe(true);
+    expect(await page.isChecked('[data-source][value="mic"]')).toBe(true);
+    await page.click('.modes [data-mode="decode"]');
+    expect(await page.inputValue('[data-output="decode"]')).toBe('');
+    expect(await page.isEnabled('[data-sample]')).toBe(true);
+  });
+
+  it('the needle follows the microphone and rests when it stops', async () => {
+    page = await site.browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const audio = new AudioContext();
+        const tone = audio.createOscillator();
+        const volume = audio.createGain();
+        volume.gain.value = 0.18;
+        const { stream } = tone.connect(volume).connect(audio.createMediaStreamDestination()) as MediaStreamAudioDestinationNode;
+        tone.start();
+        return stream;
+      };
+    });
+    await page.goto(site.url(ROUTE), { waitUntil: 'networkidle' });
+    const angle = () => page.locator('.dial .pointer').evaluate((needle) => Number((needle as SVGElement).style.transform.match(/-?[\d.]+/)?.[0] ?? -34));
+    const level = async () => Number(await page.getAttribute('[data-mic-meter]', 'aria-valuenow'));
+    await page.click('[data-mic-toggle]');
+    // About half of full scale. The needle turns 68 degrees from 0 to 100 and stands upright at 50.
+    await expect.poll(level).toBeGreaterThan(40);
+    expect(await level()).toBeLessThan(65);
+    expect(Math.abs((await angle()) - ((await level()) * 0.68 - 34))).toBeLessThan(2);
+    expect(await page.textContent('[data-readout]')).toMatch(/Listening/);
+    await page.click('[data-mic-toggle]');
+    expect(await level()).toBe(0);
+    expect(await angle()).toBe(-34);
+    expect((await page.textContent('[data-mic-toggle]'))!.trim()).toBe('Start listening');
   });
 
   it('keeps Generate with WAV and MP3 in view and the original 50% volume', async () => {

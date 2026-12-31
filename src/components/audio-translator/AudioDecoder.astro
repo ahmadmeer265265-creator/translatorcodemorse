@@ -19,15 +19,16 @@ const D = DECODER_CONFIG_DEFAULTS;
   data-audio-decoder
   aria-label="Audio decoder"
 >
-  <div class="grid gap-3">
+  <div class="receiver">
+    <div class="r-source">
     <div class="at-seg" role="radiogroup" aria-label="Sound source" data-source-group>
       <label class="at-seg__opt">
         <input type="radio" name="at-source" value="mic" checked data-source />
-        Microphone
+<svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V5M5.5 10v1a6.5 6.5 0 0 0 13 0v-1M12 18v4M9 22h6" /></svg> Microphone
       </label>
       <label class="at-seg__opt">
         <input type="radio" name="at-source" value="file" data-source />
-        Audio File
+<svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 0v6h5M8 14v2m3-4v6m3-4v2" /></svg> Audio file
       </label>
     </div>
 
@@ -35,32 +36,21 @@ const D = DECODER_CONFIG_DEFAULTS;
     <div class="at-source-panels">
     {/* Microphone panel — meter stacked under the button, same layout as homepage Listen. */}
     <div class="grid gap-2" data-panel="mic" aria-hidden="false">
-      <button class="btn btn-primary" type="button" data-mic-toggle aria-pressed="false" aria-describedby="at-privacy">
-        Start listening
-      </button>
-      <div class="at-level">
-        <span class="text-sm font-medium" id="at-level-label">Input level</span>
-        <div
-          class="at-level__track"
-          role="meter"
-          aria-labelledby="at-level-label"
-          aria-label="Microphone level"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-          data-mic-meter
-        >
-          <div class="at-level__bar" data-mic-bar></div>
-        </div>
+      <div class="dial" role="meter" aria-label="Input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-mic-meter>
+         <i></i><svg class="calibration" viewBox="0 0 320 94" aria-hidden="true" fill="none"><g stroke="currentColor"><path stroke="currentColor" d="M39.21 71.93 A216 216 0 0 1 233.88 48.03" stroke-width="1.35"/><path stroke="var(--accent)" d="M233.88 48.03 A216 216 0 0 1 280.79 71.93" stroke-width="1.35"/><path d="M39.77 72.76L47.04 83.53" stroke-width="1.55" stroke="currentColor"/><text fill="currentColor" stroke="none" x="32.50" y="65.97999999999999" text-anchor="middle" font-size="12" font-weight="600">0</text><path d="M44.04 69.95L47.27 75.01" stroke-width="0.85" stroke="currentColor"/><path d="M48.37 67.25L51.48 72.38" stroke-width="0.85" stroke="currentColor"/><path d="M52.76 64.65L55.75 69.85" stroke-width="0.85" stroke="currentColor"/><path d="M57.21 62.16L60.08 67.43" stroke-width="0.85" stroke="currentColor"/><path d="M61.72 59.78L67.67 71.34" stroke-width="1.55" stroke="currentColor"/><path d="M66.29 57.50L68.91 62.90" stroke-width="0.85" stroke="currentColor"/><path d="M70.91 55.33L73.40 60.79" stroke-width="0.85" stroke="currentColor"/><path d="M75.58 53.27L77.93 58.79" stroke-width="0.85" stroke="currentColor"/><path d="M80.30 51.32L82.52 56.89" stroke-width="0.85" stroke="currentColor"/><path d="M85.06 49.48L89.59 61.67" stroke-width="1.55" stroke="currentColor"/><text fill="currentColor" stroke="none" x="80.53" y="41.3" text-anchor="middle" font-size="12" font-weight="600">20</text><path d="M89.86 47.76L91.82 53.43" stroke-width="0.85" stroke="currentColor"/><path d="M94.70 46.15L96.53 51.87" stroke-width="0.85" stroke="currentColor"/><path d="M99.58 44.66L101.27 50.42" stroke-width="0.85" stroke="currentColor"/><path d="M104.50 43.29L106.05 49.08" stroke-width="0.85" stroke="currentColor"/><path d="M109.44 42.03L112.50 54.66" stroke-width="1.55" stroke="currentColor"/><path d="M114.42 40.89L115.69 46.75" stroke-width="0.85" stroke="currentColor"/><path d="M119.42 39.86L120.55 45.76" stroke-width="0.85" stroke="currentColor"/><path d="M124.44 38.96L125.43 44.88" stroke-width="0.85" stroke="currentColor"/><path d="M129.48 38.18L130.33 44.12" stroke-width="0.85" stroke="currentColor"/><path d="M134.54 37.51L136.08 50.42" stroke-width="1.55" stroke="currentColor"/><text fill="currentColor" stroke="none" x="133.00" y="28.6" text-anchor="middle" font-size="12" font-weight="600">40</text><path d="M139.62 36.97L140.19 42.94" stroke-width="0.85" stroke="currentColor"/><path d="M144.70 36.54L145.13 42.53" stroke-width="0.85" stroke="currentColor"/><path d="M149.80 36.24L150.08 42.24" stroke-width="0.85" stroke="currentColor"/><path d="M154.90 36.06L155.04 42.06" stroke-width="0.85" stroke="currentColor"/><path d="M160.00 36.00L160.00 49.00" stroke-width="1.55" stroke="currentColor"/><path d="M165.10 36.06L164.96 42.06" stroke-width="0.85" stroke="currentColor"/><path d="M170.20 36.24L169.92 42.24" stroke-width="0.85" stroke="currentColor"/><path d="M175.30 36.54L174.87 42.53" stroke-width="0.85" stroke="currentColor"/><path d="M180.38 36.97L179.81 42.94" stroke-width="0.85" stroke="currentColor"/><path d="M185.46 37.51L183.92 50.42" stroke-width="1.55" stroke="currentColor"/><text fill="currentColor" stroke="none" x="187.00" y="28.6" text-anchor="middle" font-size="12" font-weight="600">60</text><path d="M190.52 38.18L189.67 44.12" stroke-width="0.85" stroke="currentColor"/><path d="M195.56 38.96L194.57 44.88" stroke-width="0.85" stroke="currentColor"/><path d="M200.58 39.86L199.45 45.76" stroke-width="0.85" stroke="currentColor"/><path d="M205.58 40.89L204.31 46.75" stroke-width="0.85" stroke="currentColor"/><path d="M210.56 42.03L207.50 54.66" stroke-width="1.55" stroke="currentColor"/><path d="M215.50 43.29L213.95 49.08" stroke-width="0.85" stroke="currentColor"/><path d="M220.42 44.66L218.73 50.42" stroke-width="0.85" stroke="currentColor"/><path d="M225.30 46.15L223.47 51.87" stroke-width="0.85" stroke="currentColor"/><path d="M230.14 47.76L228.18 53.43" stroke-width="0.85" stroke="currentColor"/><path d="M234.94 49.48L230.41 61.67" stroke-width="1.55" stroke="var(--accent)"/><text fill="var(--accent)" stroke="none" x="239.47" y="41.3" text-anchor="middle" font-size="12" font-weight="600">80</text><path d="M239.70 51.32L237.48 56.89" stroke-width="0.85" stroke="var(--accent)"/><path d="M244.42 53.27L242.07 58.79" stroke-width="0.85" stroke="var(--accent)"/><path d="M249.09 55.33L246.60 60.79" stroke-width="0.85" stroke="var(--accent)"/><path d="M253.71 57.50L251.09 62.90" stroke-width="0.85" stroke="var(--accent)"/><path d="M258.28 59.78L252.33 71.34" stroke-width="1.55" stroke="var(--accent)"/><path d="M262.79 62.16L259.92 67.43" stroke-width="0.85" stroke="var(--accent)"/><path d="M267.24 64.65L264.25 69.85" stroke-width="0.85" stroke="var(--accent)"/><path d="M271.63 67.25L268.52 72.38" stroke-width="0.85" stroke="var(--accent)"/><path d="M275.96 69.95L272.73 75.01" stroke-width="0.85" stroke="var(--accent)"/><path d="M280.23 72.76L272.96 83.53" stroke-width="1.55" stroke="var(--accent)"/><text fill="var(--accent)" stroke="none" x="287.50" y="65.97999999999999" text-anchor="middle" font-size="12" font-weight="600">100</text></g><path d="M105 75h-24m134 0h24" stroke="currentColor" opacity=".45"/><text x="160" y="79" text-anchor="middle" font-size="11" fill="currentColor" letter-spacing="1.7" font-weight="700">INPUT LEVEL</text><g class="pointer"><path d="m160 32 3 219h-6z" fill="#b74111" stroke="#aa3905" stroke-width=".8"/></g></svg><i></i>
       </div>
+      <div class="r-actions"><button class="btn btn-primary" type="button" data-mic-toggle aria-pressed="false" aria-describedby="at-privacy">
+        <svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V5M5.5 10v1a6.5 6.5 0 0 0 13 0v-1M12 18v4M9 22h6" /></svg><span>Start listening</span>
+      </button>
+      <button type="button" data-sample><svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg> Try SOS</button></div>
       <p class="hidden text-sm text-muted" data-mic-error role="alert"></p>
     </div>
 
     {/* Audio File panel */}
     <div class="grid gap-2 at-panel--inactive" data-panel="file" inert aria-hidden="true">
       <button class="at-drop" type="button" data-drop>
-        <span class="font-semibold">Drop an audio file here, or click to browse</span>
-        <span class="text-sm text-muted">.wav, .mp3, or .ogg — decoding happens on your device</span>
+        <svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 0v6h5M8 14v2m3-4v6m3-4v2" /></svg><span class="font-semibold">Choose an audio file or drop it here</span>
+        <span class="text-sm text-muted">WAV, MP3 or OGG</span>
       </button>
       <input class="sr-only" type="file" accept={AUDIO_FILE_ACCEPT} data-file-input aria-label="Choose an audio file" />
       <p class="text-sm" data-file-name hidden></p>
@@ -73,16 +63,24 @@ const D = DECODER_CONFIG_DEFAULTS;
     </div>
     </div>
 
+    </div>
+    <div class="r-receive">
     <ResultBox id="at-decode" outputAttr="decode" copyAttr="decode" />
 
-    <canvas class="at-spectrogram" width="640" height="64" data-spectrogram aria-label="Spectrogram of the incoming audio" role="img"></canvas>
+    <div class="scope">
+       <div class="scope-head"><span><svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg> Spectrogram</span><span data-readout>Standby</span></div>
+       <div class="scope-screen">
+       <canvas class="at-spectrogram" width="640" height="64" data-spectrogram aria-label="Spectrogram of the incoming audio" role="img"></canvas>
+       </div>
+    </div>
+    </div>
 
     {/* Decoder Configuration — collapsed by default; after the result so the
         translation box sits above the fold. */}
     <details class="disclosure" data-config>
       <summary>
         <svg class="disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
-        Decoder configuration
+        <svg width="18" height="18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z" /></svg><span>Decoder configuration</span><small><svg width="16" height="16" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6" /></svg> Runs on your device</small>
       </summary>
       <div class="grid gap-3 border-t border-line px-3 py-3 text-sm">
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -158,7 +156,7 @@ const D = DECODER_CONFIG_DEFAULTS;
     const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T;
     const panels = { mic: $('[data-panel="mic"]'), file: $('[data-panel="file"]') };
     const micToggle = $<HTMLButtonElement>('[data-mic-toggle]');
-    const micBar = $('[data-mic-bar]');
+    const needle = $<SVGElement>('.pointer');
     const micMeter = $('[data-mic-meter]');
     const micError = $('[data-mic-error]');
     const drop = $<HTMLButtonElement>('[data-drop]');
@@ -184,8 +182,14 @@ const D = DECODER_CONFIG_DEFAULTS;
     let decodedBuffer: { channels: Float32Array[]; sampleRate: number } | null = null;
     let specDrawer: { reset: () => void; pushFileSpec: (buf: { channels: Float32Array[]; sampleRate: number }) => void; pushLive: (mags: Float32Array) => void } | null = null;
 
+    const readout = $('[data-readout]');
+    const screen = $('.scope-screen');
     const setState = (next: DecoderUiState) => {
       uiState = next;
+      const active = next === 'listening' || next === 'decoding';
+      readout.textContent = active ? (source === 'file' ? 'Decoding' : 'Listening') : next === 'result' ? 'Decoded' : 'Standby';
+      readout.classList.toggle('rx', active);
+      if (active) screen.classList.add('signal');
       statusEl.textContent = decoderStateLabel(next);
     };
 
@@ -242,8 +246,7 @@ const D = DECODER_CONFIG_DEFAULTS;
       const H = canvas.height;
       specDrawer = {
         reset() {
-          ctx2d.fillStyle = '#14110e';
-          ctx2d.fillRect(0, 0, W, H);
+          ctx2d.clearRect(0, 0, W, H);
         },
         pushFileSpec(buf) {
           const spec = mod.stftSpectrogram(buf.channels[0]!, buf.sampleRate);
@@ -253,23 +256,26 @@ const D = DECODER_CONFIG_DEFAULTS;
             const frame = spec.frames[Math.min(spec.frames.length - 1, Math.floor(x / colW))]!;
             for (let y = 0; y < H; y += 1) {
               const bin = Math.floor(((H - 1 - y) / H) * frame.length);
-              const [r, g, b] = mod.heatColor(frame[bin] ?? 0);
+              const [r, g, b] = [171, 59, 9];
               const o = (y * W + x) * 4;
               img.data[o] = r;
               img.data[o + 1] = g;
               img.data[o + 2] = b;
-              img.data[o + 3] = 255;
+              img.data[o + 3] = Math.min(255, Math.round(Math.pow(frame[bin] ?? 0, 0.68) * 325));
             }
           }
           ctx2d.putImageData(img, 0, 0);
         },
         pushLive(mags) {
           const norm = mod.normalizeMagnitudes(mags);
+          ctx2d.globalCompositeOperation = 'copy';
           ctx2d.drawImage(canvas, -1, 0);
+          ctx2d.globalCompositeOperation = 'source-over';
+          ctx2d.clearRect(W - 1, 0, 1, H);
           for (let y = 0; y < H; y += 1) {
             const bin = Math.floor(((H - 1 - y) / H) * norm.length);
-            const [r, g, b] = mod.heatColor(norm[bin] ?? 0);
-            ctx2d.fillStyle = `rgb(${r},${g},${b})`;
+            const alpha = Math.pow(norm[bin] ?? 0, 0.85);
+            ctx2d.fillStyle = `rgba(174,59,9,${alpha})`;
             ctx2d.fillRect(W - 1, y, 1, 1);
           }
         },
@@ -292,12 +298,12 @@ const D = DECODER_CONFIG_DEFAULTS;
         return;
       }
       const current = new AbortController();
-      micToggle.textContent = 'Starting… Cancel';
+      micToggle.querySelector('span')!.textContent = 'Starting… Cancel';
       const release = () => {
         current.abort();
-        micToggle.textContent = 'Start listening';
+        micToggle.querySelector('span')!.textContent = 'Start listening';
         micToggle.setAttribute('aria-pressed', 'false');
-        micBar.style.width = '0%';
+        needle.style.transform = 'rotate(-34deg)';
         micMeter.setAttribute('aria-valuenow', '0');
         setState(output.value.length > 0 ? 'result' : 'idle');
         stopMic = null;
@@ -325,13 +331,16 @@ const D = DECODER_CONFIG_DEFAULTS;
         const spec = spectrogram();
 
         let raf = 0;
+        let level = -1;
         let running = true;
         const threshold = 0.02;
 
+        // This runs on every picture. Write only what has changed, so a tap on Stop does not wait for more.
         const applyState = () => {
           const snap = decoder.snapshot();
-          marksEl.textContent = snap.marks || ' ';
-          output.value = snap.text;
+          const marks = snap.marks || ' ';
+          if (marksEl.textContent !== marks) marksEl.textContent = marks;
+          if (output.value !== snap.text) output.value = snap.text;
           if (snap.text.length > 0 && uiState === 'listening') setState('decoding');
         };
 
@@ -342,8 +351,11 @@ const D = DECODER_CONFIG_DEFAULTS;
           const heard = reader.read(threshold);
           if (heard) {
             const pct = Math.min(100, Math.round((heard.peak / 0.25) * 100));
-            micBar.style.width = `${pct}%`;
-            micMeter.setAttribute('aria-valuenow', String(pct));
+            if (pct !== level) {
+              level = pct;
+              needle.style.transform = 'rotate(' + (pct * 0.68 - 34) + 'deg)';
+              micMeter.setAttribute('aria-valuenow', String(pct));
+            }
             if (heard.silenceMs > 0) decoder.silence(heard.silenceMs);
             applyState();
           }
@@ -351,7 +363,7 @@ const D = DECODER_CONFIG_DEFAULTS;
         };
         raf = requestAnimationFrame(tick);
 
-        micToggle.textContent = 'Stop listening';
+        micToggle.querySelector('span')!.textContent = 'Stop listening';
         micToggle.setAttribute('aria-pressed', 'true');
         setState('listening');
 
@@ -481,6 +493,25 @@ const D = DECODER_CONFIG_DEFAULTS;
       drop.removeAttribute('data-dragging');
       const file = (e as DragEvent).dataTransfer?.files?.[0];
       if (file) void handleFile(file);
+    });
+    // A recording of the three letters, read like any other file. It never asks for the microphone.
+    const demo = $<HTMLButtonElement>('[data-sample]');
+    demo.addEventListener('click', async () => {
+      if (demo.disabled) return;
+      stopAll();
+      demo.disabled = true;
+      try {
+        const resp = await fetch('/sos-example.wav');
+        if (!resp.ok) throw Error('Could not read the example.');
+        const sample = new File([await resp.blob()], 'SOS.wav', { type: 'audio/wav' });
+        if (root.closest<HTMLElement>('[data-decoder-pane]')?.hidden || stopMic || source !== 'mic') return;
+        $<HTMLInputElement>('[data-source][value="file"]').click();
+        await handleFile(sample);
+      } catch {
+        showError(micError, 'Could not load the example. Please try again.');
+      } finally {
+        demo.disabled = false;
+      }
     });
     filePlay.addEventListener('click', () => void playFile());
     fileStop.addEventListener('click', () => stopFilePlayback?.());
