@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import MorseMark from './MorseMark.astro';
 import { headerToolsNav } from '../config/nav';
 import { SITE_NAME } from '../config/site';
 import '../styles/masthead.css';
@@ -12,15 +13,28 @@ const mainLinks = [
   ['/sos-in-morse-code/', 'SOS Article'],
   ['/morse-code-alphabet/', 'Alphabet'],
 ] as const;
-const moreLinks = [
-  ...headerToolsNav.filter((item) => !mainLinks.some(([href]) => item.href === href)),
-  { href: '/morse-code-numbers/', label: 'Numbers' },
-  { href: '/morse-code-speed-statistics/', label: 'Speed study' },
-  { href: '/how-morse-code-works/', label: 'How Morse code works' },
-  { href: '/i-love-you-in-morse-code/', label: 'I love you in Morse' },
-  { href: '/yes-in-morse-code/', label: 'Yes in Morse' },
-  { href: '/widgets/', label: 'Widgets' },
-  ...(posts.length ? [{ href: '/blog/', label: 'Blog' }] : []),
+/** Everything that is not in the bar, in two groups. Every heading carries its first letter in Morse. */
+const more = [
+  {
+    title: 'Tools',
+    letter: '-',
+    links: [
+      ...headerToolsNav.filter((item) => !mainLinks.some(([href]) => item.href === href)),
+      { href: '/widgets/', label: 'Widgets' },
+    ],
+  },
+  {
+    title: 'Guides',
+    letter: '--.',
+    links: [
+      { href: '/morse-code-numbers/', label: 'Numbers' },
+      { href: '/morse-code-speed-statistics/', label: 'Speed study' },
+      { href: '/how-morse-code-works/', label: 'How Morse code works' },
+      { href: '/i-love-you-in-morse-code/', label: 'I love you in Morse' },
+      { href: '/yes-in-morse-code/', label: 'Yes in Morse' },
+      ...(posts.length ? [{ href: '/blog/', label: 'Blog' }] : []),
+    ],
+  },
 ];
 ---
 
@@ -51,10 +65,18 @@ const moreLinks = [
       <details class="more" data-nav-tools>
         <summary aria-label="More tools and guides" data-label="More">Morse Tools</summary>
         <div class="directory">
-          {moreLinks.map(({ href, label }) => (
-            <a href={href} aria-current={pathname === href ? 'page' : undefined}>
-              {label}
-            </a>
+          {more.map(({ title, letter, links }) => (
+            <div role="group" aria-labelledby={`more-${title.toLowerCase()}`}>
+              <p id={`more-${title.toLowerCase()}`}>
+                {title}
+                <MorseMark code={letter} />
+              </p>
+              {links.map(({ href, label }) => (
+                <a href={href} aria-current={pathname === href ? 'page' : undefined}>
+                  {label}
+                </a>
+              ))}
+            </div>
           ))}
         </div>
       </details>

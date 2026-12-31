@@ -113,17 +113,21 @@ describe('header nav structure', () => {
       ['/morse-code-alphabet/', 'Alphabet'],
     ]);
     expect(more).toContain('data-label="More"');
-    expect(links(more).map(([href]) => href)).toEqual([
-      '/morse-code-image-translator/',
-      '/american-morse-code-translator/',
-      '/morse-code-machine/',
-      '/morse-code-numbers/',
-      '/morse-code-speed-statistics/',
-      '/how-morse-code-works/',
-      '/i-love-you-in-morse-code/',
-      '/yes-in-morse-code/',
-      '/widgets/',
-      ...links(more).map(([href]) => href!).filter((href) => href === '/blog/'),
+    const [, tools, guides] = more.split('role="group"') as [string, string, string];
+    expect(tools).toMatch(/id="more-tools"[^>]*>\s*Tools/);
+    expect(links(tools)).toEqual([
+      ['/morse-code-image-translator/', 'Image Translator'],
+      ['/american-morse-code-translator/', 'American Morse Translator'],
+      ['/morse-code-machine/', 'Morse Code Machine'],
+      ['/widgets/', 'Widgets'],
+    ]);
+    expect(guides).toMatch(/id="more-guides"[^>]*>\s*Guides/);
+    expect(links(guides).filter(([href]) => href !== '/blog/')).toEqual([
+      ['/morse-code-numbers/', 'Numbers'],
+      ['/morse-code-speed-statistics/', 'Speed study'],
+      ['/how-morse-code-works/', 'How Morse code works'],
+      ['/i-love-you-in-morse-code/', 'I love you in Morse'],
+      ['/yes-in-morse-code/', 'Yes in Morse'],
     ]);
   });
 
@@ -186,6 +190,67 @@ describe('header nav layout and dark borders', () => {
       };
     });
   }
+
+  it.each([
+    [320, 480],
+    [390, 664],
+    [761, 600],
+    [1000, 700],
+    [1320, 800],
+  ])('opens a menu that is in sight as a whole at %i × %i, with no name outside its column', async (width, height) => {
+    const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 761, hasTouch: width < 761 });
+    await page.goto(`${server.url}/`, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('[data-nav-tools] summary').click();
+    const seen = await page.evaluate(() => {
+      const menu = document.querySelector('.directory')!;
+      const box = menu.getBoundingClientRect();
+      const header = document.querySelector('#trip')!.getBoundingClientRect();
+      return {
+        left: box.left >= 0,
+        right: box.right <= document.documentElement.clientWidth,
+        bottom: box.bottom <= innerHeight,
+        scrolls: menu.scrollHeight > menu.clientHeight + 1,
+        gap: Math.abs(box.top - header.bottom) <= 1.5,
+        cut: [...menu.querySelectorAll('a')].filter((a) => a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent!.trim()),
+        low: [...menu.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().height < (innerWidth < 761 ? 44 : 40)).length,
+      };
+    });
+    expect(seen).toEqual({ left: true, right: true, bottom: true, scrolls: false, gap: true, cut: [], low: 0 });
+    await page.close();
+  });
+
+  it('works with the keyboard alone: Enter opens, Tab walks through both groups, Escape goes back to More', async () => {
+    const page = await browser.newPage({ viewport: { width: 1320, height: 800 } });
+    await page.goto(`${server.url}/`, { waitUntil: 'load' });
+    const menu = page.locator('[data-nav-tools]');
+    await menu.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    expect(await menu.getAttribute('open')).not.toBeNull();
+    const walked: (string | null)[] = [];
+    for (let step = 0; step < 9; step += 1) {
+      await page.keyboard.press('Tab');
+      walked.push(await page.evaluate(() => document.activeElement!.getAttribute('href')));
+    }
+    expect(walked).toEqual([
+      '/morse-code-image-translator/',
+      '/american-morse-code-translator/',
+      '/morse-code-machine/',
+      '/widgets/',
+      '/morse-code-numbers/',
+      '/morse-code-speed-statistics/',
+      '/how-morse-code-works/',
+      '/i-love-you-in-morse-code/',
+      '/yes-in-morse-code/',
+    ]);
+    await page.keyboard.press('Escape');
+    expect(await menu.getAttribute('open')).toBeNull();
+    expect(await page.evaluate(() => document.activeElement!.tagName)).toBe('SUMMARY');
+    await page.keyboard.press('Enter');
+    await page.mouse.click(300, 600);
+    expect(await menu.getAttribute('open')).toBeNull();
+    await page.close();
+  });
 
   it(
     'keeps the site name untruncated at 390×844 and 400×650, with crawlable tool links and 3:1 borders',

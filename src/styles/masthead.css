@@ -134,8 +134,10 @@ html[data-edition] body.font-sans {
   font-family: DM, Arial, sans-serif;
   flex: none;
 }
+/* As high as the bar, so the menu hangs from its lower edge. */
 #trip .links {
   position: relative;
+  align-self: stretch;
 }
 #trip .logo [data-site-name] {
   font: inherit;
@@ -193,31 +195,65 @@ html[data-edition] body.font-sans {
   position: absolute;
   right: 0;
   top: 100%;
+  display: grid;
+  grid-template-columns: auto auto;
   background: var(--card);
   color: var(--ink);
-  padding: 6px;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
+  padding: 16px 8px 10px;
+  border: 1px solid var(--rim);
+  border-top-color: var(--edge);
+  border-radius: 0 0 14px 14px;
   box-shadow: var(--shadow);
+  width: max-content;
   max-height: calc(100dvh - 110px);
   overflow: auto;
-  min-width: 220px;
   z-index: 10;
+}
+#trip .directory > div {
+  min-width: 0;
+  padding: 0 8px;
+}
+#trip .directory > div + div {
+  border-left: 1px solid var(--edge);
+}
+#trip .directory p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 10px 6px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--accent);
+  font:
+    720 11.5px/1.5 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
 }
 #trip .directory a {
   justify-content: start;
+  box-shadow: none;
   font:
     600 14px/1.3 DM,
     Arial,
     sans-serif;
-  padding: 12px;
+  padding: 8px 10px;
   border-radius: 8px;
-  min-height: 44px;
+  min-height: 42px;
 }
 #trip .directory a:hover,
 #trip .directory a[aria-current] {
   background: var(--glow);
   color: var(--accent);
+}
+#trip .directory a:active {
+  background: var(--over);
+}
+#trip .directory a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 #trip {
   background: #fffefa;
@@ -413,6 +449,27 @@ html[data-edition] body.font-sans {
   }
   #trip .links > a:first-child {
     padding-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  /* The menu takes the width of the bar, so all of it is in sight, on the smallest phones too. */
+  #trip .directory {
+    left: 0;
+    width: auto;
+    grid-template-columns: 1fr 1fr;
+    padding: 14px 4px 10px;
+  }
+  #trip .directory > div {
+    padding: 0 4px;
+  }
+  #trip .directory p {
+    margin-inline: 8px;
+    letter-spacing: 0.1em;
+  }
+  #trip .directory a {
+    min-height: 46px;
+    padding: 6px 8px;
+    white-space: normal;
   }
 }
 @media (max-width: 760px) {
