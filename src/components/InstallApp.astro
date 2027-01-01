@@ -24,11 +24,6 @@
       <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
       <li>Leave <b>Open as Web App</b> on if shown, then tap <b>Add</b>.</li>
     </ol>
-    <ol data-chrome hidden>
-      <li>Tap the <b>⋮</b> menu in Chrome.</li>
-      <li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li>
-      <li>Tap <b>Install</b> if offered. A shortcut opens in your browser.</li>
-    </ol>
     <form method="dialog"><button>Done</button></form>
   </dialog>
 </template>
@@ -47,24 +42,21 @@
     const mobile = matchMedia('(max-width: 767px) and (pointer: coarse)');
     if (!content || top !== self || !isSecureContext || ios.standalone || standalone.matches) return;
 
-    const key = 'morse.installLater';
+    const safari = ios.standalone === false && /Version\/.+Safari\//.test(navigator.userAgent);
+    // Dismissing setup instructions is separate from declining an actual install.
+    const key = safari ? 'morse.installLater' : 'morse.nativeInstallLater';
     function snoozed() {
       try { return Number(localStorage.getItem(key)) > Date.now(); }
       catch { return false; }
     }
     if (snoozed()) return;
 
-    const ua = navigator.userAgent;
-    const safari = ios.standalone === false && /Version\/.+Safari\//.test(ua);
-    const chrome = /Android.*Chrome\//.test(ua) && !/; wv|Version\/|SamsungBrowser|EdgA|OPR|FBAN|Instagram/.test(ua);
     let offer: InstallOffer | undefined;
-    let guide = safari;
     let finished = false;
     const fragment = content.cloneNode(true) as DocumentFragment;
     const banner = fragment.querySelector<HTMLElement>('#app-banner')!;
     const help = fragment.querySelector<HTMLDialogElement>('#app-help')!;
     const button = fragment.querySelector<HTMLButtonElement>('#app-install')!;
-    const installLabel = [...button.childNodes];
     let observer: IntersectionObserver | undefined;
 
     function finish(days = 0) {
@@ -81,67 +73,57 @@
     }
 
     function show() {
-      if (finished || !mobile.matches || standalone.matches || (!offer && !guide)) return;
-      if (!banner.isConnected) {
-        document.body.append(fragment);
-        // Stop covering any part of the tool when the reader scrolls.
-        const header = document.querySelector('#trip');
-        if (header) {
-          observer = new IntersectionObserver(([entry]) => {
-            if (entry) banner.hidden = entry.intersectionRatio < 0.8;
-          }, { threshold: 0.8 });
-          observer.observe(header);
-        }
-      }
-      if (offer) {
-        button.replaceChildren(...installLabel);
-        button.removeAttribute('aria-haspopup');
-      } else {
-        button.textContent = 'How to add';
-        button.setAttribute('aria-haspopup', 'dialog');
+      if (finished || banner.isConnected || !mobile.matches || standalone.matches || (!safari && !offer)) return;
+      document.body.append(fragment);
+      const header = document.querySelector('#trip');
+      if (header) {
+        observer = new IntersectionObserver(([entry]) => {
+          if (entry) banner.hidden = entry.intersectionRatio < 0.8;
+        }, { threshold: 0.8 });
+        observer.observe(header);
       }
     }
 
-    if (safari) banner.querySelector('small')!.textContent = 'Add to Home Screen';
-    help.querySelector<HTMLElement>('[data-safari]')!.hidden = !safari;
-    help.querySelector<HTMLElement>('[data-chrome]')!.hidden = safari;
     banner.querySelector<HTMLButtonElement>('#app-close')!.onclick = () => finish(14);
-    help.onclose = () => finish(14);
+    window.addEventListener('appinstalled', () => finish(90));
+    window.addEventListener('pageshow', () => { if (snoozed()) finish(); });
+
+    if (safari) {
+      button.textContent = 'How to add';
+      button.setAttribute('aria-haspopup', 'dialog');
+      banner.querySelector('small')!.textContent = 'Add to Home Screen';
+      help.onclose = () => finish(14);
+      button.onclick = () => help.showModal();
+      mobile.addEventListener('change', show);
+      show();
+      return;
+    }
+
+    // No timer or setup dialog on Android. Keep the browser's default UI
+    // unless this page can actually present an install prompt on a tap.
+    help.remove();
+    window.addEventListener('beforeinstallprompt', event => {
+      const available = event as InstallOffer;
+      if (finished || !mobile.matches || standalone.matches || typeof available.prompt !== 'function') return;
+      event.preventDefault();
+      offer = available;
+      show();
+    });
     button.onclick = async () => {
       const current = offer;
-      if (!current) { help.showModal(); return; }
+      if (!current) return;
       offer = undefined;
       button.disabled = true;
       try {
-        // The prompt is single-use and requires this exact user gesture.
+        // A prompt is single-use. Call it inside the original tap.
         await current.prompt();
         const choice = await current.userChoice;
         finish(choice.outcome === 'accepted' ? 90 : 14);
       } catch {
-        if (chrome && !finished) {
-          button.disabled = false;
-          guide = true;
-          show();
-          help.showModal();
-        } else finish(1);
+        // An expired offer should not suppress a valid one on the next visit.
+        finish();
       }
     };
-
-    window.addEventListener('appinstalled', () => finish(90));
-    window.addEventListener('pageshow', () => { if (snoozed()) finish(); });
-    window.addEventListener('beforeinstallprompt', event => {
-      if (safari || finished || !mobile.matches || standalone.matches) return;
-      event.preventDefault();
-      offer = event as InstallOffer;
-      show();
-    });
-    mobile.addEventListener('change', show);
-    if (safari) show();
-    // Chrome decides if and when to offer installation. A delayed event
-    // upgrades the manual instructions to a native install button.
-    if (chrome) setTimeout(() => {
-      if (!offer && !button.disabled) { guide = true; show(); }
-    }, 2000);
   }
   setupInstall();
 </script>
@@ -177,7 +159,7 @@
     gap: 10px;
   }
   @media screen and (max-width: 767px) and (pointer: coarse) and (display-mode: browser) {
-    body:not(:has(#main:focus-within, dialog[open], [data-nav-tools][open], #tool-note)) #app-banner:not([hidden]) { display: flex; }
+    body:not(:has(#main :is(textarea, input:not([type="radio"], [type="checkbox"]), [contenteditable="true"]):focus, dialog[open], [data-nav-tools][open], #tool-note)) #app-banner:not([hidden]) { display: flex; }
   }
   #app-banner div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   #app-banner b { font-size: .91rem; letter-spacing: -.03em; font-weight: 750; line-height: 1.2; }

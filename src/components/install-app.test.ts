@@ -25,11 +25,12 @@ describe('install banner on a mobile screen', () => {
   afterEach(async () => { await page?.close(); });
   afterAll(async () => { await site.close(); });
 
-  it('upgrades Chrome instructions to a one-use prompt and respects dismissal', async () => {
+  it('waits for a real offer after the first tap, independently of the old guide', async () => {
     page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.addInitScript(() => localStorage.setItem('morse.installLater', String(Date.now() + 86400000)));
     await page.goto(site.url('/'));
-    await page.waitForSelector('#app-install', { timeout: 6000 });
-    expect(await page.textContent('#app-install')).toBe('How to add');
+    await page.tap('h1');
+    expect(await page.locator('#app-banner').count()).toBe(0);
     const prevented = await page.evaluate(() => {
       const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
         prompt: async () => { sessionStorage.calls = Number(sessionStorage.calls || 0) + 1; },
@@ -38,15 +39,44 @@ describe('install banner on a mobile screen', () => {
       return !window.dispatchEvent(event);
     });
     expect(prevented).toBe(true);
+    expect(await page.isVisible('#app-banner')).toBe(true);
+    expect(await page.locator('#app-help').count()).toBe(0);
     expect((await page.textContent('#app-install'))?.trim()).toBe('Install');
     expect(await page.evaluate(() => sessionStorage.calls)).toBeUndefined();
     await page.tap('#app-install');
     expect(await page.evaluate(() => sessionStorage.calls)).toBe('1');
     expect(await page.locator('#app-banner').count()).toBe(0);
     await page.reload();
-    await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')));
+    await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => {} },
+    )));
     expect(await page.locator('#app-banner').count()).toBe(0);
   }, 15000);
+
+  it('shows no Android instructions after two seconds and ignores unusable events', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.goto(site.url('/'));
+    await page.waitForTimeout(2300);
+    expect(await page.locator('#app-banner').count()).toBe(0);
+    const allowed = await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
+    expect(allowed).toBe(true);
+    expect(await page.locator('#app-banner').count()).toBe(0);
+  }, 10000);
+
+  it('keeps a delayed native offer through typing and clears it after installation', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.goto(site.url('/'));
+    await page.fill('#translator-text', 'SOS');
+    await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => {} },
+    )));
+    expect(await page.isVisible('#app-banner')).toBe(false);
+    await page.locator('#translator-text').blur();
+    await page.waitForSelector('#app-install', { timeout: 4000 });
+    expect(await page.inputValue('#translator-morse')).toBe('... --- ...');
+    await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    expect(await page.locator('#app-banner').count()).toBe(0);
+  }, 10000);
 
   it('keeps the menu and inputs clear, and shows Safari instructions', async () => {
     page = await site.browser.newPage({ ...devices['iPhone 13'], viewport: { width: 320, height: 640 } });
@@ -71,7 +101,9 @@ describe('install banner on a mobile screen', () => {
     page = await site.browser.newPage({ ...devices['iPhone 13'] });
     await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
     await page.goto(site.url('/'));
-    await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')));
+    await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => {} },
+    )));
     expect(await page.locator('#app-banner').count()).toBe(0);
   });
 });
