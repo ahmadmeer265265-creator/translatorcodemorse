@@ -38,7 +38,7 @@ describe('install banner on a mobile screen', () => {
       });
       return !window.dispatchEvent(event);
     });
-    expect(prevented).toBe(true);
+    expect(prevented).toBe(false);
     expect(await page.isVisible('#app-banner')).toBe(true);
     expect(await page.locator('#app-help').count()).toBe(0);
     expect((await page.textContent('#app-install'))?.trim()).toBe('Install');
@@ -61,6 +61,52 @@ describe('install banner on a mobile screen', () => {
     const allowed = await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
     expect(allowed).toBe(true);
     expect(await page.locator('#app-banner').count()).toBe(0);
+  }, 10000);
+
+  it('leaves Chrome promotion enabled and keeps Install visible after scrolling', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.goto(site.url('/'));
+    await page.evaluate(() => window.scrollTo(0, 480));
+    const allowed = await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => {} },
+    )));
+    expect(allowed).toBe(true);
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+    expect(await page.isVisible('#app-install')).toBe(true);
+    await page.tap('#app-close');
+    expect(await page.isVisible('#app-banner')).toBe(false);
+  }, 10000);
+
+  it('gives an explicit link an immediate menu path, then upgrades it to direct Install', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.addInitScript(() => localStorage.setItem('morse.nativeInstallLater', String(Date.now() + 86400000)));
+    await page.goto(site.url('/#install'));
+    await page.waitForSelector('#app-banner');
+    expect(await page.textContent('#app-banner small')).toContain('Add to Home screen');
+    expect(await page.isVisible('#app-install')).toBe(false);
+    expect(await page.isVisible('#app-help')).toBe(false);
+    const allowed = await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), {
+        prompt: async () => { sessionStorage.calls = Number(sessionStorage.calls || 0) + 1; },
+        userChoice: Promise.resolve({ outcome: 'accepted' }),
+      },
+    )));
+    expect(allowed).toBe(true);
+    await page.tap('#app-install');
+    expect(await page.evaluate(() => sessionStorage.calls)).toBe('1');
+    expect(await page.isVisible('#app-banner')).toBe(false);
+  }, 10000);
+
+  it('retains a landscape offer when rotating the phone', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'], viewport: { width: 851, height: 393 } });
+    await page.goto(site.url('/'));
+    await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => {} },
+    )));
+    expect(await page.isVisible('#app-install')).toBe(false);
+    await page.setViewportSize({ width: 393, height: 851 });
+    await page.waitForSelector('#app-install', { timeout: 3000 });
   }, 10000);
 
   it('keeps a delayed native offer through typing and clears it after installation', async () => {
