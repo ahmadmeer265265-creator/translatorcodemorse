@@ -2,6 +2,7 @@
 import { THEME_COLOR } from '../config/site';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import InstallApp from '../components/InstallApp.astro';
 import Seo from '../components/Seo.astro';
 import { siteJsonLd } from '../lib/schema';
 import '../styles/global.css';
@@ -58,7 +59,10 @@ const toolsReady = `if(document.documentElement.dataset.tools){const note=docume
     <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" data-theme-icon="16" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" data-theme-icon="32" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="apple-touch-icon" href="/app-icons/morse-180.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Morse Code" />
+    <meta name="mobile-web-app-capable" content="yes" />
   </head>
   <body class="flex min-h-dvh flex-col bg-canvas font-sans text-ink">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -67,6 +71,7 @@ const toolsReady = `if(document.documentElement.dataset.tools){const note=docume
       <slot />
     </main>
     <Footer />
+    {Astro.props.canonical !== false && <InstallApp />}
     <script is:inline type="module" set:html={toolsReady}></script>
   </body>
 </html>
