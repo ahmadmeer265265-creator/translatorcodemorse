@@ -78,24 +78,57 @@ describe('install banner on a mobile screen', () => {
     expect(await page.isVisible('#app-banner')).toBe(false);
   }, 10000);
 
-  it('gives an explicit link an immediate menu path, then upgrades it to direct Install', async () => {
+  it('never substitutes menu instructions for a missing or expired Android offer', async () => {
     page = await site.browser.newPage({ ...devices['Pixel 5'] });
-    await page.addInitScript(() => localStorage.setItem('morse.nativeInstallLater', String(Date.now() + 86400000)));
     await page.goto(site.url('/#install'));
-    await page.waitForSelector('#app-banner');
-    expect(await page.textContent('#app-banner small')).toContain('Add to Home screen');
-    expect(await page.isVisible('#app-install')).toBe(false);
-    expect(await page.isVisible('#app-help')).toBe(false);
+    expect(await page.locator('#app-banner').count()).toBe(0);
     const allowed = await page.evaluate(() => window.dispatchEvent(Object.assign(
       new Event('beforeinstallprompt', { cancelable: true }), {
-        prompt: async () => { sessionStorage.calls = Number(sessionStorage.calls || 0) + 1; },
-        userChoice: Promise.resolve({ outcome: 'accepted' }),
+        prompt: async () => { throw new DOMException('Expired', 'InvalidStateError'); },
       },
     )));
     expect(allowed).toBe(true);
     await page.tap('#app-install');
-    expect(await page.evaluate(() => sessionStorage.calls)).toBe('1');
     expect(await page.isVisible('#app-banner')).toBe(false);
+    expect(await page.isVisible('#app-help')).toBe(false);
+    expect(await page.evaluate(() => localStorage.getItem('morse.nativeInstallLater'))).toBeNull();
+  }, 10000);
+
+  it('activates the worker without caching pages or affecting navigation', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.goto(site.url('/'));
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 4500 });
+    expect(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(site.url('/install-worker.js'));
+    const article = await page.goto(site.url('/sos-in-morse-code/'));
+    expect(article?.status()).toBe(200);
+    expect(article?.fromServiceWorker()).toBe(false);
+    expect(await page.evaluate(() => caches.keys())).toEqual([]);
+    await page.context().setOffline(true);
+    try {
+      const offline = await page.goto(site.url('/'));
+      expect(offline?.status()).toBe(503);
+      expect(await page.textContent('h1')).toContain('offline');
+    } finally {
+      await page.context().setOffline(false);
+    }
+    const online = await page.reload();
+    expect(online?.status()).toBe(200);
+    expect(await page.locator('#translator-text').count()).toBe(1);
+  }, 15000);
+
+  it('only displays the local status report on the explicit preview test link', async () => {
+    page = await site.browser.newPage({ ...devices['Pixel 5'] });
+    await page.goto(site.url('/'));
+    expect(await page.locator('#install-status').count()).toBe(0);
+    await page.goto(site.url('/?install-check'));
+    await page.waitForSelector('#install-status');
+    expect(await page.textContent('#install-status')).toContain('No signal yet');
+    await page.evaluate(() => window.dispatchEvent(Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => {} },
+    )));
+    expect(await page.textContent('#install-status')).toContain('No signal yet');
+    await page.tap('#install-status button');
+    expect(await page.locator('#install-status').count()).toBe(0);
   }, 10000);
 
   it('retains a landscape offer when rotating the phone', async () => {

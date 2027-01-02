@@ -3,7 +3,7 @@
     <img src="/app-icons/morse-192.png" width="44" height="44" alt="" />
     <div>
       <b>Morse Code<span> Translator</span></b>
-      <small>Add to your home screen</small>
+      <small>Open as an app</small>
     </div>
     <button type="button" id="app-install">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -49,11 +49,7 @@
       try { return Number(localStorage.getItem(key)) > Date.now(); }
       catch { return false; }
     }
-    // Opening the install link is an explicit request, separate from an automatic promotion.
-    const androidChrome = /Android.*Chrome\//.test(navigator.userAgent)
-      && !/; wv|Version\/|SamsungBrowser|EdgA|OPR|FBAN|Instagram/.test(navigator.userAgent);
-    const requested = androidChrome && location.hash === '#install';
-    if (!requested && snoozed()) return;
+    if (snoozed()) return;
 
     let offer: InstallOffer | undefined;
     let finished = false;
@@ -77,7 +73,7 @@
     }
 
     function show() {
-      if (finished || banner.isConnected || !mobile.matches || standalone.matches || (!safari && !offer && !requested)) return;
+      if (finished || banner.isConnected || !mobile.matches || standalone.matches || (!safari && !offer)) return;
       document.body.append(fragment);
       const header = document.querySelector('#trip');
       if (safari && header) {
@@ -88,9 +84,9 @@
       }
     }
 
-    banner.querySelector<HTMLButtonElement>('#app-close')!.onclick = () => finish(requested && !offer ? 0 : 14);
+    banner.querySelector<HTMLButtonElement>('#app-close')!.onclick = () => finish(14);
     window.addEventListener('appinstalled', () => finish(90));
-    window.addEventListener('pageshow', () => { if (!requested && snoozed()) finish(); });
+    window.addEventListener('pageshow', () => { if (snoozed()) finish(); });
 
     if (safari) {
       button.textContent = 'How to add';
@@ -104,13 +100,6 @@
     }
 
     help.remove();
-    const hint = banner.querySelector('small')!;
-    function menuPath() {
-      button.hidden = true;
-      hint.textContent = 'Chrome ⋮ → Add to Home screen → Install';
-      show();
-    }
-
     // Let Chrome promote this app on its own, even if our banner is hidden.
     // Preserve an offer received in landscape until the phone rotates.
     window.addEventListener('beforeinstallprompt', event => {
@@ -118,12 +107,9 @@
       if (finished || standalone.matches || typeof available.prompt !== 'function') return;
       offer = available;
       button.disabled = false;
-      button.hidden = false;
-      hint.textContent = 'Add to your home screen';
       show();
     });
     mobile.addEventListener('change', show);
-    if (requested) menuPath();
     button.onclick = async () => {
       const current = offer;
       if (!current) return;
@@ -136,8 +122,7 @@
         finish(choice.outcome === 'accepted' ? 90 : 14);
       } catch {
         // A browser promotion may have consumed this particular offer.
-        if (!finished && !offer && androidChrome) menuPath();
-        else if (!offer) finish();
+        if (!offer) finish();
       }
     };
   }
@@ -177,7 +162,6 @@
   @media screen and (max-width: 767px) and (pointer: coarse) and (display-mode: browser) {
     body:not(:has(#main :is(textarea, input:not([type="radio"], [type="checkbox"]), [contenteditable="true"]):focus, dialog[open], [data-nav-tools][open], #tool-note)) #app-banner:not([hidden]) { display: flex; }
   }
-  #app-banner #app-install[hidden] { display: none; }
   @media screen and (max-width: 767px) and (pointer: coarse) and (display-mode: browser) {
     html:has(#app-banner:not([hidden])) { scroll-padding-bottom: calc(85px + env(safe-area-inset-bottom)); }
     body:has(#app-banner:not([hidden])) { padding-bottom: calc(85px + env(safe-area-inset-bottom)); }

@@ -60,6 +60,20 @@ const toolsReady = `if(document.documentElement.dataset.tools){const note=docume
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" data-theme-icon="32" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/app-icons/morse-180.png" sizes="180x180" />
+    {Astro.props.canonical !== false && (
+      <script is:inline>
+        if (location.search === '?install-check' && (location.hostname.endsWith('.pages.dev') || location.hostname === '127.0.0.1')) {
+          const panel = document.createElement('script');
+          panel.src = '/install-check.js';
+          document.head.append(panel);
+        }
+        // Start registration before the manifest check on Chromium versions
+        // that need a controlling service worker to promote installation.
+        if (window.top === window && window.isSecureContext && 'onbeforeinstallprompt' in window && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/install-worker.js', { scope: '/' }).catch(() => {});
+        }
+      </script>
+    )}
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Morse Code" />
     <meta name="mobile-web-app-capable" content="yes" />
